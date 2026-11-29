@@ -2,7 +2,7 @@
 # With pull-contracts, the charts repository needs a terrace.yaml at its root and the images must be
 # pullable without credentials.
 - id: chart
-  uses: TimSchoenle/actions/actions/helm/update-chart-version@7594d1c64de290a99195e47fc6d7b5699243b951 # tag=actions-helm-update-chart-version-v1.8.4
+  uses: TimSchoenle/actions/actions/helm/update-chart-version@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-helm-update-chart-version-v1.8.5
   with:
     app-id: ${{ vars.CHARTS_BOT_APP_ID }}
     private-key: ${{ secrets.CHARTS_BOT_PRIVATE_KEY }}

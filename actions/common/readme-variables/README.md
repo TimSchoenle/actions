@@ -28,10 +28,10 @@ suggestion.
 ```yaml
 - name: Collect the README payload
   id: variables
-  uses: TimSchoenle/actions/actions/common/readme-variables@actions-common-readme-variables-v2.1.9 # tag=actions-common-readme-variables-v2.1.9
+  uses: TimSchoenle/actions/actions/common/readme-variables@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-readme-variables-v2.1.9
 
 - name: Render the README
-  uses: TimSchoenle/actions/actions/common/render-template@actions-common-render-template-v3.0.9 # tag=actions-common-render-template-v3.0.9
+  uses: TimSchoenle/actions/actions/common/render-template@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-render-template-v3.0.9
   with:
     template: .github/templates/README.md.hbs
     output: README.md
@@ -52,7 +52,7 @@ suggestion.
 
 - name: Collect the README payload
   id: variables
-  uses: TimSchoenle/actions/actions/common/readme-variables@actions-common-readme-variables-v2.1.9 # tag=actions-common-readme-variables-v2.1.9
+  uses: TimSchoenle/actions/actions/common/readme-variables@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-readme-variables-v2.1.9
   with:
     extra: ${{ steps.config.outputs.json }}
 ```

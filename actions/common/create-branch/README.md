@@ -36,7 +36,7 @@ jobs:
       contents: write # to create the branch
     steps:
       - id: branch
-        uses: TimSchoenle/actions/actions/common/create-branch@actions-common-create-branch-v2.0.9 # tag=actions-common-create-branch-v2.0.9
+        uses: TimSchoenle/actions/actions/common/create-branch@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-create-branch-v2.0.9
         with:
           token: ${{ github.token }}
           repository: ${{ github.repository }}

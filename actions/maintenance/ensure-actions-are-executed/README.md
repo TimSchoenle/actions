@@ -45,7 +45,7 @@ jobs:
       checks: read # the check runs of the head commit
       actions: read # this run's jobs, the fallback when the commit has no check runs
     steps:
-      - uses: TimSchoenle/actions/actions/maintenance/ensure-actions-are-executed@actions-maintenance-ensure-actions-are-executed-v2.0.9 # tag=actions-maintenance-ensure-actions-are-executed-v2.0.9
+      - uses: TimSchoenle/actions/actions/maintenance/ensure-actions-are-executed@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-maintenance-ensure-actions-are-executed-v2.0.9
         with:
           token: ${{ github.token }}
           checks: |

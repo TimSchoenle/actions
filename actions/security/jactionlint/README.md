@@ -49,7 +49,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: TimSchoenle/actions/actions/security/jactionlint@actions-security-jactionlint-v1.1.7 # tag=actions-security-jactionlint-v1.1.7
+      - uses: TimSchoenle/actions/actions/security/jactionlint@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-security-jactionlint-v1.1.7
 ```
 
 ### Online checks on a schedule and on pushes to the default branch
@@ -74,7 +74,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: TimSchoenle/actions/actions/security/jactionlint@actions-security-jactionlint-v1.1.7 # tag=actions-security-jactionlint-v1.1.7
+      - uses: TimSchoenle/actions/actions/security/jactionlint@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-security-jactionlint-v1.1.7
         with:
           online: 'strict'
 ```
