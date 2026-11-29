@@ -20,7 +20,7 @@ Holds a service image to the configuration contract its build produced, in any l
 ```yaml
 # No image: the committed document is held to what the configuration types print, to the
 # specification, and to the label block of the Dockerfile.
-- uses: TimSchoenle/actions/actions/terrace/image@actions-terrace-image-v1.1.8 # tag=actions-terrace-image-v1.1.8
+- uses: TimSchoenle/actions/actions/terrace/image@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-terrace-image-v1.1.8
   with:
     contract: config/contract.json
     generate: cargo run -q --example contract -- --format contract
@@ -35,7 +35,7 @@ Holds a service image to the configuration contract its build produced, in any l
     docker build --tag app:check .
     docker save app:check --output image.tar
 
-- uses: TimSchoenle/actions/actions/terrace/image@actions-terrace-image-v1.1.8 # tag=actions-terrace-image-v1.1.8
+- uses: TimSchoenle/actions/actions/terrace/image@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-terrace-image-v1.1.8
   with:
     contract: config/contract.json
     dockerfile: Dockerfile
@@ -56,7 +56,7 @@ permissions:
 
 steps:
   # ... build, log in and push, with the digest as steps.push.outputs.digest ...
-  - uses: TimSchoenle/actions/actions/terrace/image@actions-terrace-image-v1.1.8 # tag=actions-terrace-image-v1.1.8
+  - uses: TimSchoenle/actions/actions/terrace/image@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-terrace-image-v1.1.8
     with:
       contract: config/contract.json
       image: ghcr.io/${{ github.repository }}@${{ steps.push.outputs.digest }}
