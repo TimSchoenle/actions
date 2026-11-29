@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.7](https://github.com/TimSchoenle/actions/compare/src-actions-security-jactionlint-v1.1.6...src-actions-security-jactionlint-v1.1.7) (2026-11-29)
+
+
+### Dependencies
+
+* **deps:** update all non-major action updates ([#2361](https://github.com/TimSchoenle/actions/issues/2361)) ([9be2921](https://github.com/TimSchoenle/actions/commit/9be29219004405f38f8ee1574d114f29d308b635))
+* **deps:** update github/codeql-action action to v4.39.5 ([#2369](https://github.com/TimSchoenle/actions/issues/2369)) ([b3fe39f](https://github.com/TimSchoenle/actions/commit/b3fe39f36a66a0032efd1599f7a70f76afe16a1c))
+
 ## [1.1.6](https://github.com/TimSchoenle/actions/compare/src-actions-security-jactionlint-v1.1.5...src-actions-security-jactionlint-v1.1.6) (2026-11-19)
 
 
