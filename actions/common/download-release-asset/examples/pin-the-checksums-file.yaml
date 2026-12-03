@@ -5,8 +5,8 @@
 - id: release
   env:
     # renovate: datasource=github-release-attachments depName=jdx/jactionlint
-    JACTIONLINT_VERSION: 'v2.6.0'
-    JACTIONLINT_SHA256: 'c3cb275623fc9daef0babb241e77b31fdc6852a591aae00db1bb7ba8949f962b'
+    JACTIONLINT_VERSION: 'v2.7.0'
+    JACTIONLINT_SHA256: '4f2d72b47bf34e81067d6b1908de9c5af71703572d6cd7a47a0125cbd4e0d6c0'
   run: |
     version="${JACTIONLINT_VERSION#v}"
     {
