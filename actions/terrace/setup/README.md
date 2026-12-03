@@ -40,7 +40,7 @@ steps:
 # unless a download fails. oras is what terrace-contract pull fetches contracts from a registry with.
 - uses: TimSchoenle/actions/actions/terrace/setup@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-terrace-setup-v4.0.5
   with:
-    version: '0.14.1'
+    version: '0.14.3'
     oras: 'true'
 ```
 <!-- /docs:generated usage -->
