@@ -104,7 +104,7 @@ is not, including older versions of a component whose neighbours have since rele
 | Component | Version | Supported |
 | --- | --- | --- |
 | [Rust Auto-format](./actions/rust/auto-format) | [actions-rust-auto-format-v2.0.7](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-auto-format-v2.0.7) | :white_check_mark: |
-| [Rust Cargo Deny Prune](./actions/rust/cargo-deny-prune) | [actions-rust-cargo-deny-prune-v1.2.0](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-cargo-deny-prune-v1.2.0) | :white_check_mark: |
+| [Rust Cargo Deny Prune](./actions/rust/cargo-deny-prune) | [actions-rust-cargo-deny-prune-v1.2.1](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-cargo-deny-prune-v1.2.1) | :white_check_mark: |
 | [Rust Cargo-check](./actions/rust/cargo-check) | [actions-rust-cargo-check-v2.0.0](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-cargo-check-v2.0.0) | :white_check_mark: |
 | [Rust Clippy](./actions/rust/clippy) | [actions-rust-clippy-v2.0.1](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-clippy-v2.0.1) | :white_check_mark: |
 | [Rust Config Contract](./actions/rust/config-contract) | [actions-rust-config-contract-v2.0.9](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-config-contract-v2.0.9) | :white_check_mark: |

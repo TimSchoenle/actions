@@ -58,7 +58,7 @@ describe('pruneSkips', () => {
     expect(text).toContain('    { crate = "blake2" },\n]\n');
   });
 
-  it('keeps a heading set off from the paragraph below it by a blank line', () => {
+  it('keeps a heading set off from the paragraph below it by a blank line, and the blank line', () => {
     const config = [
       '[bans]',
       'skip = [',
@@ -73,7 +73,86 @@ describe('pruneSkips', () => {
     ].join('\n');
 
     expect(pruneSkips(config, [skip(6, 'a')]).text).toBe(
-      ['[bans]', 'skip = [', '    # Heading.', '    # Next.', '    { crate = "b" },', ']', ''].join('\n'),
+      ['[bans]', 'skip = [', '    # Heading.', '', '    # Next.', '    { crate = "b" },', ']', ''].join('\n'),
+    );
+  });
+
+  // The heading used to lose its blank line and join `# Next.`, so pruning `b` later deleted it too.
+  it('still keeps the heading when the paragraph that took its place is pruned later', () => {
+    const config = [
+      '[bans]',
+      'skip = [',
+      '    # Heading.',
+      '',
+      '    # Cluster.',
+      '    { crate = "a" },',
+      '    # Next.',
+      '    { crate = "b" },',
+      '    # Last.',
+      '    { crate = "c" },',
+      ']',
+      '',
+    ].join('\n');
+    const first = pruneSkips(config, [skip(6, 'a')]).text;
+
+    expect(pruneSkips(first, [skip(6, 'b')]).text).toBe(
+      ['[bans]', 'skip = [', '    # Heading.', '', '    # Last.', '    { crate = "c" },', ']', ''].join('\n'),
+    );
+  });
+
+  it('keeps the blank line between two sections when the paragraph opening the second is removed', () => {
+    const config = [
+      '[bans]',
+      'skip = [',
+      '    { crate = "x" },',
+      '',
+      '    # A.',
+      '    { crate = "a" },',
+      '    # B.',
+      '    { crate = "b" },',
+      ']',
+      '',
+    ].join('\n');
+
+    expect(pruneSkips(config, [skip(6, 'a')]).text).toBe(
+      ['[bans]', 'skip = [', '    { crate = "x" },', '', '    # B.', '    { crate = "b" },', ']', ''].join('\n'),
+    );
+  });
+
+  it('leaves no doubled blank line when the paragraphs between two separators all go', () => {
+    const config = [
+      '[bans]',
+      'skip = [',
+      '    # Heading.',
+      '',
+      '    # A.',
+      '    { crate = "a" },',
+      '    # B.',
+      '    { crate = "b" },',
+      '',
+      '    # C.',
+      '    { crate = "c" },',
+      ']',
+      '',
+    ].join('\n');
+
+    expect(pruneSkips(config, [skip(6, 'a'), skip(8, 'b')]).text).toBe(
+      ['[bans]', 'skip = [', '    # Heading.', '', '    # C.', '    { crate = "c" },', ']', ''].join('\n'),
+    );
+  });
+
+  it('drops the separator of a removed first paragraph rather than leave the array opening on a blank line', () => {
+    const config = ['[bans]', 'skip = [', '', '    # A.', '    { crate = "a" },', '    { crate = "b" },', ']', ''];
+    const pruned = pruneSkips(config.join('\n'), [skip(5, 'a'), skip(6, 'b')]).text;
+
+    expect(pruned).toBe(['[bans]', 'skip = [', ']', ''].join('\n'));
+  });
+
+  it('keeps a blank line that is not a separator even when the separator beside it goes', () => {
+    const config = ['[bans]', 'skip = [', '    # H.', '', '    { crate = "a" },', '', '    { crate = "b" },', ']', ''];
+
+    expect(pruneSkips(config.join('\n'), [skip(5, 'a')]).text).toBe(
+      ['[bans]', 'skip = [', '    # H.', '', '    { crate = "b" },', ']', ''].join('\n'),
     );
   });
 

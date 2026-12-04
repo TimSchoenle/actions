@@ -56,27 +56,35 @@ function scan(lines: readonly Line[], from: number, close: number, prose: boolea
   return index;
 }
 
-/**
- * Where a removed paragraph's comment starts: at the last blank line above its entries, so a heading
- * set off by that line stays, or at the paragraph's start when there is none.
- */
-function commentStart(lines: readonly Line[], start: number, firstEntry: number): number {
-  for (let index = firstEntry - 1; index >= start; index -= 1) {
-    if (lines[index].content.trim() === '') {
-      return index;
-    }
-  }
-
-  return start;
+function isBlank(line: Line): boolean {
+  return line.content.trim() === '';
 }
 
 /**
- * Drops the comment of every paragraph whose entries were all removed.
+ * Where a removed paragraph's comment starts: just below the last blank line above its entries, so a
+ * heading set off by that line stays, or at the paragraph's start when there is none. The blank line
+ * itself is returned as `separator`, for {@link markLoneSeparators} to decide on once every
+ * paragraph has been marked.
+ */
+function commentStart(lines: readonly Line[], start: number, firstEntry: number): { from: number; separator?: number } {
+  for (let index = firstEntry - 1; index >= start; index -= 1) {
+    if (isBlank(lines[index])) {
+      return { from: index + 1, separator: index };
+    }
+  }
+
+  return { from: start };
+}
+
+/**
+ * Drops the comment of every paragraph whose entries were all removed, and returns the blank lines
+ * that set those paragraphs apart.
  *
  * A paragraph is the comment lines directly above a run of entries. A comment separated from them by
  * a blank line is a heading over several paragraphs, and stays.
  */
-function markOrphanedComments(lines: readonly Line[], open: number, close: number, remove: boolean[]): void {
+function markOrphanedComments(lines: readonly Line[], open: number, close: number, remove: boolean[]): number[] {
+  const separators: number[] = [];
   let start = open + 1;
 
   while (start < close) {
@@ -85,10 +93,56 @@ function markOrphanedComments(lines: readonly Line[], open: number, close: numbe
     const entries = remove.slice(firstEntry, end);
 
     if (entries.length > 0 && entries.every(Boolean)) {
-      remove.fill(true, commentStart(lines, start, firstEntry), firstEntry);
+      const { from, separator } = commentStart(lines, start, firstEntry);
+
+      remove.fill(true, from, firstEntry);
+      if (separator !== undefined) {
+        separators.push(separator);
+      }
     }
 
     start = end;
+  }
+
+  return separators;
+}
+
+/**
+ * The nearest kept line from `index` in the `step` direction. The array's own brackets are never
+ * removed, so the scan stops at them at the latest.
+ */
+function nearestKept(remove: readonly boolean[], index: number, step: 1 | -1): number {
+  let next = index + step;
+
+  while (remove[next]) {
+    next += step;
+  }
+
+  return next;
+}
+
+/**
+ * Drops each separator of a removed paragraph that no longer separates two kept lines.
+ *
+ * A separator stays while kept text lies on both sides of it: dropping it would join the heading
+ * above to the next paragraph's comment, and a later prune of that paragraph would take the heading
+ * with it. It goes when it would be left first or last in the array, or beside another blank line.
+ * Only these separators are judged here; every other blank line is left as it was.
+ */
+function markLoneSeparators(
+  lines: readonly Line[],
+  open: number,
+  close: number,
+  remove: boolean[],
+  separators: readonly number[],
+): void {
+  for (const separator of separators) {
+    const above = nearestKept(remove, separator, -1);
+    const below = nearestKept(remove, separator, 1);
+
+    if (above <= open || below >= close || isBlank(lines[above]) || isBlank(lines[below])) {
+      remove[separator] = true;
+    }
   }
 }
 
@@ -114,7 +168,7 @@ export function pruneSkips(text: string, stale: readonly StaleSkip[]): PruneResu
   const byLine = new Map(stale.map((skip) => [skip.line, skip.crate]));
   const removed = [...byLine.entries()].sort(([left], [right]) => left - right).map(([, crate]) => crate);
 
-  markOrphanedComments(lines, open, close, remove);
+  markLoneSeparators(lines, open, close, remove, markOrphanedComments(lines, open, close, remove));
 
   return {
     text: lines
