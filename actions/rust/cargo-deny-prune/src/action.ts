@@ -5,8 +5,11 @@
  * lockfile, and it can only make the bans check stricter. Adding an entry for a new duplicate is a
  * decision about the dependency graph, so this action never writes one: a new duplicate still fails
  * the gate for a human to look at.
+ *
+ * In verify mode it runs nothing and writes nothing: it checks that a configuration someone else
+ * changed differs from its committed copy only by deleted skip entries.
  */
-import { readFile, writeFile } from 'node:fs/promises';
+import { lstat, readFile, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import {
@@ -19,12 +22,14 @@ import {
   workspaceRoot,
 } from 'actions-util';
 import * as core from 'actions-util/core';
+import { runGit } from 'actions-util/patch';
 
 import { createCommandRunner, stderrTail } from './command.js';
-import { CargoDenyReportError } from './errors.js';
+import { BaseConfigError, CargoDenyReportError, SkipListError } from './errors.js';
 import { getInput, setOutput } from './generated/action-io.js';
 import { pruneSkips } from './prune.js';
 import { parseStaleSkips } from './report.js';
+import { decodeConfig, verifyPrune } from './verify.js';
 
 import type { CommandRunner } from './command.js';
 import type { StaleSkip } from './report.js';
@@ -34,6 +39,41 @@ export interface ActionDependencies {
   readonly runCommand: CommandRunner;
   readonly readFile: (absolutePath: string) => Promise<string>;
   readonly writeFile: (absolutePath: string, text: string) => Promise<void>;
+  readonly readFileBytes: (absolutePath: string) => Promise<Uint8Array>;
+  /** The file's bytes as committed at `ref` in the repository rooted at `workspace`. */
+  readonly readCommitted: (ref: string, workspace: string, absolutePath: string) => Promise<Uint8Array>;
+  /** Whether the path is a regular file, not following a symbolic link. */
+  readonly isRegularFile: (absolutePath: string) => Promise<boolean>;
+}
+
+/**
+ * In a partial clone git would fetch a missing blob from the promisor remote; verify must stay
+ * offline and write nothing, so a blob that is not local fails the read instead.
+ * `GIT_NO_LAZY_FETCH` exists only in newer git; `GIT_ALLOW_PROTOCOL=none` leaves any git no
+ * transport to fetch with.
+ */
+const OFFLINE = { GIT_NO_LAZY_FETCH: '1', GIT_ALLOW_PROTOCOL: 'none' } as const;
+
+/**
+ * Reads the committed copy from the workspace's own repository.
+ *
+ * git runs from the workspace root and the repository it finds there must be rooted at the
+ * workspace: run from the file's folder, a `.git` planted beside the file would make git read the
+ * reference copy out of a repository the patch supplied. `git cat-file blob`, not `git show`, so
+ * no textconv driver applies.
+ */
+async function readCommitted(ref: string, workspace: string, absolutePath: string): Promise<Uint8Array> {
+  const topLevel = (await runGit(['rev-parse', '--show-toplevel'], { cwd: workspace, env: OFFLINE }))
+    .toString('utf8')
+    .trim();
+
+  if ((await realpath(topLevel)) !== (await realpath(workspace))) {
+    throw new Error(`The workspace is not the root of its git repository (${quoteForLog(topLevel)}).`);
+  }
+
+  const relative = path.relative(workspace, absolutePath).split(path.sep).join('/');
+
+  return runGit(['cat-file', 'blob', `${ref}:${relative}`], { cwd: workspace, env: OFFLINE });
 }
 
 function defaultDependencies(): ActionDependencies {
@@ -41,6 +81,9 @@ function defaultDependencies(): ActionDependencies {
     runCommand: createCommandRunner(),
     readFile: (absolutePath) => readFile(absolutePath, 'utf8'),
     writeFile: (absolutePath, text) => writeFile(absolutePath, text, 'utf8'),
+    readFileBytes: (absolutePath) => readFile(absolutePath),
+    readCommitted,
+    isRegularFile: async (absolutePath) => (await lstat(absolutePath)).isFile(),
   };
 }
 
@@ -98,25 +141,96 @@ function staleSkipsOf(report: string): StaleSkip[] {
   }
 }
 
-/** Reads the inputs, prunes the configuration in place and publishes what changed. */
+const MODES = ['prune', 'verify'] as const;
+
+type Mode = (typeof MODES)[number];
+
+function parseMode(value: string): Mode {
+  const mode = MODES.find((candidate) => candidate === value);
+
+  if (mode === undefined) {
+    throw new Error(`mode must be one of ${MODES.join(', ')}, got ${quoteForLog(value)}.`);
+  }
+
+  return mode;
+}
+
+/**
+ * Refuses a revision git could read as an option or that would change which file is read: a leading
+ * `-` is an option to `cat-file`, and a `:` would move the path inside the revision.
+ */
+function parseBaseRef(value: string): string {
+  if (value === '' || value.startsWith('-') || value.includes(':') || /[\s\p{Cc}]/u.test(value)) {
+    throw new Error(`base_ref must be a git revision without whitespace or a colon, got ${quoteForLog(value)}.`);
+  }
+
+  return value;
+}
+
+/** Prunes the configuration in place and publishes what changed. */
+async function prune(dependencies: ActionDependencies, paths: Paths): Promise<void> {
+  const stale = staleSkipsOf(await bansReport(dependencies.runCommand, paths));
+  const original = await dependencies.readFile(paths.config);
+  const { removed, text } = pruneSkips(original, stale);
+
+  if (removed.length === 0) {
+    setOutput('changed', 'false');
+    setOutput('removed', '');
+    core.info(`${quoteForLog(paths.config)} has no unnecessary skip entries.`);
+    return;
+  }
+
+  // Published only once the write landed, so a step running after a failure is not told of a change.
+  await dependencies.writeFile(paths.config, text);
+  setOutput('changed', 'true');
+  setOutput('removed', removed.join(' '));
+  core.info(`Removed the skip entries for ${quoteAllForLog(removed)} from ${quoteForLog(paths.config)}.`);
+}
+
+/** Fails unless the configuration differs from its copy at `baseRef` only by deleted skip entries. */
+async function verify(
+  dependencies: ActionDependencies,
+  workspace: string,
+  paths: Paths,
+  baseRef: string,
+): Promise<void> {
+  // A link inside the workspace passes the path checks, but committing it would make the policy
+  // follow another file, which a comparison of contents cannot see.
+  if (!(await dependencies.isRegularFile(paths.config))) {
+    throw new SkipListError(`${quoteForLog(paths.config)} is not a regular file.`);
+  }
+
+  let committed;
+
+  try {
+    committed = await dependencies.readCommitted(baseRef, workspace, paths.config);
+  } catch (error) {
+    throw new BaseConfigError(`${quoteForLog(paths.config)} could not be read at ${quoteForLog(baseRef)}.`, {
+      cause: error,
+    });
+  }
+
+  const before = decodeConfig(committed, 'committed');
+  const after = decodeConfig(await dependencies.readFileBytes(paths.config), 'changed');
+  const { removed } = verifyPrune(before, after);
+
+  setOutput('changed', String(before !== after));
+  setOutput('removed', removed.join(' '));
+  core.info(
+    before === after
+      ? `${quoteForLog(paths.config)} is unchanged from ${quoteForLog(baseRef)}.`
+      : `${quoteForLog(paths.config)} differs from ${quoteForLog(baseRef)} only by deleted skip entries: ${quoteAllForLog(removed)}.`,
+  );
+}
+
+/** Reads the inputs and runs the mode they name. */
 export async function run(dependencies: ActionDependencies = defaultDependencies()): Promise<void> {
   await runAction(async () => {
-    const paths = await resolvePaths(workspaceRoot());
-    const stale = staleSkipsOf(await bansReport(dependencies.runCommand, paths));
-    const original = await dependencies.readFile(paths.config);
-    const { removed, text } = pruneSkips(original, stale);
+    const mode = parseMode(getInput('mode'));
+    const baseRef = parseBaseRef(getInput('base_ref'));
+    const workspace = workspaceRoot();
+    const paths = await resolvePaths(workspace);
 
-    if (removed.length === 0) {
-      setOutput('changed', 'false');
-      setOutput('removed', '');
-      core.info(`${quoteForLog(paths.config)} has no unnecessary skip entries.`);
-      return;
-    }
-
-    // Published only once the write landed, so a step running after a failure is not told of a change.
-    await dependencies.writeFile(paths.config, text);
-    setOutput('changed', 'true');
-    setOutput('removed', removed.join(' '));
-    core.info(`Removed the skip entries for ${quoteAllForLog(removed)} from ${quoteForLog(paths.config)}.`);
+    await (mode === 'prune' ? prune(dependencies, paths) : verify(dependencies, workspace, paths, baseRef));
   });
 }

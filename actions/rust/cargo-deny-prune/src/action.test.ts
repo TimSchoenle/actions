@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -34,7 +34,13 @@ function unnecessarySkip(line: number, crate: string): string {
 let workspace: string;
 
 function setInputs(inputs: Record<string, string> = {}): void {
-  for (const [name, value] of Object.entries({ source_directory: '.', config: 'deny.toml', ...inputs })) {
+  for (const [name, value] of Object.entries({
+    mode: 'prune',
+    base_ref: 'HEAD',
+    source_directory: '.',
+    config: 'deny.toml',
+    ...inputs,
+  })) {
     vi.stubEnv(`INPUT_${name.toUpperCase()}`, value);
   }
 }
@@ -63,6 +69,9 @@ function dependencies(runCommand: CommandRunner): ActionDependencies {
     runCommand,
     readFile: (absolutePath) => readFile(absolutePath, 'utf8'),
     writeFile: (absolutePath, text) => writeFile(absolutePath, text, 'utf8'),
+    readFileBytes: (absolutePath) => readFile(absolutePath),
+    readCommitted: () => Promise.reject(new Error('prune mode reads nothing committed')),
+    isRegularFile: async (absolutePath) => (await lstat(absolutePath)).isFile(),
   };
 }
 
@@ -203,6 +212,120 @@ describe('cargo-deny-prune action', () => {
       expect(failure()).toContain('symbolic link');
       expect(runner.calls).toEqual([]);
       await rm(outside, { recursive: true, force: true });
+    },
+  );
+});
+
+describe('cargo-deny-prune action in verify mode', () => {
+  const PRUNED = ['[bans]', 'skip = [', '    # Cluster.', '    { crate = "a" },', ']', ''].join('\n');
+
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    workspace = await mkdtemp(path.join(tmpdir(), 'cargo-deny-prune-verify-'));
+    vi.stubEnv('GITHUB_WORKSPACE', workspace);
+    setInputs({ mode: 'verify' });
+  });
+
+  afterEach(async () => {
+    vi.unstubAllEnvs();
+    await rm(workspace, { recursive: true, force: true });
+  });
+
+  /** Dependencies whose committed copy is `committed` and whose working copy is `current`. */
+  async function verifying(committed: string | Uint8Array, current: string | Uint8Array): Promise<ActionDependencies> {
+    await writeFile(path.join(workspace, 'deny.toml'), current);
+    const runner = runnerAnswering({});
+
+    return {
+      ...dependencies(runner),
+      readCommitted: () => Promise.resolve(typeof committed === 'string' ? Buffer.from(committed) : committed),
+    };
+  }
+
+  it('passes a change that only deleted skip entries, and names them', async () => {
+    await run(await verifying(CONFIG, PRUNED));
+
+    expect(core.setFailed).not.toHaveBeenCalled();
+    expect(outputs()).toEqual({ changed: 'true', removed: 'b' });
+  });
+
+  it('passes an unchanged configuration', async () => {
+    await run(await verifying(CONFIG, CONFIG));
+
+    expect(core.setFailed).not.toHaveBeenCalled();
+    expect(outputs()).toEqual({ changed: 'false', removed: '' });
+  });
+
+  it('runs no command and writes nothing', async () => {
+    const deps = await verifying(CONFIG, PRUNED);
+    const write = vi.fn();
+
+    await run({ ...deps, writeFile: write });
+
+    expect((deps.runCommand as ReturnType<typeof runnerAnswering>).calls).toEqual([]);
+    expect(write).not.toHaveBeenCalled();
+  });
+
+  it('refuses a change that adds a line, and publishes nothing', async () => {
+    await run(await verifying(CONFIG, CONFIG.replace('\n]\n', '\n    { crate = "c" },\n]\n')));
+
+    expect(failure()).toContain('gained or changed a line');
+    expect(core.setOutput).not.toHaveBeenCalled();
+  });
+
+  // A NUL makes git call the file binary and print no lines, which a line-based check reads as no change.
+  it('refuses a working copy holding a NUL byte', async () => {
+    await run(await verifying(CONFIG, `${PRUNED}# \0\n`));
+
+    expect(failure()).toContain('NUL');
+  });
+
+  it('fails, naming the revision, when the committed copy cannot be read', async () => {
+    await writeFile(path.join(workspace, 'deny.toml'), CONFIG);
+
+    await run({ ...dependencies(runnerAnswering({})), readCommitted: () => Promise.reject(new Error('bad object')) });
+
+    expect(failure()).toContain('could not be read at "HEAD"');
+  });
+
+  it('reads the committed copy from the workspace root, by its path from there', async () => {
+    const read = vi.fn(() => Promise.resolve(Buffer.from(CONFIG)));
+    await run({ ...(await verifying(CONFIG, PRUNED)), readCommitted: read });
+
+    expect(read).toHaveBeenCalledWith('HEAD', workspace, path.join(workspace, 'deny.toml'));
+  });
+
+  // Committing a link would make the policy follow another file, which comparing contents cannot see.
+  it.skipIf(process.platform === 'win32')('refuses a configuration that is a link inside the workspace', async () => {
+    const deps = await verifying(CONFIG, CONFIG);
+    await writeFile(path.join(workspace, 'other.toml'), CONFIG);
+    await rm(path.join(workspace, 'deny.toml'));
+    await symlink(path.join(workspace, 'other.toml'), path.join(workspace, 'deny.toml'));
+
+    await run(deps);
+
+    expect(failure()).toContain('not a regular file');
+    expect(core.setOutput).not.toHaveBeenCalled();
+  });
+
+  it('refuses a mode it does not know', async () => {
+    setInputs({ mode: 'fix' });
+
+    await run(await verifying(CONFIG, CONFIG));
+
+    expect(failure()).toContain('mode must be one of prune, verify');
+  });
+
+  it.each(['--output=/tmp/x', 'HEAD:other.toml', 'main branch', ''])(
+    'refuses the base_ref %j before reading anything',
+    async (baseRef) => {
+      setInputs({ mode: 'verify', base_ref: baseRef });
+      const read = vi.fn();
+
+      await run({ ...(await verifying(CONFIG, CONFIG)), readCommitted: read });
+
+      expect(failure()).toContain('base_ref');
+      expect(read).not.toHaveBeenCalled();
     },
   );
 });
