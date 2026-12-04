@@ -86,7 +86,7 @@ jobs:
           permission-pull-requests: write # only for the comment below
 
       - id: commit
-        uses: TimSchoenle/actions/actions/common/commit-patch@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-commit-patch-v3.1.4
+        uses: TimSchoenle/actions/actions/common/commit-patch@actions-common-commit-patch-v3.2.0 # tag=actions-common-commit-patch-v3.2.0
         with:
           token: ${{ steps.token.outputs.token }}
           artifact_name: auto-spotless

@@ -27,16 +27,16 @@ is not, including older versions of a component whose neighbours have since rele
 | --- | --- | --- |
 | [Close Pull Request](./actions/common/close-pull-request) | [actions-common-close-pull-request-v2.0.9](https://github.com/TimSchoenle/actions/releases/tag/actions-common-close-pull-request-v2.0.9) | :white_check_mark: |
 | [Commit Changes](./actions/common/commit-changes) | [actions-common-commit-changes-v3.1.4](https://github.com/TimSchoenle/actions/releases/tag/actions-common-commit-changes-v3.1.4) | :white_check_mark: |
-| [Common Commit Generated Files](./actions/common/commit-generated-files) | [actions-common-commit-generated-files-v1.3.6](https://github.com/TimSchoenle/actions/releases/tag/actions-common-commit-generated-files-v1.3.6) | :white_check_mark: |
-| [Common Commit Patch](./actions/common/commit-patch) | [actions-common-commit-patch-v3.1.4](https://github.com/TimSchoenle/actions/releases/tag/actions-common-commit-patch-v3.1.4) | :white_check_mark: |
-| [Common Commit Prepared Files](./actions/common/commit-prepared-files) | [actions-common-commit-prepared-files-v1.0.0](https://github.com/TimSchoenle/actions/releases/tag/actions-common-commit-prepared-files-v1.0.0) | :white_check_mark: |
+| [Common Commit Generated Files](./actions/common/commit-generated-files) | [actions-common-commit-generated-files-v1.4.0](https://github.com/TimSchoenle/actions/releases/tag/actions-common-commit-generated-files-v1.4.0) | :white_check_mark: |
+| [Common Commit Patch](./actions/common/commit-patch) | [actions-common-commit-patch-v3.2.0](https://github.com/TimSchoenle/actions/releases/tag/actions-common-commit-patch-v3.2.0) | :white_check_mark: |
+| [Common Commit Prepared Files](./actions/common/commit-prepared-files) | [actions-common-commit-prepared-files-v1.1.0](https://github.com/TimSchoenle/actions/releases/tag/actions-common-commit-prepared-files-v1.1.0) | :white_check_mark: |
 | [Common Create Patch](./actions/common/create-patch) | [actions-common-create-patch-v2.1.3](https://github.com/TimSchoenle/actions/releases/tag/actions-common-create-patch-v2.1.3) | :white_check_mark: |
 | [Common Download Release Asset](./actions/common/download-release-asset) | [actions-common-download-release-asset-v1.1.7](https://github.com/TimSchoenle/actions/releases/tag/actions-common-download-release-asset-v1.1.7) | :white_check_mark: |
-| [Common Fetch Head](./actions/common/fetch-head) | [actions-common-fetch-head-v2.0.5](https://github.com/TimSchoenle/actions/releases/tag/actions-common-fetch-head-v2.0.5) | :white_check_mark: |
-| [Common Find Patch](./actions/common/find-patch) | [actions-common-find-patch-v1.1.7](https://github.com/TimSchoenle/actions/releases/tag/actions-common-find-patch-v1.1.7) | :white_check_mark: |
+| [Common Fetch Head](./actions/common/fetch-head) | [actions-common-fetch-head-v2.1.0](https://github.com/TimSchoenle/actions/releases/tag/actions-common-fetch-head-v2.1.0) | :white_check_mark: |
+| [Common Find Patch](./actions/common/find-patch) | [actions-common-find-patch-v1.2.0](https://github.com/TimSchoenle/actions/releases/tag/actions-common-find-patch-v1.2.0) | :white_check_mark: |
 | [Common Generated Files Verdict](./actions/common/generated-files-verdict) | [actions-common-generated-files-verdict-v1.2.9](https://github.com/TimSchoenle/actions/releases/tag/actions-common-generated-files-verdict-v1.2.9) | :white_check_mark: |
 | [Common Modify YAML](./actions/common/modify-yaml) | [actions-common-modify-yaml-v3.0.4](https://github.com/TimSchoenle/actions/releases/tag/actions-common-modify-yaml-v3.0.4) | :white_check_mark: |
-| [Common Prepare Generated Files](./actions/common/prepare-generated-files) | [actions-common-prepare-generated-files-v1.0.0](https://github.com/TimSchoenle/actions/releases/tag/actions-common-prepare-generated-files-v1.0.0) | :white_check_mark: |
+| [Common Prepare Generated Files](./actions/common/prepare-generated-files) | [actions-common-prepare-generated-files-v1.1.0](https://github.com/TimSchoenle/actions/releases/tag/actions-common-prepare-generated-files-v1.1.0) | :white_check_mark: |
 | [Common Read YAML](./actions/common/read-yaml) | [actions-common-read-yaml-v3.0.4](https://github.com/TimSchoenle/actions/releases/tag/actions-common-read-yaml-v3.0.4) | :white_check_mark: |
 | [Common Readme Variables](./actions/common/readme-variables) | [actions-common-readme-variables-v2.1.9](https://github.com/TimSchoenle/actions/releases/tag/actions-common-readme-variables-v2.1.9) | :white_check_mark: |
 | [Common Render README](./actions/common/render-readme) | [actions-common-render-readme-v1.1.6](https://github.com/TimSchoenle/actions/releases/tag/actions-common-render-readme-v1.1.6) | :white_check_mark: |
@@ -95,11 +95,11 @@ is not, including older versions of a component whose neighbours have since rele
 
 | Component | Version | Supported |
 | --- | --- | --- |
-| [Release Build Actions](./actions/release/build-actions) | [actions-release-build-actions-v1.1.4](https://github.com/TimSchoenle/actions/releases/tag/actions-release-build-actions-v1.1.4) | :white_check_mark: |
-| [Release Install Built Actions](./actions/release/install-built-actions) | [actions-release-install-built-actions-v1.1.4](https://github.com/TimSchoenle/actions/releases/tag/actions-release-install-built-actions-v1.1.4) | :white_check_mark: |
-| [Release Plan Release Please](./actions/release/plan-release-please) | [actions-release-plan-release-please-v1.1.4](https://github.com/TimSchoenle/actions/releases/tag/actions-release-plan-release-please-v1.1.4) | :white_check_mark: |
-| [Release Publish Build Commit](./actions/release/publish-build-commit) | [actions-release-publish-build-commit-v2.0.3](https://github.com/TimSchoenle/actions/releases/tag/actions-release-publish-build-commit-v2.0.3) | :white_check_mark: |
-| [Release Resolve Actions](./actions/release/resolve-actions) | [actions-release-resolve-actions-v1.1.4](https://github.com/TimSchoenle/actions/releases/tag/actions-release-resolve-actions-v1.1.4) | :white_check_mark: |
+| [Release Build Actions](./actions/release/build-actions) | [actions-release-build-actions-v1.1.5](https://github.com/TimSchoenle/actions/releases/tag/actions-release-build-actions-v1.1.5) | :white_check_mark: |
+| [Release Install Built Actions](./actions/release/install-built-actions) | [actions-release-install-built-actions-v1.2.0](https://github.com/TimSchoenle/actions/releases/tag/actions-release-install-built-actions-v1.2.0) | :white_check_mark: |
+| [Release Plan Release Please](./actions/release/plan-release-please) | [actions-release-plan-release-please-v1.1.5](https://github.com/TimSchoenle/actions/releases/tag/actions-release-plan-release-please-v1.1.5) | :white_check_mark: |
+| [Release Publish Build Commit](./actions/release/publish-build-commit) | [actions-release-publish-build-commit-v2.0.4](https://github.com/TimSchoenle/actions/releases/tag/actions-release-publish-build-commit-v2.0.4) | :white_check_mark: |
+| [Release Resolve Actions](./actions/release/resolve-actions) | [actions-release-resolve-actions-v1.1.5](https://github.com/TimSchoenle/actions/releases/tag/actions-release-resolve-actions-v1.1.5) | :white_check_mark: |
 
 #### Rust
 
