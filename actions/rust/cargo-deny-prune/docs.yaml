@@ -4,6 +4,6 @@ permissions: []
 
 egress:
   - endpoint: index.crates.io:443
-    for: cargo metadata, when cargo has not fetched the dependency graph yet
+    for: cargo metadata in prune mode, when cargo has not fetched the dependency graph yet
   - endpoint: static.crates.io:443
-    for: cargo metadata, when cargo has not fetched the dependency graph yet
+    for: cargo metadata in prune mode, when cargo has not fetched the dependency graph yet

@@ -7,7 +7,7 @@ outside the markers.
 <!-- docs:generated header -->
 # Rust Cargo Deny Prune
 
-Delete the [bans] skip entries in a cargo-deny configuration that cargo-deny reports as unnecessary, so a dependency update that resolves a duplicate stops failing -D unnecessary-skip.
+Delete the [bans] skip entries in a cargo-deny configuration that cargo-deny reports as unnecessary, so a dependency update that resolves a duplicate stops failing -D unnecessary-skip. In verify mode, check that a changed configuration only lost skip entries.
 
 [actions-rust-cargo-deny-prune-v1.1.0](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-cargo-deny-prune-v1.1.0) · JavaScript action (node24)
 <!-- /docs:generated header -->
@@ -45,19 +45,21 @@ parsed and re-serialised, because a TOML round trip drops the comments that say 
 <!-- docs:generated inputs -->
 ## Inputs
 
-| Input              | Required | Default     | Description                                                                                                               |
-| ------------------ | -------- | ----------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `source_directory` | no       | `.`         | Directory cargo-deny runs in, relative to the workspace. Holds the Cargo workspace whose graph is checked.                |
-| `config`           | no       | `deny.toml` | cargo-deny configuration to prune, relative to source_directory. Passed to cargo-deny as --config and rewritten in place. |
+| Input              | Required | Default     | Description                                                                                                                                                                                                                                                                                                                                                 |
+| ------------------ | -------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mode`             | no       | `prune`     | prune runs cargo-deny and deletes the unnecessary skip entries. verify runs neither cargo-deny nor any write: it fails unless the configuration differs from its copy at base_ref only by deleted skip entries and the comments or blank lines among them. Use verify in the job that commits a patch a build job produced. Any other value fails the step. |
+| `base_ref`         | no       | `HEAD`      | verify mode only: the git revision holding the committed configuration to compare against. It must not contain the change being checked: HEAD is right only when the patch was applied to the working tree and not committed. Prefer the commit the job checked out.                                                                                        |
+| `source_directory` | no       | `.`         | Directory cargo-deny runs in, relative to the workspace. Holds the Cargo workspace whose graph is checked.                                                                                                                                                                                                                                                  |
+| `config`           | no       | `deny.toml` | cargo-deny configuration to prune, relative to source_directory. Passed to cargo-deny as --config and rewritten in place.                                                                                                                                                                                                                                   |
 <!-- /docs:generated inputs -->
 
 <!-- docs:generated outputs -->
 ## Outputs
 
-| Output    | Description                                                                                                                               |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `changed` | true when the configuration was rewritten, false when no skip entry was unnecessary.                                                      |
-| `removed` | Space-separated skip entries that were deleted, as written in the file (rand, or syn@1.0.109), in file order. Empty when nothing changed. |
+| Output    | Description                                                                                                                                                                               |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `changed` | true when the configuration was rewritten (verify: differs from base_ref), false when no skip entry was unnecessary (verify: is unchanged).                                               |
+| `removed` | Space-separated skip entries that were deleted, as written in the file (rand, or syn@1.0.109), in file order. In verify mode, the entries the change deleted. Empty when nothing changed. |
 <!-- /docs:generated outputs -->
 
 <!-- docs:generated permissions -->
@@ -71,14 +73,51 @@ Needs no token permissions.
 
 A job that runs `step-security/harden-runner` with `egress-policy: block` has to allow:
 
-| Endpoint               | For                                                                 |
-| ---------------------- | ------------------------------------------------------------------- |
-| `index.crates.io:443`  | cargo metadata, when cargo has not fetched the dependency graph yet |
-| `static.crates.io:443` | cargo metadata, when cargo has not fetched the dependency graph yet |
+| Endpoint               | For                                                                               |
+| ---------------------- | --------------------------------------------------------------------------------- |
+| `index.crates.io:443`  | cargo metadata in prune mode, when cargo has not fetched the dependency graph yet |
+| `static.crates.io:443` | cargo metadata in prune mode, when cargo has not fetched the dependency graph yet |
 <!-- /docs:generated egress -->
 
 The list covers crates.io only. A workspace with Git dependencies or an alternative registry also needs those hosts,
-because `cargo metadata` fetches them on a cold cache.
+because `cargo metadata` fetches them on a cold cache. Verify mode makes no network request.
+
+## Verify mode
+
+A workflow that prunes in a build job and commits from another has a gap: the build job runs every dependency's
+build script, so the patch it hands over is hostile input. If the committing job only checks which paths the patch
+touches, a compromised build can rewrite the cargo-deny configuration freely, dropping a `deny` entry or adding an
+advisory ignore, and on a pull request that merges without review, nobody sees it.
+
+`mode: verify` closes that gap in the committing job, after the patch is applied and before anything is committed.
+It runs neither cargo-deny nor any write. It reads the committed configuration at `base_ref` with `git cat-file` and
+fails unless the working copy is that file with whole lines deleted, where every deleted line:
+
+- lies inside the `[bans] skip` array;
+- is one skip entry, read by the same scanner prune uses, or a comment or blank line.
+
+It also refuses a file holding a NUL byte or invalid UTF-8, which `git diff` would call binary and print no lines
+for, and a skip array holding a multi-line string, where a line can read as an entry while being part of a value.
+Deleting a skip entry can only make the bans check stricter, so a configuration that passes is safe to commit
+unreviewed. `changed` and `removed` report what the change deleted.
+
+```yaml
+- name: check the cargo-deny configuration only lost skip entries
+  uses: TimSchoenle/actions/actions/rust/cargo-deny-prune@<sha> # tag=<tag>
+  with:
+    mode: verify
+    base_ref: ${{ github.sha }} # the commit this job checked out, not one the patch made
+```
+
+`base_ref` has to name a commit the change is not part of. The default, `HEAD`, is right only while the patch sits
+uncommitted in the working tree: verify after `git am`, or after committing, and `HEAD` is the change itself, which
+trivially passes. The configuration must be a regular file and git must find the workspace as the root of its
+repository. A blob missing from a partial clone fails the read instead of being fetched.
+
+Both modes read the skip array the same way, and both refuse an array that holds anything but one entry, a comment or
+a blank line per line, a multi-line string (outside a comment), or a closing `]` that shares a line with an entry. A
+`skip = [` inside a multi-line string elsewhere in the file is not taken for the array. So whatever prune writes, verify
+accepts, as long as the two run the same release.
 
 ## What it deliberately does not do
 
