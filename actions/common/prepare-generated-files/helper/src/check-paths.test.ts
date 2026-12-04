@@ -341,8 +341,8 @@ describe('writeCheckPaths', () => {
     const { directory, scratch } = await workspace();
 
     await expect(
-      writeCheckPaths(directory, scratch, ['cli/deny.toml', 'deny.toml'], prune, WITHOUT_B.length - 1),
-    ).rejects.toThrow(`The merged patch makes "cli/deny.toml" larger than ${WITHOUT_B.length - 1} bytes.`);
+      writeCheckPaths(directory, scratch, ['deny.toml', 'cli/deny.toml'], prune, FULL.length - 1),
+    ).rejects.toThrow(`The merged patch makes "cli/deny.toml" larger than ${FULL.length - 1} bytes.`);
     expect(await written(directory)).toEqual([]);
   });
 

@@ -100,20 +100,25 @@ async function kind(target: string): Promise<'absent' | 'folder' | 'other'> {
  * as anything but a real folder: writing would replace a file or follow a link out of the workspace.
  */
 async function assertWritable(workspace: string, entry: string): Promise<void> {
-  if ((await kind(path.join(workspace, entry))) !== 'absent') {
-    throw new Error(
-      `${JSON.stringify(entry)} already exists in the workspace; this step writes it from the fetched head only.`,
-    );
-  }
-
+  // Parents first: lstat on a path below a file fails with ENOTDIR rather than naming the parent.
   const segments = entry.split('/');
   for (let depth = 1; depth < segments.length; depth++) {
     const parent = segments.slice(0, depth).join('/');
-    if ((await kind(path.join(workspace, parent))) === 'other') {
+    const parentKind = await kind(path.join(workspace, parent));
+    if (parentKind === 'absent') {
+      return;
+    }
+    if (parentKind === 'other') {
       throw new Error(
         `${JSON.stringify(parent)}, a parent of ${JSON.stringify(entry)}, is not a folder in the workspace.`,
       );
     }
+  }
+
+  if ((await kind(path.join(workspace, entry))) !== 'absent') {
+    throw new Error(
+      `${JSON.stringify(entry)} already exists in the workspace; this step writes it from the fetched head only.`,
+    );
   }
 }
 
