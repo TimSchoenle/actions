@@ -71,6 +71,31 @@ jobs:
       - name: Drive Every Branch
         run: bash actions/common/commit-generated-files/check-event-test.sh actions/common/commit-generated-files/check-event.sh
 
+  # The cargo_deny_configs guard compares what it writes here with the head's blobs, so what it
+  # writes, and every path it refuses to write, is driven against a repository fetched the way
+  # fetch-head leaves it.
+  cargo-deny-configs:
+    name: 'Test Commit Generated Files: cargo-deny configurations'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read # to fetch code
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Drive Every Branch
+        run: bash actions/common/commit-generated-files/cargo-deny-configs-test.sh actions/common/commit-generated-files/cargo-deny-configs.sh
+
   # Whether a fork's branch is committed to rests on the pull request allowing edits by
   # maintainers, so every branch of that decision is driven here with fixture responses.
   check-fork:

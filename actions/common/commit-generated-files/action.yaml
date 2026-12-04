@@ -12,8 +12,9 @@ description: 'Commits the merged generator patch from a pull_request run to the 
 #
 # On a fork's pull request the artifact and the head commit come from a run of the fork's own
 # workflow and are untrusted. The head is fetched without a checkout for every pull request, nothing
-# here reads either except through git plumbing and the path policy in commit-patch, and the calling
-# job must add no step that does.
+# here reads either except through git plumbing, the path policy in commit-patch and, with
+# cargo_deny_configs set, cargo-deny-prune's verify mode, which parses those files as text, and the
+# calling job must add no step that does.
 
 inputs:
   client_id:
@@ -45,11 +46,15 @@ inputs:
     description: 'Largest patch, in bytes. Keep it equal to max_patch_bytes on common/generated-files-verdict.'
     required: false
     default: '10485760'
+  cargo_deny_configs:
+    description: 'Whitespace-separated cargo-deny configurations, relative to the repository root, that a generator may prune (rust/cargo-deny-prune). Before the App token is minted, each is checked to differ from the pull request head only by deleted [bans] skip entries, comments and blank lines; any other change fails the step and nothing is committed. They must also be in allowed_paths. Empty checks nothing.'
+    required: false
+    default: ''
 
 outputs:
   outcome:
-    description: 'committed, branch_moved, no_changes or missing as common/commit-patch and common/find-patch report them; skipped when the triggering run is not one to commit for, including a fork pull request that does not allow edits by maintainers; failed when the commit step failed.'
-    value: ${{ steps.commit.outcome == 'failure' && 'failed' || steps.commit.outputs.outcome || steps.fork.outputs.outcome || steps.find.outputs.outcome || steps.event.outputs.outcome }}
+    description: 'committed, branch_moved, no_changes or missing as common/commit-patch and common/find-patch report them; skipped when the triggering run is not one to commit for, including a fork pull request that does not allow edits by maintainers; failed when the commit step failed, or the cargo_deny_configs check refused the patch.'
+    value: ${{ (steps.commit.outcome == 'failure' || steps.deny-configs.outcome == 'failure' || steps.deny-verify.outcome == 'failure') && 'failed' || steps.commit.outputs.outcome || steps.fork.outputs.outcome || steps.find.outputs.outcome || steps.event.outputs.outcome }}
   commit_sha:
     description: 'SHA of the commit made, when one was.'
     value: ${{ steps.commit.outputs.commit_sha }}
@@ -116,6 +121,31 @@ runs:
       uses: TimSchoenle/actions/actions/common/fetch-head@54a4dc05fd351a9bf9e9638fa3ebbc572b5f2d7f # tag=actions-common-fetch-head-v2.0.4
       with:
         sha: ${{ github.event.workflow_run.head_sha }}
+
+    # A cargo-deny configuration in allowed_paths is there for one fix only: deleting skip entries
+    # cargo-deny calls unnecessary, which can only make the bans check stricter. Any other edit could
+    # loosen policy on a pull request that merges without review, so each configuration is written
+    # into the workspace as the patch leaves it and compared with its blob at the head before the
+    # App key is used. A refusal fails here and nothing is committed, the generated files included:
+    # the Generated Files check stays red for a person to look at.
+    - name: Write The cargo-deny Configurations As Patched
+      id: deny-configs
+      if: inputs.cargo_deny_configs != '' && steps.fetch.outcome == 'success'
+      shell: bash
+      env:
+        CONFIGS: ${{ inputs.cargo_deny_configs }}
+        PATCH: ${{ steps.find.outputs.directory }}/changes.patch
+      run: bash "$GITHUB_ACTION_PATH/cargo-deny-configs.sh"
+
+    # base_ref is HEAD, the fetched head: the patch is only in the working tree, never committed.
+    - name: Check The cargo-deny Configurations Only Lost Skip Entries
+      id: deny-verify
+      if: steps.deny-configs.outcome == 'success'
+      uses: TimSchoenle/actions/actions/rust/cargo-deny-prune@CARGO_DENY_PRUNE_PIN
+      with:
+        mode: verify
+        base_ref: HEAD
+        config: ${{ inputs.cargo_deny_configs }}
 
     - name: Generate App Token
       id: token
