@@ -9,7 +9,7 @@ outside the markers.
 
 Delete the [bans] skip entries in a cargo-deny configuration that cargo-deny reports as unnecessary, so a dependency update that resolves a duplicate stops failing -D unnecessary-skip.
 
-[actions-rust-cargo-deny-prune-v1.0.0](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-cargo-deny-prune-v1.0.0) · JavaScript action (node24)
+[actions-rust-cargo-deny-prune-v1.1.0](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-cargo-deny-prune-v1.1.0) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 A cargo-deny `[bans]` configuration with `multiple-versions = "deny"` lists every tolerated duplicate in `skip`, and
@@ -38,7 +38,7 @@ parsed and re-serialised, because a TOML round trip drops the comments that say 
 ## Usage
 
 ```yaml
-- uses: TimSchoenle/actions/actions/rust/cargo-deny-prune@actions-rust-cargo-deny-prune-v1.0.0 # tag=actions-rust-cargo-deny-prune-v1.0.0
+- uses: TimSchoenle/actions/actions/rust/cargo-deny-prune@actions-rust-cargo-deny-prune-v1.1.0 # tag=actions-rust-cargo-deny-prune-v1.1.0
 ```
 <!-- /docs:generated usage -->
 
@@ -99,6 +99,7 @@ to commit generated files.
 <!-- docs:generated reference -->
 ## Reference
 
+- Changelog: [CHANGELOG.md](./CHANGELOG.md)
 - End-to-end tests: [`.github/verify/rust-cargo-deny-prune.yaml`](../../../.github/verify/rust-cargo-deny-prune.yaml)
 - Not called from anywhere else in this repository.
 <!-- /docs:generated reference -->

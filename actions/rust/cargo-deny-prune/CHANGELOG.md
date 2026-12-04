@@ -1,0 +1,8 @@
+# Changelog
+
+## [1.1.0](https://github.com/TimSchoenle/actions/compare/src-actions-rust-cargo-deny-prune-v1.0.0...src-actions-rust-cargo-deny-prune-v1.1.0) (2026-12-04)
+
+
+### Features
+
+* **cargo-deny-prune:** delete the skip entries cargo-deny reports as unnecessary ([#2386](https://github.com/TimSchoenle/actions/issues/2386)) ([3c195e3](https://github.com/TimSchoenle/actions/commit/3c195e3825d6dbf6bdc4322eb3bdb0c3277d97af))

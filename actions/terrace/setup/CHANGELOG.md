@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.0.6](https://github.com/TimSchoenle/actions/compare/src-actions-terrace-setup-v4.0.5...src-actions-terrace-setup-v4.0.6) (2026-12-04)
+
+
+### Dependencies
+
+* **deps:** update dependency sigstore/cosign to v3.1.5 ([#2368](https://github.com/TimSchoenle/actions/issues/2368)) ([82f64e2](https://github.com/TimSchoenle/actions/commit/82f64e23f79761fc2cfb204fff5392b0ec6c32b0))
+
 ## [4.0.5](https://github.com/TimSchoenle/actions/compare/src-actions-terrace-setup-v4.0.4...src-actions-terrace-setup-v4.0.5) (2026-11-29)
 
 
