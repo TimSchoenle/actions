@@ -308,6 +308,97 @@ describe('cargo-deny-prune action in verify mode', () => {
     expect(core.setOutput).not.toHaveBeenCalled();
   });
 
+  describe('with several configurations', () => {
+    const NAMED = ['deny.toml', 'cli/deny.toml'];
+    const GAINED = CONFIG.replace('\n]\n', '\n    { crate = "c" },\n]\n');
+    const WITHOUT_A = CONFIG.replace('    { crate = "a" },\n', '');
+
+    /** Writes each working copy and answers each committed read with the copy for that path. */
+    async function verifyingEach(copies: Record<string, { committed: string; current: string }>) {
+      for (const [relative, { current }] of Object.entries(copies)) {
+        await mkdir(path.dirname(path.join(workspace, relative)), { recursive: true });
+        await writeFile(path.join(workspace, relative), current);
+      }
+
+      const read = vi.fn((_ref: string, root: string, absolutePath: string) => {
+        const relative = path.relative(root, absolutePath).split(path.sep).join('/');
+
+        return Promise.resolve(Buffer.from(copies[relative]?.committed ?? ''));
+      });
+
+      return { deps: { ...dependencies(runnerAnswering({})), readCommitted: read }, read };
+    }
+
+    it('checks every configuration config names and publishes what all of them lost', async () => {
+      setInputs({ mode: 'verify', config: ` ${NAMED.join('\n')}\n` });
+      const { deps, read } = await verifyingEach({
+        'deny.toml': { committed: CONFIG, current: PRUNED },
+        'cli/deny.toml': { committed: CONFIG, current: WITHOUT_A },
+      });
+
+      await run(deps);
+
+      expect(core.setFailed).not.toHaveBeenCalled();
+      expect(read).toHaveBeenCalledTimes(2);
+      expect(outputs()).toEqual({ changed: 'true', removed: 'b a' });
+    });
+
+    it('reports no change when none of them changed', async () => {
+      setInputs({ mode: 'verify', config: NAMED.join(' ') });
+      const { deps } = await verifyingEach({
+        'deny.toml': { committed: CONFIG, current: CONFIG },
+        'cli/deny.toml': { committed: CONFIG, current: CONFIG },
+      });
+
+      await run(deps);
+
+      expect(outputs()).toEqual({ changed: 'false', removed: '' });
+    });
+
+    it('refuses the set, publishing nothing, when one of them gained a line', async () => {
+      setInputs({ mode: 'verify', config: NAMED.join(' ') });
+      const { deps } = await verifyingEach({
+        'deny.toml': { committed: CONFIG, current: PRUNED },
+        'cli/deny.toml': { committed: CONFIG, current: GAINED },
+      });
+
+      await run(deps);
+
+      expect(failure()).toContain('gained or changed a line');
+      expect(core.setOutput).not.toHaveBeenCalled();
+    });
+
+    it('checks a configuration named twice once', async () => {
+      setInputs({ mode: 'verify', config: 'deny.toml deny.toml' });
+      const { deps, read } = await verifyingEach({ 'deny.toml': { committed: CONFIG, current: PRUNED } });
+
+      await run(deps);
+
+      expect(read).toHaveBeenCalledTimes(1);
+      expect(outputs()).toEqual({ changed: 'true', removed: 'b' });
+    });
+
+    it('refuses a config that names nothing', async () => {
+      setInputs({ mode: 'verify', config: ' ' });
+      const read = vi.fn();
+
+      await run({ ...(await verifying(CONFIG, CONFIG)), readCommitted: read });
+
+      expect(failure()).toContain('config must name at least one configuration');
+      expect(read).not.toHaveBeenCalled();
+    });
+
+    it('refuses a parent walk in any of them before reading anything', async () => {
+      setInputs({ mode: 'verify', config: 'deny.toml ../deny.toml' });
+      const read = vi.fn();
+
+      await run({ ...(await verifying(CONFIG, CONFIG)), readCommitted: read });
+
+      expect(failure()).toContain('config');
+      expect(read).not.toHaveBeenCalled();
+    });
+  });
+
   it('refuses a mode it does not know', async () => {
     setInputs({ mode: 'fix' });
 
