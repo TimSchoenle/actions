@@ -87,24 +87,47 @@ function defaultDependencies(): ActionDependencies {
   };
 }
 
-/** The two paths the action works on, both proven to stay in the workspace. */
+/** The two paths prune mode works on, both proven to stay in the workspace. */
 interface Paths {
   readonly sourceDirectory: string;
   readonly config: string;
 }
 
 /**
- * Resolves both path inputs, following symbolic links, because the configuration is rewritten in
- * place and a link out of the checkout would turn that into a write anywhere on the runner.
+ * Resolves `source_directory`, following symbolic links, because the configuration beneath it is
+ * rewritten in place and a link out of the checkout would turn that into a write anywhere on the
+ * runner.
  */
-async function resolvePaths(workspace: string): Promise<Paths> {
+async function resolveSourceDirectory(workspace: string): Promise<string> {
   const sourceDirectory = resolveWithinWorkspace(getInput('source_directory'), workspace, 'source_directory');
-  const config = resolveWithinWorkspace(getInput('config'), sourceDirectory, 'config');
 
   await resolveRealWithinWorkspace(path.relative(workspace, sourceDirectory) || '.', workspace, 'source_directory');
+
+  return sourceDirectory;
+}
+
+/** Resolves one configuration beneath `sourceDirectory`, following symbolic links, for the same reason. */
+async function resolveConfig(workspace: string, sourceDirectory: string, value: string): Promise<string> {
+  const config = resolveWithinWorkspace(value, sourceDirectory, 'config');
+
   await resolveRealWithinWorkspace(path.relative(workspace, config), workspace, 'config');
 
-  return { sourceDirectory, config };
+  return config;
+}
+
+/**
+ * The configurations verify mode checks: `config` split on whitespace. A repository with one Cargo
+ * workspace per folder keeps one configuration in each, and the job that commits a patch has to
+ * check every one the patch could touch.
+ */
+function configList(value: string): string[] {
+  const configs = value.split(/\s+/u).filter((config) => config !== '');
+
+  if (configs.length === 0) {
+    throw new Error('config must name at least one configuration.');
+  }
+
+  return configs;
 }
 
 /**
@@ -187,40 +210,80 @@ async function prune(dependencies: ActionDependencies, paths: Paths): Promise<vo
   core.info(`Removed the skip entries for ${quoteAllForLog(removed)} from ${quoteForLog(paths.config)}.`);
 }
 
+/** What verifying one configuration found. */
+interface Verified {
+  readonly changed: boolean;
+  readonly removed: readonly string[];
+}
+
 /** Fails unless the configuration differs from its copy at `baseRef` only by deleted skip entries. */
-async function verify(
+async function verifyOne(
   dependencies: ActionDependencies,
   workspace: string,
-  paths: Paths,
+  config: string,
   baseRef: string,
-): Promise<void> {
+): Promise<Verified> {
   // A link inside the workspace passes the path checks, but committing it would make the policy
   // follow another file, which a comparison of contents cannot see.
-  if (!(await dependencies.isRegularFile(paths.config))) {
-    throw new SkipListError(`${quoteForLog(paths.config)} is not a regular file.`);
+  if (!(await dependencies.isRegularFile(config))) {
+    throw new SkipListError(`${quoteForLog(config)} is not a regular file.`);
   }
 
   let committed;
 
   try {
-    committed = await dependencies.readCommitted(baseRef, workspace, paths.config);
+    committed = await dependencies.readCommitted(baseRef, workspace, config);
   } catch (error) {
-    throw new BaseConfigError(`${quoteForLog(paths.config)} could not be read at ${quoteForLog(baseRef)}.`, {
+    throw new BaseConfigError(`${quoteForLog(config)} could not be read at ${quoteForLog(baseRef)}.`, {
       cause: error,
     });
   }
 
   const before = decodeConfig(committed, 'committed');
-  const after = decodeConfig(await dependencies.readFileBytes(paths.config), 'changed');
-  const { removed } = verifyPrune(before, after);
+  const bytes = await dependencies.readFileBytes(config);
+  let after;
+  let removed;
 
-  setOutput('changed', String(before !== after));
-  setOutput('removed', removed.join(' '));
+  // With several configurations a refusal has to say which one it is about.
+  try {
+    after = decodeConfig(bytes, 'changed');
+    ({ removed } = verifyPrune(before, after));
+  } catch (error) {
+    if (error instanceof SkipListError) {
+      const named = path.relative(workspace, config).split(path.sep).join('/');
+
+      throw new SkipListError(`${quoteForLog(named)}: ${error.message}`);
+    }
+    throw error;
+  }
+
   core.info(
     before === after
-      ? `${quoteForLog(paths.config)} is unchanged from ${quoteForLog(baseRef)}.`
-      : `${quoteForLog(paths.config)} differs from ${quoteForLog(baseRef)} only by deleted skip entries: ${quoteAllForLog(removed)}.`,
+      ? `${quoteForLog(config)} is unchanged from ${quoteForLog(baseRef)}.`
+      : `${quoteForLog(config)} differs from ${quoteForLog(baseRef)} only by deleted skip entries: ${quoteAllForLog(removed)}.`,
   );
+
+  return { changed: before !== after, removed };
+}
+
+/**
+ * Verifies every configuration, and publishes outputs only once all of them passed, so a step running
+ * after a refusal is not told of a change.
+ */
+async function verify(
+  dependencies: ActionDependencies,
+  workspace: string,
+  configs: readonly string[],
+  baseRef: string,
+): Promise<void> {
+  const results: Verified[] = [];
+
+  for (const config of configs) {
+    results.push(await verifyOne(dependencies, workspace, config, baseRef));
+  }
+
+  setOutput('changed', String(results.some((result) => result.changed)));
+  setOutput('removed', results.flatMap((result) => result.removed).join(' '));
 }
 
 /** Reads the inputs and runs the mode they name. */
@@ -229,8 +292,22 @@ export async function run(dependencies: ActionDependencies = defaultDependencies
     const mode = parseMode(getInput('mode'));
     const baseRef = parseBaseRef(getInput('base_ref'));
     const workspace = workspaceRoot();
-    const paths = await resolvePaths(workspace);
+    const sourceDirectory = await resolveSourceDirectory(workspace);
 
-    await (mode === 'prune' ? prune(dependencies, paths) : verify(dependencies, workspace, paths, baseRef));
+    if (mode === 'prune') {
+      const config = await resolveConfig(workspace, sourceDirectory, getInput('config'));
+
+      await prune(dependencies, { sourceDirectory, config });
+      return;
+    }
+
+    // Each file once, however it was spelled, so `removed` holds each deletion once.
+    const configs = new Set<string>();
+
+    for (const value of configList(getInput('config'))) {
+      configs.add(await resolveConfig(workspace, sourceDirectory, value));
+    }
+
+    await verify(dependencies, workspace, [...configs], baseRef);
   });
 }
