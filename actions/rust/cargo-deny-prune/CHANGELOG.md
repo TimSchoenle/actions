@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/TimSchoenle/actions/compare/src-actions-rust-cargo-deny-prune-v1.2.1...src-actions-rust-cargo-deny-prune-v1.3.0) (2026-12-04)
+
+
+### Features
+
+* **cargo-deny-prune:** verify several configurations in one step ([#2391](https://github.com/TimSchoenle/actions/issues/2391)) ([f8acfbc](https://github.com/TimSchoenle/actions/commit/f8acfbc5eacd574f60f4e8734b0dbea51beea2d1))
+
 ## [1.2.1](https://github.com/TimSchoenle/actions/compare/src-actions-rust-cargo-deny-prune-v1.2.0...src-actions-rust-cargo-deny-prune-v1.2.1) (2026-12-04)
 
 
