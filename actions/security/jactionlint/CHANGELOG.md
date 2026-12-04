@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.8](https://github.com/TimSchoenle/actions/compare/src-actions-security-jactionlint-v1.1.7...src-actions-security-jactionlint-v1.1.8) (2026-12-04)
+
+
+### Dependencies
+
+* **deps:** update dependency jdx/jactionlint to v2.7.0 ([#2383](https://github.com/TimSchoenle/actions/issues/2383)) ([2842235](https://github.com/TimSchoenle/actions/commit/284223593ec544cd4b2cc80bb0f082c18967cd63))
+
 ## [1.1.7](https://github.com/TimSchoenle/actions/compare/src-actions-security-jactionlint-v1.1.6...src-actions-security-jactionlint-v1.1.7) (2026-11-29)
 
 
