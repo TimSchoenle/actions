@@ -106,15 +106,17 @@ export async function run(dependencies: ActionDependencies = defaultDependencies
     const original = await dependencies.readFile(paths.config);
     const { removed, text } = pruneSkips(original, stale);
 
-    setOutput('changed', String(removed.length > 0));
-    setOutput('removed', removed.join(' '));
-
     if (removed.length === 0) {
+      setOutput('changed', 'false');
+      setOutput('removed', '');
       core.info(`${quoteForLog(paths.config)} has no unnecessary skip entries.`);
       return;
     }
 
+    // Published only once the write landed, so a step running after a failure is not told of a change.
     await dependencies.writeFile(paths.config, text);
+    setOutput('changed', 'true');
+    setOutput('removed', removed.join(' '));
     core.info(`Removed the skip entries for ${quoteAllForLog(removed)} from ${quoteForLog(paths.config)}.`);
   });
 }

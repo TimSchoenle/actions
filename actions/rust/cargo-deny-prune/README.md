@@ -18,9 +18,10 @@ collapses a duplicate fails until someone deletes a line by hand. Renovate opens
 
 The deletion has one correct answer for a given lockfile, and it can only make the check stricter. This action runs
 `cargo-deny --format json --config <config> check bans` in `source_directory`, reads the `unnecessary-skip`
-diagnostics from the report, and rewrites the configuration without those entries. cargo-deny has to be installed
-before the step runs. It is started as the `cargo-deny` binary, never as `cargo deny`: cargo resolves a subcommand
-through the `[alias]` table of the checkout's `.cargo/config.toml`, which a pull request can change.
+diagnostics from the report, and rewrites the configuration without those entries. cargo-deny 0.20.0 or later has
+to be installed before the step runs: older releases take `--config` only after `check`, and fail on this order. It
+is started as the `cargo-deny` binary, never as `cargo deny`: cargo resolves a subcommand through the `[alias]` table
+of the checkout's `.cargo/config.toml`, which a pull request can change.
 
 What it removes:
 
@@ -75,6 +76,9 @@ A job that runs `step-security/harden-runner` with `egress-policy: block` has to
 | `index.crates.io:443`  | cargo metadata, when cargo has not fetched the dependency graph yet |
 | `static.crates.io:443` | cargo metadata, when cargo has not fetched the dependency graph yet |
 <!-- /docs:generated egress -->
+
+The list covers crates.io only. A workspace with Git dependencies or an alternative registry also needs those hosts,
+because `cargo metadata` fetches them on a cold cache.
 
 ## What it deliberately does not do
 

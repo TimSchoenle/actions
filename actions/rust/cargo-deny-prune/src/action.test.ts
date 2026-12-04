@@ -115,6 +115,15 @@ describe('cargo-deny-prune action', () => {
     expect(write).not.toHaveBeenCalled();
   });
 
+  it('publishes no outputs when the rewrite fails', async () => {
+    const runner = runnerAnswering({ exitCode: 1, stderr: [unnecessarySkip(5, 'b'), SUMMARY].join('\n') });
+
+    await run({ ...dependencies(runner), writeFile: () => Promise.reject(new Error('disk full')) });
+
+    expect(failure()).toContain('disk full');
+    expect(core.setOutput).not.toHaveBeenCalled();
+  });
+
   it('resolves the configuration beneath source_directory', async () => {
     await mkdir(path.join(workspace, 'crates', 'tool'), { recursive: true });
     await writeFile(path.join(workspace, 'crates', 'tool', 'deny.toml'), CONFIG);

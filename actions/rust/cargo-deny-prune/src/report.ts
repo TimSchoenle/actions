@@ -35,6 +35,13 @@ function parseRecord(line: string): Diagnostic {
   }
 }
 
+/** The span without one enclosing pair of quotes: cargo-deny keeps those of a literal string. */
+function unquoted(span: string): string {
+  const quote = span[0];
+
+  return span.length >= 2 && (quote === '"' || quote === "'") && span.endsWith(quote) ? span.slice(1, -1) : span;
+}
+
 function staleSkipOf(record: Diagnostic, line: string): StaleSkip {
   const labels = record.fields?.labels;
   const label = (Array.isArray(labels) ? labels[0] : undefined) as DiagnosticLabel | undefined;
@@ -45,7 +52,7 @@ function staleSkipOf(record: Diagnostic, line: string): StaleSkip {
     );
   }
 
-  return { line: label.line, crate: label.span };
+  return { line: label.line, crate: unquoted(label.span) };
 }
 
 /**

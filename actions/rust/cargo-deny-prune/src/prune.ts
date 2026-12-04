@@ -42,9 +42,18 @@ function splitLines(text: string): Line[] {
     });
 }
 
-/** The index just past a TOML basic or literal string opening at `start`, or -1 if it never closes. */
+/**
+ * The index just past a TOML basic or literal string opening at `start`, or -1 if it never closes.
+ *
+ * A multi-line string's `"""` opener returns -1, so the line is refused: read as a run of ordinary
+ * strings, a reason like `"""", crate = "a" """"` would look like it names a crate.
+ */
 function stringEnd(text: string, start: number): number {
   const quote = text[start];
+
+  if (text[start + 1] === quote && text[start + 2] === quote) {
+    return -1;
+  }
 
   for (let index = start + 1; index < text.length; index += 1) {
     if (quote === '"' && text[index] === '\\') {
@@ -175,9 +184,71 @@ function skipArray(lines: readonly Line[]): { open: number; close: number } {
   return { open, close };
 }
 
-/** Whether the line names `crate` as a whole string, in either quote style. */
-function namesCrate(content: string, crate: string): boolean {
-  return content.includes(`"${crate}"`) || content.includes(`'${crate}'`);
+/** The text inside the string opening at `start`, which `end` closes. */
+function stringValue(text: string, start: number, end: number): string {
+  return text.slice(start + 1, end - 1);
+}
+
+/** The key a value opening after `segment` is assigned to, or undefined if it is not a value. */
+function keyOf(segment: string): string | undefined {
+  const trimmed = segment.trim();
+
+  if (!trimmed.endsWith('=')) {
+    return undefined;
+  }
+
+  const key = trimmed.slice(0, -1).trim();
+  const quote = key[0];
+
+  return key.length >= 2 && isQuote(quote) && key.endsWith(quote) ? key.slice(1, -1) : key;
+}
+
+/** The `crate` or `name` value of an inline table, skipping every other key and its value. */
+function tableName(table: string): string | undefined {
+  let segmentStart = 1;
+  let index = 1;
+
+  while (index < table.length) {
+    const char = table[index];
+
+    if (isQuote(char)) {
+      const end = stringEnd(table, index);
+      const key = keyOf(table.slice(segmentStart, index));
+
+      if (end === -1) {
+        return undefined;
+      }
+
+      if (key === 'crate' || key === 'name') {
+        return stringValue(table, index, end);
+      }
+      index = end;
+    } else {
+      if (char === ',') {
+        segmentStart = index + 1;
+      }
+      index += 1;
+    }
+  }
+
+  return undefined;
+}
+
+/**
+ * The crate spec a single-entry line names: the string itself, or the inline table's `crate` or
+ * `name` value. A `reason` or a comment never counts, so a reason quoting another crate cannot make
+ * a stale report delete the wrong entry.
+ */
+function entryName(content: string): string | undefined {
+  const trimmed = withoutComment(content).trim();
+
+  const end = isQuote(trimmed[0]) ? stringEnd(trimmed, 0) : inlineTableEnd(trimmed);
+
+  if (end === -1) {
+    return undefined;
+  }
+
+  return isQuote(trimmed[0]) ? stringValue(trimmed, 0, end) : tableName(trimmed.slice(0, end));
 }
 
 /** Marks the reported entries, refusing any report that does not point at the entry it names. */
@@ -194,7 +265,7 @@ function markStale(lines: readonly Line[], open: number, close: number, stale: r
       );
     }
 
-    if (!isSingleEntry(line.content) || !namesCrate(line.content, skip.crate)) {
+    if (!isSingleEntry(line.content) || entryName(line.content) !== skip.crate) {
       throw new SkipListError(
         `Line ${skip.line} is not a single skip entry for ${quoteForLog(skip.crate)}: ${quoteForLog(line.content.trim())}`,
       );

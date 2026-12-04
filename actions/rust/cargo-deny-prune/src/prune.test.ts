@@ -168,6 +168,31 @@ describe('pruneSkips', () => {
     expect(() => pruneSkips(CONFIG, [skip(11, 'rand')])).toThrow(SkipListError);
   });
 
+  // A reason quoting the reported crate once let a report from another revision delete a different entry.
+  it.each([
+    ['a reason', '    { crate = "b", reason = \'"a"\' },'],
+    ['a reason in the other quote style', '    { crate = "b", reason = "\'a\'" },'],
+    ['a trailing comment', '    { crate = "b" }, # "a"'],
+    ['a version key', '    { crate = "b", version = "a" },'],
+    ['a multi-line basic string', '    { reason = """", crate = "a" """", crate = "b" },'],
+    ['a multi-line literal string', "    { reason = '''', crate = 'a' '''', crate = 'b' },"],
+  ])('refuses a line naming the reported crate only in %s', (_, entry) => {
+    const config = ['[bans]', 'skip = [', entry, ']', ''].join('\n');
+
+    expect(() => pruneSkips(config, [skip(3, 'a')])).toThrow(SkipListError);
+  });
+
+  it.each([
+    ['a name key', '    { name = "a", version = "=1.0" },'],
+    ['the crate key after a reason holding a comma', '    { reason = "x, crate = y", crate = "a" },'],
+    ['spaces around the equals sign', '    {crate="a"},'],
+    ['a quoted key', '    { "crate" = "a" },'],
+  ])('reads the entry from %s', (_, entry) => {
+    const config = ['[bans]', 'skip = [', entry, '    "b",', ']', ''].join('\n');
+
+    expect(pruneSkips(config, [skip(3, 'a')]).removed).toEqual(['a']);
+  });
+
   it.each([
     ['outside the array', skip(3, 'RUSTSEC-0000-0001')],
     ['past the end of the file', skip(400, 'rand')],

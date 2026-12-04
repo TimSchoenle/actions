@@ -39,6 +39,17 @@ describe('parseStaleSkips', () => {
     expect(parseStaleSkips(report)).toEqual([{ line: 9, crate: 'rand' }]);
   });
 
+  it.each([
+    ['a literal string', "'rand'"],
+    ['a basic string', '"rand"'],
+  ])('strips the quotes of a span cargo-deny kept for %s', (_, span) => {
+    expect(parseStaleSkips([unnecessarySkip(9, span), SUMMARY].join('\n'))).toEqual([{ line: 9, crate: 'rand' }]);
+  });
+
+  it('keeps a lone quote that does not enclose the span', () => {
+    expect(parseStaleSkips([unnecessarySkip(9, "'"), SUMMARY].join('\n'))).toEqual([{ line: 9, crate: "'" }]);
+  });
+
   it('returns nothing for a clean run', () => {
     expect(parseStaleSkips(SUMMARY)).toEqual([]);
   });

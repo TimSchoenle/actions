@@ -3,10 +3,13 @@ import { fileURLToPath } from 'node:url';
 import {
   commandInjectionPayload,
   expectCleanRejection,
+  expectNoCrash,
   expectNoInjection,
   expectSecretNotLeaked,
+  HOSTILE_CHARACTERS,
   linkOutside,
   OUTSIDE_SECRET,
+  oversized,
   runAction,
   StubCommands,
   TRAVERSAL_PATHS,
@@ -85,6 +88,16 @@ describe('cargo-deny-prune under hostile input', () => {
       await expect(stubs.invocations()).resolves.toEqual([]);
     });
 
+    it('prunes a configuration whose path is not ASCII', async () => {
+      const config = 'ci/déni-規則.toml';
+      workspace = await Workspace.create({ [config]: CONFIG });
+      const result = await prune({ config }, 'success', [unnecessarySkip(3, 'rand'), SUMMARY]);
+
+      expect(result.outputs).toMatchObject({ changed: 'true', removed: 'rand' });
+      await expect(workspace.read(config)).resolves.toBe(['[bans]', 'skip = [', ']', ''].join('\n'));
+      expectNoInjection(result);
+    });
+
     // Git runs what `.git/config` names, so a write there is code execution.
     it('refuses a config inside .git', async () => {
       workspace = await Workspace.create({ 'deny.toml': CONFIG, '.git/config': '[core]\n' });
@@ -144,6 +157,46 @@ describe('cargo-deny-prune under hostile input', () => {
 
       expectCleanRejection(result, /not a single skip entry/);
       expectNoInjection(result);
+    });
+
+    // A control character is written as a TOML escape, which the line check does not decode, so the
+    // entry is refused; any other character is written as itself and the entry is pruned.
+    it.each(HOSTILE_CHARACTERS)('handles a crate name carrying a $name', async ({ value }) => {
+      const crate = `rand${value}`;
+      const config = ['[bans]', 'skip = [', `    { crate = ${JSON.stringify(crate)} },`, '    "nom",', ']', ''].join(
+        '\n',
+      );
+      const escaped = JSON.stringify(crate) !== `"${crate}"`;
+      workspace = await Workspace.create({ 'deny.toml': config });
+
+      const result = await prune({}, escaped ? 'failure' : 'success', [unnecessarySkip(3, crate), SUMMARY]);
+
+      expectNoCrash(result);
+      expectNoInjection(result);
+      await expect(workspace.read('deny.toml')).resolves.toBe(
+        escaped ? config : ['[bans]', 'skip = [', '    "nom",', ']', ''].join('\n'),
+      );
+    });
+
+    it('prunes an entry whose crate name is oversized', async () => {
+      const crate = oversized(100_000);
+      const config = ['[bans]', 'skip = [', `    "${crate}",`, '    "nom",', ']', ''].join('\n');
+      workspace = await Workspace.create({ 'deny.toml': config });
+
+      const result = await prune({}, 'success', [unnecessarySkip(3, crate), SUMMARY]);
+
+      expect(result.outputs).toMatchObject({ changed: 'true', removed: crate });
+      await expect(workspace.read('deny.toml')).resolves.toBe(['[bans]', 'skip = [', '    "nom",', ']', ''].join('\n'));
+    });
+
+    it('refuses an oversized crate name that the line does not hold, and leaves the file alone', async () => {
+      workspace = await Workspace.create({ 'deny.toml': CONFIG });
+
+      const result = await prune({}, 'failure', [unnecessarySkip(3, oversized(100_000)), SUMMARY]);
+
+      expectCleanRejection(result, /not a single skip entry/);
+      expectNoInjection(result);
+      await expect(workspace.read('deny.toml')).resolves.toBe(CONFIG);
     });
 
     it('fails cleanly on a report line that is not valid JSON', async () => {
