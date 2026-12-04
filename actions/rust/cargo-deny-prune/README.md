@@ -107,7 +107,8 @@ unreviewed. `changed` and `removed` report what the change deleted.
 A repository with one Cargo workspace per folder keeps a configuration in each, and a patch can touch any of them.
 `config` then names them all, separated by whitespace: each is checked the same way, a refusal of any one fails the
 step, and the outputs are published only once every one passed. Prune mode still takes exactly one, because cargo-deny
-checks one workspace per run.
+checks one workspace per run. A path in the list cannot hold whitespace, and a file named twice is checked once; a refusal
+names the configuration it is about.
 
 ```yaml
 - name: check the cargo-deny configuration only lost skip entries

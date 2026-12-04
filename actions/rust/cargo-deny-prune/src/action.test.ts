@@ -197,6 +197,19 @@ describe('cargo-deny-prune action', () => {
     expect(runner.calls).toEqual([]);
   });
 
+  // Prune checks one Cargo workspace per run, so a list in config must never reach cargo-deny as its
+  // first entry alone.
+  it('takes config as one path in prune mode, never as a list', async () => {
+    setInputs({ config: 'deny.toml cli/deny.toml' });
+    const runner = runnerAnswering({ stderr: SUMMARY });
+
+    await run(dependencies(runner));
+
+    expect(runner.calls[0]?.[1]).toEqual(
+      expect.arrayContaining(['--config', path.join(workspace, 'deny.toml cli/deny.toml')]),
+    );
+  });
+
   // The file is rewritten in place, so a link out of the checkout would be a write anywhere.
   it.skipIf(process.platform === 'win32')(
     'refuses a configuration that is a symbolic link out of the workspace',
@@ -365,11 +378,12 @@ describe('cargo-deny-prune action in verify mode', () => {
       await run(deps);
 
       expect(failure()).toContain('gained or changed a line');
+      expect(failure()).toContain('cli/deny.toml');
       expect(core.setOutput).not.toHaveBeenCalled();
     });
 
-    it('checks a configuration named twice once', async () => {
-      setInputs({ mode: 'verify', config: 'deny.toml deny.toml' });
+    it('checks a configuration named twice, however spelled, once', async () => {
+      setInputs({ mode: 'verify', config: 'deny.toml ./deny.toml' });
       const { deps, read } = await verifyingEach({ 'deny.toml': { committed: CONFIG, current: PRUNED } });
 
       await run(deps);
@@ -394,9 +408,42 @@ describe('cargo-deny-prune action in verify mode', () => {
 
       await run({ ...(await verifying(CONFIG, CONFIG)), readCommitted: read });
 
-      expect(failure()).toContain('config');
+      expect(failure()).toContain('must not traverse upwards');
       expect(read).not.toHaveBeenCalled();
     });
+
+    it.skipIf(process.platform === 'win32')(
+      'refuses a later configuration that links out of the workspace before reading any',
+      async () => {
+        const outside = await mkdtemp(path.join(tmpdir(), 'cargo-deny-prune-outside-'));
+        await writeFile(path.join(outside, 'deny.toml'), CONFIG);
+        setInputs({ mode: 'verify', config: 'deny.toml link.toml' });
+        const deps = await verifying(CONFIG, CONFIG);
+        await symlink(path.join(outside, 'deny.toml'), path.join(workspace, 'link.toml'));
+        const read = vi.fn();
+
+        await run({ ...deps, readCommitted: read });
+
+        expect(failure()).toContain('through a symbolic link');
+        expect(read).not.toHaveBeenCalled();
+        expect(core.setOutput).not.toHaveBeenCalled();
+        await rm(outside, { recursive: true, force: true });
+      },
+    );
+
+    it.skipIf(process.platform === 'win32')(
+      'refuses a later configuration that links to another file inside the workspace',
+      async () => {
+        setInputs({ mode: 'verify', config: 'deny.toml link.toml' });
+        const deps = await verifying(CONFIG, CONFIG);
+        await symlink(path.join(workspace, 'deny.toml'), path.join(workspace, 'link.toml'));
+
+        await run(deps);
+
+        expect(failure()).toContain('not a regular file');
+        expect(core.setOutput).not.toHaveBeenCalled();
+      },
+    );
   });
 
   it('refuses a mode it does not know', async () => {

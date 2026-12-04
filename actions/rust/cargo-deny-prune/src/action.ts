@@ -116,12 +116,12 @@ async function resolveConfig(workspace: string, sourceDirectory: string, value: 
 }
 
 /**
- * The configurations verify mode checks: `config` split on whitespace, each once. A repository with
- * one Cargo workspace per folder keeps one configuration in each, and the job that commits a patch
- * has to check every one the patch could touch.
+ * The configurations verify mode checks: `config` split on whitespace. A repository with one Cargo
+ * workspace per folder keeps one configuration in each, and the job that commits a patch has to
+ * check every one the patch could touch.
  */
 function configList(value: string): string[] {
-  const configs = [...new Set(value.split(/\s+/u).filter((config) => config !== ''))];
+  const configs = value.split(/\s+/u).filter((config) => config !== '');
 
   if (configs.length === 0) {
     throw new Error('config must name at least one configuration.');
@@ -240,8 +240,22 @@ async function verifyOne(
   }
 
   const before = decodeConfig(committed, 'committed');
-  const after = decodeConfig(await dependencies.readFileBytes(config), 'changed');
-  const { removed } = verifyPrune(before, after);
+  const bytes = await dependencies.readFileBytes(config);
+  let after;
+  let removed;
+
+  // With several configurations a refusal has to say which one it is about.
+  try {
+    after = decodeConfig(bytes, 'changed');
+    ({ removed } = verifyPrune(before, after));
+  } catch (error) {
+    if (error instanceof SkipListError) {
+      const named = path.relative(workspace, config).split(path.sep).join('/');
+
+      throw new SkipListError(`${quoteForLog(named)}: ${error.message}`);
+    }
+    throw error;
+  }
 
   core.info(
     before === after
@@ -287,12 +301,13 @@ export async function run(dependencies: ActionDependencies = defaultDependencies
       return;
     }
 
-    const configs = [];
+    // Each file once, however it was spelled, so `removed` holds each deletion once.
+    const configs = new Set<string>();
 
     for (const value of configList(getInput('config'))) {
-      configs.push(await resolveConfig(workspace, sourceDirectory, value));
+      configs.add(await resolveConfig(workspace, sourceDirectory, value));
     }
 
-    await verify(dependencies, workspace, configs, baseRef);
+    await verify(dependencies, workspace, [...configs], baseRef);
   });
 }
