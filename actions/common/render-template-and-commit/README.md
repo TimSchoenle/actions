@@ -40,7 +40,7 @@ over unchanged inputs makes no commit and no API call.
     private-key: ${{ secrets.BOT_PRIVATE_KEY }}
     permission-contents: write
 
-- uses: TimSchoenle/actions/actions/common/render-template-and-commit@actions-common-render-template-and-commit-v1.1.26 # tag=actions-common-render-template-and-commit-v1.1.26
+- uses: TimSchoenle/actions/actions/common/render-template-and-commit@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-render-template-and-commit-v1.1.26
   id: docs
   with:
     template: docs/README.hbs

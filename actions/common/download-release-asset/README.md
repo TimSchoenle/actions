@@ -27,8 +27,8 @@ ID. A 404 is not retried that way: the asset does not exist. Both routes feed th
 # asset name is derived from the version rather than written out, so it never falls behind the tag.
 - id: release
   env:
-    JACTIONLINT_VERSION: 'v2.6.0'
-    JACTIONLINT_SHA256: 'c3cb275623fc9daef0babb241e77b31fdc6852a591aae00db1bb7ba8949f962b'
+    JACTIONLINT_VERSION: 'v2.7.0'
+    JACTIONLINT_SHA256: '4f2d72b47bf34e81067d6b1908de9c5af71703572d6cd7a47a0125cbd4e0d6c0'
   run: |
     {
       echo "tag=${JACTIONLINT_VERSION}"
@@ -37,7 +37,7 @@ ID. A 404 is not retried that way: the asset does not exist. Both routes feed th
     } >> "$GITHUB_OUTPUT"
 
 - id: download
-  uses: TimSchoenle/actions/actions/common/download-release-asset@actions-common-download-release-asset-v1.1.7 # tag=actions-common-download-release-asset-v1.1.7
+  uses: TimSchoenle/actions/actions/common/download-release-asset@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-download-release-asset-v1.1.7
   with:
     repository: jdx/jactionlint
     tag: ${{ steps.release.outputs.tag }}
@@ -54,8 +54,8 @@ ID. A 404 is not retried that way: the asset does not exist. Both routes feed th
 # pinned side by side, so an update changes both in one place.
 - id: release
   env:
-    JACTIONLINT_VERSION: 'v2.6.0'
-    JACTIONLINT_SHA256: 'c3cb275623fc9daef0babb241e77b31fdc6852a591aae00db1bb7ba8949f962b'
+    JACTIONLINT_VERSION: 'v2.7.0'
+    JACTIONLINT_SHA256: '4f2d72b47bf34e81067d6b1908de9c5af71703572d6cd7a47a0125cbd4e0d6c0'
   run: |
     version="${JACTIONLINT_VERSION#v}"
     {
@@ -66,7 +66,7 @@ ID. A 404 is not retried that way: the asset does not exist. Both routes feed th
     } >> "$GITHUB_OUTPUT"
 
 - id: download
-  uses: TimSchoenle/actions/actions/common/download-release-asset@actions-common-download-release-asset-v1.1.7 # tag=actions-common-download-release-asset-v1.1.7
+  uses: TimSchoenle/actions/actions/common/download-release-asset@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-download-release-asset-v1.1.7
   with:
     repository: jdx/jactionlint
     tag: ${{ steps.release.outputs.tag }}

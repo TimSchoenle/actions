@@ -1,0 +1,9 @@
+# What the README cannot learn from action.yaml. `bun run generate-docs` renders it into README.md.
+# The schema and the rules are in scripts/lib/action-docs/docs-file.ts.
+permissions: []
+
+egress:
+  - endpoint: index.crates.io:443
+    for: cargo metadata, when cargo has not fetched the dependency graph yet
+  - endpoint: static.crates.io:443
+    for: cargo metadata, when cargo has not fetched the dependency graph yet

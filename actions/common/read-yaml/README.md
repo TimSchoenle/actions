@@ -20,7 +20,7 @@ A action to read a value from a YAML file using dot notation
 ```yaml
 # Fails the step when the key is missing, so a later step never sees an empty version.
 - id: chart
-  uses: TimSchoenle/actions/actions/common/read-yaml@actions-common-read-yaml-v3.0.4 # tag=actions-common-read-yaml-v3.0.4
+  uses: TimSchoenle/actions/actions/common/read-yaml@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-read-yaml-v3.0.4
   with:
     file: charts/api/Chart.yaml
     key: version

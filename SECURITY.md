@@ -75,7 +75,7 @@ is not, including older versions of a component whose neighbours have since rele
 | Component | Version | Supported |
 | --- | --- | --- |
 | [Java-gradle Auto-spotless](./actions/java-gradle/auto-spotless) | [actions-java-gradle-auto-spotless-v2.0.7](https://github.com/TimSchoenle/actions/releases/tag/actions-java-gradle-auto-spotless-v2.0.7) | :white_check_mark: |
-| [Java-Gradle Coverage (Codecov)](./actions/java-gradle/coverage-codecov) | [actions-java-gradle-coverage-codecov-v1.2.2](https://github.com/TimSchoenle/actions/releases/tag/actions-java-gradle-coverage-codecov-v1.2.2) | :white_check_mark: |
+| [Java-Gradle Coverage (Codecov)](./actions/java-gradle/coverage-codecov) | [actions-java-gradle-coverage-codecov-v1.2.3](https://github.com/TimSchoenle/actions/releases/tag/actions-java-gradle-coverage-codecov-v1.2.3) | :white_check_mark: |
 | [Java-Gradle default setup](./actions/java-gradle/setup-base-environment) | [actions-java-gradle-setup-base-environment-v1.2.16](https://github.com/TimSchoenle/actions/releases/tag/actions-java-gradle-setup-base-environment-v1.2.16) | :white_check_mark: |
 
 #### Maintenance
@@ -104,18 +104,19 @@ is not, including older versions of a component whose neighbours have since rele
 | Component | Version | Supported |
 | --- | --- | --- |
 | [Rust Auto-format](./actions/rust/auto-format) | [actions-rust-auto-format-v2.0.7](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-auto-format-v2.0.7) | :white_check_mark: |
+| [Rust Cargo Deny Prune](./actions/rust/cargo-deny-prune) | [actions-rust-cargo-deny-prune-v1.1.0](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-cargo-deny-prune-v1.1.0) | :white_check_mark: |
 | [Rust Cargo-check](./actions/rust/cargo-check) | [actions-rust-cargo-check-v2.0.0](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-cargo-check-v2.0.0) | :white_check_mark: |
 | [Rust Clippy](./actions/rust/clippy) | [actions-rust-clippy-v2.0.1](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-clippy-v2.0.1) | :white_check_mark: |
 | [Rust Config Contract](./actions/rust/config-contract) | [actions-rust-config-contract-v2.0.9](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-config-contract-v2.0.9) | :white_check_mark: |
-| [Rust Coverage (Codecov)](./actions/rust/coverage-codecov) | [actions-rust-coverage-codecov-v2.1.3](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-coverage-codecov-v2.1.3) | :white_check_mark: |
-| [Rust Test](./actions/rust/test) | [actions-rust-test-v2.0.3](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-test-v2.0.3) | :white_check_mark: |
+| [Rust Coverage (Codecov)](./actions/rust/coverage-codecov) | [actions-rust-coverage-codecov-v2.1.4](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-coverage-codecov-v2.1.4) | :white_check_mark: |
+| [Rust Test](./actions/rust/test) | [actions-rust-test-v2.0.4](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-test-v2.0.4) | :white_check_mark: |
 
 #### Security
 
 | Component | Version | Supported |
 | --- | --- | --- |
 | [Security CodeQL](./actions/security/codeql) | [actions-security-codeql-v1.1.14](https://github.com/TimSchoenle/actions/releases/tag/actions-security-codeql-v1.1.14) | :white_check_mark: |
-| [Security Jactionlint](./actions/security/jactionlint) | [actions-security-jactionlint-v1.1.7](https://github.com/TimSchoenle/actions/releases/tag/actions-security-jactionlint-v1.1.7) | :white_check_mark: |
+| [Security Jactionlint](./actions/security/jactionlint) | [actions-security-jactionlint-v1.1.8](https://github.com/TimSchoenle/actions/releases/tag/actions-security-jactionlint-v1.1.8) | :white_check_mark: |
 | [Security Zizmor](./actions/security/zizmor) | [actions-security-zizmor-v2.0.10](https://github.com/TimSchoenle/actions/releases/tag/actions-security-zizmor-v2.0.10) | :white_check_mark: |
 
 #### Terrace
@@ -126,7 +127,7 @@ is not, including older versions of a component whose neighbours have since rele
 | [Terrace Helm Diff](./actions/terrace/helm-diff) | [actions-terrace-helm-diff-v1.1.7](https://github.com/TimSchoenle/actions/releases/tag/actions-terrace-helm-diff-v1.1.7) | :white_check_mark: |
 | [Terrace Helm Sync](./actions/terrace/helm-sync) | [actions-terrace-helm-sync-v1.1.7](https://github.com/TimSchoenle/actions/releases/tag/actions-terrace-helm-sync-v1.1.7) | :white_check_mark: |
 | [Terrace Image](./actions/terrace/image) | [actions-terrace-image-v1.1.8](https://github.com/TimSchoenle/actions/releases/tag/actions-terrace-image-v1.1.8) | :white_check_mark: |
-| [Terrace Setup](./actions/terrace/setup) | [actions-terrace-setup-v4.0.5](https://github.com/TimSchoenle/actions/releases/tag/actions-terrace-setup-v4.0.5) | :white_check_mark: |
+| [Terrace Setup](./actions/terrace/setup) | [actions-terrace-setup-v4.0.6](https://github.com/TimSchoenle/actions/releases/tag/actions-terrace-setup-v4.0.6) | :white_check_mark: |
 
 #### Test
 

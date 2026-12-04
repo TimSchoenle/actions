@@ -62,7 +62,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - id: resolve
-        uses: TimSchoenle/actions/actions/release/resolve-actions@actions-release-resolve-actions-v1.1.4 # tag=actions-release-resolve-actions-v1.1.4
+        uses: TimSchoenle/actions/actions/release/resolve-actions@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-release-resolve-actions-v1.1.4
         with:
           mode: affected
           changed-files: ${{ steps.changed.outputs.files }}
@@ -79,7 +79,7 @@ jobs:
         with:
           persist-credentials: false
       # set up the toolchain and install dependencies here
-      - uses: TimSchoenle/actions/actions/release/build-actions@actions-release-build-actions-v1.1.4 # tag=actions-release-build-actions-v1.1.4
+      - uses: TimSchoenle/actions/actions/release/build-actions@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-release-build-actions-v1.1.4
         with:
           build-dirs: ${{ needs.resolve.outputs.build-dirs }}
           build-command: npm run build

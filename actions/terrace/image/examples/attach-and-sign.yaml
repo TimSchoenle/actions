@@ -8,7 +8,7 @@ permissions:
 
 steps:
   # ... build, log in and push, with the digest as steps.push.outputs.digest ...
-  - uses: TimSchoenle/actions/actions/terrace/image@ded012bb09f11e42381c9b1b7c3ff0dbc09156bf # tag=actions-terrace-image-v1.1.7
+  - uses: TimSchoenle/actions/actions/terrace/image@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-terrace-image-v1.1.8
     with:
       contract: config/contract.json
       image: ghcr.io/${{ github.repository }}@${{ steps.push.outputs.digest }}
