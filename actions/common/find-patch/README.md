@@ -156,10 +156,16 @@ A job that runs `step-security/harden-runner` with `egress-policy: block` has to
 
 - Changelog: [CHANGELOG.md](./CHANGELOG.md)
 - End-to-end tests: [`.github/verify/common-find-patch.yaml`](../../../.github/verify/common-find-patch.yaml)
-- Called from this repository by:
-  - [`.github/verify/common-generated-files-verdict.yaml`](../../../.github/verify/common-generated-files-verdict.yaml)
-  - [`.github/verify/common-render-readme.yaml`](../../../.github/verify/common-render-readme.yaml)
-  - [`.github/workflows/auto-format-commit.yml`](../../../.github/workflows/auto-format-commit.yml)
-  - [`.github/workflows/update-files-commit.yml`](../../../.github/workflows/update-files-commit.yml)
-  - [`actions/common/commit-generated-files/action.yaml`](../../../actions/common/commit-generated-files/action.yaml)
+
+<details>
+<summary>Called from 6 files in this repository</summary>
+
+- [`.github/verify/common-generated-files-verdict.yaml`](../../../.github/verify/common-generated-files-verdict.yaml)
+- [`.github/verify/common-render-readme.yaml`](../../../.github/verify/common-render-readme.yaml)
+- [`.github/workflows/auto-format-commit.yml`](../../../.github/workflows/auto-format-commit.yml)
+- [`.github/workflows/update-files-commit.yml`](../../../.github/workflows/update-files-commit.yml)
+- [`actions/common/commit-generated-files/action.yaml`](../../../actions/common/commit-generated-files/action.yaml)
+- [`actions/common/prepare-generated-files/action.yaml`](../../../actions/common/prepare-generated-files/action.yaml)
+
+</details>
 <!-- /docs:generated reference -->

@@ -164,13 +164,14 @@ A job that runs `step-security/harden-runner` with `egress-policy: block` has to
 - End-to-end tests: [`.github/verify/release-install-built-actions.yaml`](../../../.github/verify/release-install-built-actions.yaml)
 
 <details>
-<summary>Called from 15 files in this repository</summary>
+<summary>Called from 16 files in this repository</summary>
 
 - [`.github/verify/common-commit-patch.yaml`](../../../.github/verify/common-commit-patch.yaml)
 - [`.github/verify/common-download-release-asset.yaml`](../../../.github/verify/common-download-release-asset.yaml)
 - [`.github/verify/common-fetch-head.yaml`](../../../.github/verify/common-fetch-head.yaml)
 - [`.github/verify/common-find-patch.yaml`](../../../.github/verify/common-find-patch.yaml)
 - [`.github/verify/common-generated-files-verdict.yaml`](../../../.github/verify/common-generated-files-verdict.yaml)
+- [`.github/verify/common-prepare-generated-files.yaml`](../../../.github/verify/common-prepare-generated-files.yaml)
 - [`.github/verify/docker-image-check.yaml`](../../../.github/verify/docker-image-check.yaml)
 - [`.github/verify/helper-verify-branch-name.yaml`](../../../.github/verify/helper-verify-branch-name.yaml)
 - [`.github/verify/java-gradle-auto-spotless.yaml`](../../../.github/verify/java-gradle-auto-spotless.yaml)

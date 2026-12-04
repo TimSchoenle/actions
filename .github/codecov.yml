@@ -107,6 +107,9 @@ component_management:
     - component_id: common-modify-yaml
       name: common/modify-yaml
       paths: ['actions/common/modify-yaml/**']
+    - component_id: common-prepare-generated-files
+      name: common/prepare-generated-files
+      paths: ['actions/common/prepare-generated-files/**']
     - component_id: common-read-yaml
       name: common/read-yaml
       paths: ['actions/common/read-yaml/**']

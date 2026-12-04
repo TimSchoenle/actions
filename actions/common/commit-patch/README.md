@@ -272,4 +272,5 @@ The policy judges git's view of the result: the patch is applied to a throwaway 
   - [`.github/workflows/release.yml`](../../../.github/workflows/release.yml)
   - [`.github/workflows/update-files-commit.yml`](../../../.github/workflows/update-files-commit.yml)
   - [`actions/common/commit-generated-files/action.yaml`](../../../actions/common/commit-generated-files/action.yaml)
+  - [`actions/common/commit-prepared-files/action.yaml`](../../../actions/common/commit-prepared-files/action.yaml)
 <!-- /docs:generated reference -->

@@ -72,6 +72,10 @@ export const workspaceAliases: Alias[] = [
     replacement: fileURLToPath(new URL('./packages/e2e/src/index.ts', import.meta.url)),
   },
   {
+    find: 'actions-patched-index',
+    replacement: fileURLToPath(new URL('./packages/patched-index/src/index.ts', import.meta.url)),
+  },
+  {
     find: 'action-graph',
     replacement: fileURLToPath(new URL('./packages/action-graph/src/index.ts', import.meta.url)),
   },

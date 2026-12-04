@@ -19,6 +19,10 @@ A `workflow_run` job runs the default branch's copy of the workflow, so a pull r
 holds the App key. The key is used only when there is something to commit: [`common/find-patch`](../find-patch)
 checks the artifact first, without any secret, and the token is minted afterwards with `contents: write` only.
 
+A repository that checks generated files before they are committed, for example a `deny.toml` that a generator prunes,
+uses the two halves this action combines instead: [`common/prepare-generated-files`](../prepare-generated-files), its own
+checks, then [`common/commit-prepared-files`](../commit-prepared-files).
+
 <!-- docs:generated usage -->
 ## Usage
 

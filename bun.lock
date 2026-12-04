@@ -83,6 +83,7 @@
       "name": "actions-common-commit-patch-helper",
       "version": "1.0.0",
       "dependencies": {
+        "actions-patched-index": "workspace:*",
         "actions-util": "workspace:*",
       },
       "devDependencies": {
@@ -218,6 +219,19 @@
         "fast-check": "4.10.3",
         "vitest": "5.1.1",
         "yaml": "2.9.1",
+      },
+    },
+    "actions/common/prepare-generated-files/helper": {
+      "name": "actions-common-prepare-generated-files-helper",
+      "version": "1.0.0",
+      "dependencies": {
+        "actions-patched-index": "workspace:*",
+        "actions-util": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/node": "26.6.7",
+        "@typescript/native": "npm:typescript@7.0.2",
+        "vitest": "5.1.1",
       },
     },
     "actions/common/read-yaml": {
@@ -663,6 +677,18 @@
         "vitest": "5.1.1",
       },
     },
+    "packages/patched-index": {
+      "name": "actions-patched-index",
+      "version": "1.0.0",
+      "dependencies": {
+        "actions-util": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/node": "26.6.7",
+        "@typescript/native": "npm:typescript@7.0.2",
+        "vitest": "5.1.1",
+      },
+    },
     "packages/ts-util": {
       "name": "actions-util",
       "version": "1.0.0",
@@ -996,6 +1022,8 @@
 
     "actions-common-modify-yaml": ["actions-common-modify-yaml@workspace:actions/common/modify-yaml"],
 
+    "actions-common-prepare-generated-files-helper": ["actions-common-prepare-generated-files-helper@workspace:actions/common/prepare-generated-files/helper"],
+
     "actions-common-read-yaml": ["actions-common-read-yaml@workspace:actions/common/read-yaml"],
 
     "actions-common-readme-variables": ["actions-common-readme-variables@workspace:actions/common/readme-variables"],
@@ -1033,6 +1061,8 @@
     "actions-maintenance-trigger-coderabbit-review": ["actions-maintenance-trigger-coderabbit-review@workspace:actions/maintenance/trigger-coderabbit-review"],
 
     "actions-maintenance-wipe-cache": ["actions-maintenance-wipe-cache@workspace:actions/maintenance/wipe-cache"],
+
+    "actions-patched-index": ["actions-patched-index@workspace:packages/patched-index"],
 
     "actions-release-build-actions-helper": ["actions-release-build-actions-helper@workspace:actions/release/build-actions/helper"],
 

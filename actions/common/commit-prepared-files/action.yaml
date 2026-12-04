@@ -1,0 +1,120 @@
+name: 'Common Commit Prepared Files'
+description: 'Commits the merged generator patch common/prepare-generated-files prepared to the pull request branch as a GitHub App, from the same workflow_run job.'
+
+# The second half of a repository's Generate Commit job; common/prepare-generated-files is the first.
+# The caller's checks run between the two, and directory is passed only when every one succeeded,
+# so a check that failed or was skipped leaves nothing to commit. With directory empty this step
+# does nothing, so it needs no `if:` of its own.
+#
+# directory is the only authorisation this step has: the event filter, the fork check and
+# excluded_branches all ran in prepare-generated-files, and none is repeated here. Pass nothing but
+# that action's directory output from the same job. The run, the head commit and the branch are read
+# from the workflow_run event, never from inputs, and commit-patch validates the artifact in directory
+# against them again before committing.
+
+inputs:
+  directory:
+    description: "The directory output of common/prepare-generated-files in the same job, passed only when every check succeeded, as in steps.check.outcome == 'success' && steps.prepare.outputs.directory || ''. It is the only authorisation this step has: the event and fork checks ran in that action and are not repeated. Empty commits nothing."
+    required: true
+  client_id:
+    description: 'Client ID of the GitHub App that commits. Its installation needs contents: write on this repository.'
+    required: true
+  private_key:
+    description: 'Private key of that GitHub App.'
+    required: true
+  allowed_paths:
+    description: 'Space- or newline-separated paths and globs the merged patch may change, as common/commit-patch takes them. Cover every generator: anything else fails the commit.'
+    required: true
+  allow_binary:
+    description: 'Accept binary changes in the merged patch, as common/commit-patch takes it. Off, a binary change fails the commit.'
+    required: false
+    default: 'false'
+  commit_message:
+    description: 'Message of the commit.'
+    required: false
+    default: 'chore: update generated files'
+  artifact_name:
+    description: 'Name of the merged patch artifact, as given to common/prepare-generated-files.'
+    required: false
+    default: 'generated-files'
+  max_patch_bytes:
+    description: 'Largest patch, in bytes. Keep it equal to max_patch_bytes on common/prepare-generated-files.'
+    required: false
+    default: '10485760'
+
+outputs:
+  outcome:
+    description: 'committed, branch_moved or no_changes as common/commit-patch reports them; skipped when directory is empty; failed when minting the token or committing failed.'
+    value: ${{ (steps.token.outcome == 'failure' || steps.commit.outcome == 'failure') && 'failed' || steps.commit.outputs.outcome || steps.event.outputs.outcome }}
+  commit_sha:
+    description: 'SHA of the commit made, when one was.'
+    value: ${{ steps.commit.outputs.commit_sha }}
+  commit_url:
+    description: 'URL of the commit made, when one was.'
+    value: ${{ steps.commit.outputs.commit_url }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Check The Triggering Run
+      id: event
+      shell: bash
+      env:
+        EVENT_NAME: ${{ github.event_name }}
+        DIRECTORY: ${{ inputs.directory }}
+      run: |
+        set -euo pipefail
+        if [ "${EVENT_NAME}" != "workflow_run" ]; then
+          echo "::error::commit-prepared-files runs from a workflow_run job; this job was started by ${EVENT_NAME}."
+          exit 1
+        fi
+        if [ -z "${DIRECTORY}" ]; then
+          echo "outcome=skipped" >> "${GITHUB_OUTPUT}"
+          echo "proceed=false" >> "${GITHUB_OUTPUT}"
+        else
+          echo "proceed=true" >> "${GITHUB_OUTPUT}"
+        fi
+
+    - name: Generate App Token
+      id: token
+      if: steps.event.outputs.proceed == 'true'
+      uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      with:
+        client-id: ${{ inputs.client_id }}
+        private-key: ${{ inputs.private_key }}
+        permission-contents: write
+
+    # find-patch, in common/prepare-generated-files, has already downloaded and validated the
+    # artifact; commit-patch takes that directory rather than downloading it a second time, and
+    # validates it again before committing.
+    - name: Commit The Generated Files
+      id: commit
+      if: steps.event.outputs.proceed == 'true'
+      uses: TimSchoenle/actions/actions/common/commit-patch@7594d1c64de290a99195e47fc6d7b5699243b951 # tag=actions-common-commit-patch-v3.1.3
+      with:
+        directory: ${{ inputs.directory }}
+        token: ${{ steps.token.outputs.token }}
+        run_id: ${{ github.event.workflow_run.id }}
+        repository: ${{ github.event.workflow_run.head_repository.full_name }}
+        branch: ${{ github.event.workflow_run.head_branch }}
+        expected_head_sha: ${{ github.event.workflow_run.head_sha }}
+        artifact_name: ${{ inputs.artifact_name }}
+        allowed_paths: ${{ inputs.allowed_paths }}
+        allow_binary: ${{ inputs.allow_binary }}
+        commit_message: ${{ inputs.commit_message }}
+        max_patch_bytes: ${{ inputs.max_patch_bytes }}
+
+    - name: Summarise
+      if: steps.event.outputs.proceed == 'true'
+      shell: bash
+      env:
+        COMMIT_OUTCOME: ${{ steps.commit.outputs.outcome }}
+        COMMIT_URL: ${{ steps.commit.outputs.commit_url }}
+      run: |
+        set -euo pipefail
+        case "${COMMIT_OUTCOME}" in
+          committed) echo "Committed the generated files: ${COMMIT_URL}" ;;
+          branch_moved) echo "The branch moved after the patch was made; the run for the new head generates again." ;;
+          no_changes) echo "The patch changes nothing on the head; nothing committed." ;;
+          *) echo "Nothing committed (${COMMIT_OUTCOME})." ;;
+        esac >> "$GITHUB_STEP_SUMMARY"
