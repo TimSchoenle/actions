@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1](https://github.com/TimSchoenle/actions/compare/src-actions-rust-cargo-deny-prune-v1.2.0...src-actions-rust-cargo-deny-prune-v1.2.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **cargo-deny-prune:** keep a heading's blank line when the paragraph below it is pruned ([#2389](https://github.com/TimSchoenle/actions/issues/2389)) ([6684765](https://github.com/TimSchoenle/actions/commit/6684765d6968df9d6f26f08b40968dd9ef014175))
+
 ## [1.2.0](https://github.com/TimSchoenle/actions/compare/src-actions-rust-cargo-deny-prune-v1.1.0...src-actions-rust-cargo-deny-prune-v1.2.0) (2026-12-04)
 
 
