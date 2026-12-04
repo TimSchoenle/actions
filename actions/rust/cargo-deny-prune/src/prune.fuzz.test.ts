@@ -52,5 +52,8 @@ describe('pruneSkips over generated skip lists', () => {
     expect(removed).toEqual(stale.map((skip) => skip.crate));
     expect(pruned.startsWith('[bans]\nmultiple-versions = "deny"\nskip = [\n')).toBe(true);
     expect(pruned.endsWith(']\n\n[sources]\n')).toBe(true);
+    // The generator never writes two blank lines in a row, so pruning must not produce them.
+    expect(pruned).not.toMatch(/\n\n\n/);
+    expect(pruned).not.toMatch(/\n\n\]/);
   });
 });

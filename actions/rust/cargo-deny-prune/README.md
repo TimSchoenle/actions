@@ -29,7 +29,10 @@ What it removes:
    and name the crate cargo-deny reported, at the line cargo-deny reported. Any mismatch fails the step before anything is written, so a report from another revision of
    the file cannot delete a neighbour.
 2. **The comment that only explained it.** When every entry of a paragraph goes, the comment lines directly above
-   them go too. A comment set off from its entries by a blank line is a heading over several paragraphs and stays.
+   them go too. A comment set off from its entries by a blank line is a heading over several paragraphs and stays, and
+   so does that blank line while kept text lies on both sides of it, so the heading never joins the next paragraph's
+   comment and goes with it on a later prune. That blank line goes when it would be left first or last in the array, or
+   beside another blank line; no other blank line is touched.
 
 Everything else in the file is kept byte for byte, each line with the ending it had. The file is edited as lines, never
 parsed and re-serialised, because a TOML round trip drops the comments that say why each entry exists.
