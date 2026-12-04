@@ -142,7 +142,7 @@ runs:
     - name: Check The cargo-deny Configurations Only Lost Skip Entries
       id: deny-verify
       if: steps.deny-configs.outcome == 'success'
-      uses: TimSchoenle/actions/actions/rust/cargo-deny-prune@CARGO_DENY_PRUNE_PIN
+      uses: TimSchoenle/actions/actions/rust/cargo-deny-prune@a89ce2a0556cbbedc9e5927f14d107c2c4ba5995 # tag=actions-rust-cargo-deny-prune-v1.3.0
       with:
         mode: verify
         base_ref: HEAD
