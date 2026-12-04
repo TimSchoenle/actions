@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/TimSchoenle/actions/compare/src-actions-rust-cargo-deny-prune-v1.1.0...src-actions-rust-cargo-deny-prune-v1.2.0) (2026-12-04)
+
+
+### Features
+
+* **cargo-deny-prune:** add a verify mode for the job that commits a pruned configuration ([#2387](https://github.com/TimSchoenle/actions/issues/2387)) ([3e23cd3](https://github.com/TimSchoenle/actions/commit/3e23cd3b590c86360a38f899124d8fa418d0d77a))
+
 ## [1.1.0](https://github.com/TimSchoenle/actions/compare/src-actions-rust-cargo-deny-prune-v1.0.0...src-actions-rust-cargo-deny-prune-v1.1.0) (2026-12-04)
 
 
