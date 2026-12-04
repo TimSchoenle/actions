@@ -130,6 +130,18 @@
       "jobsSha256": "e56ade5f5c1f61ebbf1a89a332332fb47537379e217022561194846e1166e56b"
     },
     {
+      "id": "common/commit-prepared-files",
+      "shard": "verify-common",
+      "e2eGroup": null,
+      "inputs": [".github/verify/common-commit-prepared-files.yaml", "actions/common/commit-prepared-files"],
+      "buildDirs": [],
+      "install": false,
+      "pullRequestBranches": null,
+      "pushBranches": ["feature/common/commit-prepared-files"],
+      "schedule": false,
+      "jobsSha256": "76e25f46364ca24c1f933f03e8c9257d6c61f5d61526da46e632e7ce99992438"
+    },
+    {
       "id": "common/create-branch",
       "shard": null,
       "e2eGroup": "e2e-contents-write",
@@ -417,6 +429,18 @@
       "pushBranches": ["feature/common/modify-yaml"],
       "schedule": false,
       "jobsSha256": "456188bedbb7a0a33e76631187d843e21fbfdecaf9ee888cd04c67a49d89ff6e"
+    },
+    {
+      "id": "common/prepare-generated-files",
+      "shard": "verify-common",
+      "e2eGroup": null,
+      "inputs": [".github/verify/common-prepare-generated-files.yaml", "actions/common/prepare-generated-files"],
+      "buildDirs": [],
+      "install": false,
+      "pullRequestBranches": null,
+      "pushBranches": ["feature/common/prepare-generated-files"],
+      "schedule": false,
+      "jobsSha256": "90253d2c2da38f49b282890babcfe0211e35826be8e9983d2b6aafa25af4f6ba"
     },
     {
       "id": "common/read-yaml",

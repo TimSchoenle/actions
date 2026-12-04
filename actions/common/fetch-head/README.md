@@ -70,4 +70,5 @@ A job that runs `step-security/harden-runner` with `egress-policy: block` has to
   - [`.github/workflows/release.yml`](../../../.github/workflows/release.yml)
   - [`.github/workflows/update-files-commit.yml`](../../../.github/workflows/update-files-commit.yml)
   - [`actions/common/commit-generated-files/action.yaml`](../../../actions/common/commit-generated-files/action.yaml)
+  - [`actions/common/prepare-generated-files/action.yaml`](../../../actions/common/prepare-generated-files/action.yaml)
 <!-- /docs:generated reference -->

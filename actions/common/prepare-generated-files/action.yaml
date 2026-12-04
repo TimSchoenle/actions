@@ -1,0 +1,136 @@
+name: 'Common Prepare Generated Files'
+description: 'Finds the merged generator patch of a pull_request run, fetches the pull request head without a checkout and writes the files the caller checks as the commit would leave them, from a workflow_run job. Uses no secret.'
+
+# The first half of a repository's Generate Commit job, for one that checks the generated files
+# before they are committed; common/commit-prepared-files is the second half. Between the two the
+# caller runs its own checks against check_paths, and common/commit-generated-files is both halves in
+# one step for a repository with nothing to check.
+#
+# Call it from a job triggered by `workflow_run` on Generate, which runs the default branch's copy of
+# the workflow and so cannot be rewritten by the pull request that produced the patch. A run that is
+# not a pull request's, that was cancelled, or that comes from a fork not allowing edits by
+# maintainers, ends with proceed=false without touching anything.
+#
+# On a fork's pull request the artifact and the head commit come from a run of the fork's own
+# workflow and are untrusted. The head is fetched without a checkout for every pull request, and only
+# the files check_paths names reach the workspace, written as data. A check the caller adds between
+# the halves may read them, never execute them.
+
+inputs:
+  check_paths:
+    description: 'Whitespace-separated files, relative to the repository root, to write into the workspace as the merged patch leaves them, for checks the caller runs before common/commit-prepared-files. Each must be a regular file at the head and still be one after the patch, which may change it but not delete, rename or replace it; anything else fails the step. Empty writes nothing; whitespace alone names no file and fails the step.'
+    required: false
+    default: ''
+  artifact_name:
+    description: 'Name of the merged patch artifact, as given to common/generated-files-verdict.'
+    required: false
+    default: 'generated-files'
+  excluded_branches:
+    description: 'Whitespace-separated shell patterns of this repository''s branches never to commit to, e.g. "release/* develop". * also matches "/". List every protected branch the App can push to: a pull request may name any branch of this repository as its head. A fork''s branches are not matched.'
+    required: false
+    default: ''
+  max_patch_bytes:
+    description: 'Largest patch, in bytes. Keep it equal to max_patch_bytes on common/generated-files-verdict and common/commit-prepared-files.'
+    required: false
+    default: '10485760'
+
+outputs:
+  proceed:
+    description: 'true when there is a patch to commit, the head is fetched and every check_paths file is written; false otherwise.'
+    value: ${{ (steps.fetch.outcome == 'success' && steps.paths.outcome != 'failure') && 'true' || 'false' }}
+  outcome:
+    description: 'changes when proceed is true; otherwise no_changes, missing or branch_moved as common/find-patch reports them; skipped when the triggering run is not one to commit for, including a fork pull request that does not allow edits by maintainers; failed when fetching the head or writing check_paths failed.'
+    value: ${{ (steps.fetch.outcome == 'failure' || steps.paths.outcome == 'failure') && 'failed' || steps.fork.outputs.outcome || steps.find.outputs.outcome || steps.event.outputs.outcome }}
+  directory:
+    description: 'Directory holding the validated merged patch, set only when proceed is true. Pass it to common/commit-prepared-files as directory, and never execute or source anything from it.'
+    value: ${{ (steps.fetch.outcome == 'success' && steps.paths.outcome != 'failure') && steps.find.outputs.directory || '' }}
+  check_paths:
+    description: "The check_paths files, one per space, once they are written; empty otherwise. Suits a check that takes whitespace-separated paths, such as rust/cargo-deny-prune's config in verify mode."
+    value: ${{ steps.paths.outputs.check_paths }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Check The Triggering Run
+      id: event
+      shell: bash
+      env:
+        EVENT_NAME: ${{ github.event_name }}
+        RUN_EVENT: ${{ github.event.workflow_run.event }}
+        RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+        HEAD_REPOSITORY: ${{ github.event.workflow_run.head_repository.full_name }}
+        HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        REPOSITORY: ${{ github.repository }}
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        HEAD_AUTHOR_EMAIL: ${{ github.event.workflow_run.head_commit.author.email }}
+        EXCLUDED_BRANCHES: ${{ inputs.excluded_branches }}
+      run: bash "$GITHUB_ACTION_PATH/check-event.sh"
+
+    - name: Find The Merged Patch
+      id: find
+      if: steps.event.outputs.proceed == 'true'
+      uses: TimSchoenle/actions/actions/common/find-patch@54a4dc05fd351a9bf9e9638fa3ebbc572b5f2d7f # tag=actions-common-find-patch-v1.1.6
+      with:
+        run_id: ${{ github.event.workflow_run.id }}
+        artifact_name: ${{ inputs.artifact_name }}
+        expected_head_sha: ${{ github.event.workflow_run.head_sha }}
+        max_patch_bytes: ${{ inputs.max_patch_bytes }}
+
+    # A fork's branch only while its pull request allows edits by maintainers, which is what lets
+    # the App push there. Read only once there is a patch to commit, so a fork run without one costs
+    # no listing. The job token reads the open pull requests of a public repository without
+    # a pull-requests permission, each in full, since only that carries the flag; a failed read skips
+    # the commit.
+    - name: Check The Fork Allows Edits
+      id: fork
+      if: steps.find.outputs.has_changes == 'true' && steps.event.outputs.fork == 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        REPOSITORY: ${{ github.repository }}
+        HEAD_REPOSITORY: ${{ github.event.workflow_run.head_repository.full_name }}
+        HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+      run: |
+        set -euo pipefail
+        PULLS_FILE="$(mktemp)"
+        export PULLS_FILE
+        if ! bash "$GITHUB_ACTION_PATH/read-pulls.sh" > "${PULLS_FILE}"; then
+          : > "${PULLS_FILE}"
+        fi
+        bash "$GITHUB_ACTION_PATH/check-fork.sh"
+
+    # commit-patch needs the head commit's objects to apply the patch to, and reads nothing else, so
+    # the head is fetched without a checkout and none of the branch's files reach the workspace.
+    - name: Fetch The Pull Request Head
+      id: fetch
+      if: steps.find.outputs.has_changes == 'true' && (steps.event.outputs.fork != 'true' || steps.fork.outputs.proceed == 'true')
+      uses: TimSchoenle/actions/actions/common/fetch-head@54a4dc05fd351a9bf9e9638fa3ebbc572b5f2d7f # tag=actions-common-fetch-head-v2.0.4
+      with:
+        sha: ${{ github.event.workflow_run.head_sha }}
+
+    # The whole patch is applied to a throwaway index as commit-patch applies it, and each file's blob
+    # there is written into the workspace, so a check compares what the commit would hold.
+    - name: Write The Files To Check As Patched
+      id: paths
+      if: inputs.check_paths != '' && steps.fetch.outcome == 'success'
+      shell: bash
+      env:
+        PATHS: ${{ inputs.check_paths }}
+        PATCH: ${{ steps.find.outputs.directory }}/changes.patch
+      run: bash "$GITHUB_ACTION_PATH/check-paths.sh"
+
+    # A refused fork has already written its reason to the summary, and common/commit-prepared-files
+    # summarises a commit.
+    - name: Summarise
+      if: steps.event.outputs.proceed == 'true' && steps.fork.outputs.proceed != 'false' && steps.find.outputs.has_changes != 'true'
+      shell: bash
+      env:
+        FIND_OUTCOME: ${{ steps.find.outputs.outcome }}
+      run: |
+        set -euo pipefail
+        case "${FIND_OUTCOME}" in
+          branch_moved) echo "The branch moved after the patch was made; the run for the new head generates again." ;;
+          no_changes) echo "Every generated file was already up to date." ;;
+          missing) echo "The run uploaded no merged patch: no generator had changes, or the verdict job did not run." ;;
+          *) echo "Nothing to commit (${FIND_OUTCOME})." ;;
+        esac >> "$GITHUB_STEP_SUMMARY"
