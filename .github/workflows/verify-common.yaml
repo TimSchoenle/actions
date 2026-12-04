@@ -2132,6 +2132,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      actions: read # to download the built actions of this run
       contents: read # to fetch code
     steps:
       - name: Harden Runner
@@ -2140,11 +2141,21 @@ jobs:
           egress-policy: block
           allowed-endpoints: >
             github.com:443
+            api.github.com:443
+            *.actions.githubusercontent.com:443
+            *.blob.core.windows.net:443
 
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      # Installs the bundles the build job built from this commit; dist/ is not committed.
+      - name: Install Built Actions
+        uses: TimSchoenle/actions/actions/release/install-built-actions@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-release-install-built-actions-v1.1.4
+        with:
+          artifact-id: ${{ inputs.artifact-id }}
+          expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
 
       - name: Run prepare-generated-files
         id: run
@@ -2192,31 +2203,6 @@ jobs:
 
       - name: Drive Every Branch
         run: bash actions/common/prepare-generated-files/check-event-test.sh actions/common/prepare-generated-files/check-event.sh
-
-  # The caller's checks compare what this writes with the head's blobs, so what it writes, and every
-  # path it refuses to write, is driven against a repository fetched the way fetch-head leaves it.
-  prepare-check-paths:
-    name: 'Common Prepare-generated-files: Test Prepare Generated Files: files to check'
-    if: ${{ contains(fromJSON(inputs.targets), 'common/prepare-generated-files') }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read # to fetch code
-    steps:
-      - name: Harden Runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
-        with:
-          egress-policy: block
-          allowed-endpoints: >
-            github.com:443
-
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Drive Every Branch
-        run: bash actions/common/prepare-generated-files/check-paths-test.sh actions/common/prepare-generated-files/check-paths.sh
 
   # Whether a fork's branch is committed to rests on the pull request allowing edits by
   # maintainers, so every branch of that decision is driven here with fixture responses.

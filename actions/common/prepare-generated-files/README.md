@@ -158,15 +158,15 @@ open pull requests: a public repository needs no permission for that, a private 
   fetches the pull request's head commit into the empty workspace and points `HEAD` at it. The job's workspace must
   therefore be empty when this action runs. For a fork this also respects `actions/checkout`'s refusal to check out
   fork code in a `workflow_run` job.
-- **Files to check are written as the commit would hold them.** `check-paths.sh` applies the whole merged patch to a
-  throwaway index holding the head, as commit-patch applies it, so a rename, copy, deletion or mode change counts the
-  way the commit would make it. Each file must be a regular file at the head and still be one in that index; its blob
-  there is written into the workspace, and the head's copy stays readable through `git show HEAD:<path>`. Name only
-  files a check parses as data, never one a tool picks up on its own, such as `rust-toolchain.toml` or a `Makefile`: a
-  later step running that tool would execute what a fork wrote. A file the
-  patch deletes, renames or replaces fails the step. Each path must be a plain relative path whose segments start with
-  a letter, digit or `_`, named once. The script is driven through every case, refusals included, by the verify
-  workflow.
+- **Files to check are written as the commit would hold them.** The helper applies the whole merged patch to a
+  throwaway index holding the head with the same code commit-patch commits from,
+  [packages/patched-index](../../../packages/patched-index), so a rename, copy, deletion or mode change counts the way
+  the commit would make it. Each file must be a regular file at the head and still be one in that index; its blob there
+  is written into the workspace, and the head's copy stays readable through `git show HEAD:<path>`. A file the patch
+  deletes, renames or replaces fails the step, and every path is checked before any is written, so a refusal writes
+  nothing. Each path must be a plain relative path whose segments start with a letter, digit or `_`, named once. Name
+  only files a check parses as data, never one a tool picks up on its own, such as `rust-toolchain.toml` or a
+  `Makefile`: a later step running that tool would execute what a fork wrote.
 - **Tie the commit to every check's result.** Pass `directory` to common/commit-prepared-files only when each check
   step's `outcome` is `success`, as the example does. A failed check stops the job, but a skipped one would not: a
   mistyped `if:` such as `== true` (outputs are strings) skips the check while `directory` is still set.

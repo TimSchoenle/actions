@@ -108,16 +108,17 @@ runs:
       with:
         sha: ${{ github.event.workflow_run.head_sha }}
 
-    # The whole patch is applied to a throwaway index as commit-patch applies it, and each file's blob
-    # there is written into the workspace, so a check compares what the commit would hold.
+    # The whole patch is applied to a throwaway index with the code commit-patch commits from
+    # (packages/patched-index), and each file's blob there is written into the workspace, so a check
+    # compares what the commit would hold.
     - name: Write The Files To Check As Patched
       id: paths
       if: inputs.check_paths != '' && steps.fetch.outcome == 'success'
       shell: bash
       env:
-        PATHS: ${{ inputs.check_paths }}
-        PATCH: ${{ steps.find.outputs.directory }}/changes.patch
-      run: bash "$GITHUB_ACTION_PATH/check-paths.sh"
+        INPUT_PATHS: ${{ inputs.check_paths }}
+        INPUT_PATCH: ${{ steps.find.outputs.directory }}/changes.patch
+      run: node "$GITHUB_ACTION_PATH/helper/dist/index.js"
 
     # A refused fork has already written its reason to the summary, and common/commit-prepared-files
     # summarises a commit.

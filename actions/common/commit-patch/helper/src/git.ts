@@ -1,6 +1,4 @@
-import { mkdtemp, rm } from 'node:fs/promises';
-import path from 'node:path';
-
+import { withPatchedIndex } from 'actions-patched-index';
 import { runGit, runGitText } from 'actions-util/patch';
 
 import { parseRawDiff } from './raw-diff.js';
@@ -104,23 +102,15 @@ export function createPatchGit(workspace: string, scratchRoot: string): PatchGit
   const options = { cwd: workspace };
 
   return {
-    async applyToScratchIndex(baseSha: string, patchPath: string): Promise<RawChange[]> {
-      const scratch = await mkdtemp(path.join(scratchRoot, 'commit-patch-index-'));
-      const env = { GIT_INDEX_FILE: path.join(scratch, 'index') };
-
-      try {
-        await runGit(['read-tree', baseSha], { ...options, env });
-        await runGit(['apply', '--cached', '--whitespace=nowarn', patchPath], { ...options, env });
-
-        const raw = await runGit(['diff-index', '--cached', '--raw', '-z', '--no-renames', '--no-abbrev', baseSha], {
-          ...options,
-          env,
-        });
+    applyToScratchIndex(baseSha: string, patchPath: string): Promise<RawChange[]> {
+      return withPatchedIndex(workspace, scratchRoot, baseSha, patchPath, async (patched) => {
+        const raw = await runGit(
+          ['diff-index', '--cached', '--raw', '-z', '--no-renames', '--no-abbrev', baseSha],
+          patched,
+        );
 
         return parseRawDiff(raw.toString('utf8'));
-      } finally {
-        await rm(scratch, { force: true, recursive: true });
-      }
+      });
     },
 
     async binaryPathsInPatch(patchPath: string): Promise<Set<string>> {
