@@ -28,7 +28,7 @@ steps:
       persist-credentials: false
 
   - id: terrace
-    uses: TimSchoenle/actions/actions/terrace/setup@actions-terrace-setup-v4.0.6 # tag=actions-terrace-setup-v4.0.6
+    uses: TimSchoenle/actions/actions/terrace/setup@0103074813f9108bc51142caa830d66809db4c06 # tag=actions-terrace-setup-v4.0.6
 
   - run: terrace-contract doctor
 ```
@@ -38,7 +38,7 @@ steps:
 ```yaml
 # An exact version needs no release listing, so the run is reproducible and makes no API call
 # unless a download fails. oras is what terrace-contract pull fetches contracts from a registry with.
-- uses: TimSchoenle/actions/actions/terrace/setup@actions-terrace-setup-v4.0.6 # tag=actions-terrace-setup-v4.0.6
+- uses: TimSchoenle/actions/actions/terrace/setup@0103074813f9108bc51142caa830d66809db4c06 # tag=actions-terrace-setup-v4.0.6
   with:
     version: '0.14.3'
     oras: 'true'
