@@ -558,6 +558,22 @@
         "vitest": "5.1.1",
       },
     },
+    "actions/rust/cargo-deny-prune": {
+      "name": "actions-rust-cargo-deny-prune",
+      "version": "1.0.0",
+      "dependencies": {
+        "@actions/exec": "3.0.0",
+        "actions-util": "workspace:*",
+      },
+      "devDependencies": {
+        "@fast-check/vitest": "0.5.0",
+        "@types/node": "26.6.7",
+        "@typescript/native": "npm:typescript@7.0.2",
+        "actions-e2e": "workspace:*",
+        "fast-check": "4.10.3",
+        "vitest": "5.1.1",
+      },
+    },
     "actions/rust/config-contract": {
       "name": "actions-rust-config-contract",
       "version": "1.0.0",
@@ -1027,6 +1043,8 @@
     "actions-release-publish-build-commit-helper": ["actions-release-publish-build-commit-helper@workspace:actions/release/publish-build-commit/helper"],
 
     "actions-release-resolve-actions": ["actions-release-resolve-actions@workspace:actions/release/resolve-actions"],
+
+    "actions-rust-cargo-deny-prune": ["actions-rust-cargo-deny-prune@workspace:actions/rust/cargo-deny-prune"],
 
     "actions-rust-config-contract": ["actions-rust-config-contract@workspace:actions/rust/config-contract"],
 

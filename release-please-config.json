@@ -306,6 +306,11 @@
       "release-type": "simple",
       "component": "src-actions-release-publish-build-commit",
       "include-component-in-tag": true
+    },
+    "actions/rust/cargo-deny-prune": {
+      "release-type": "simple",
+      "component": "src-actions-rust-cargo-deny-prune",
+      "include-component-in-tag": true
     }
   },
   "changelog-sections": [

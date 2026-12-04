@@ -59,5 +59,6 @@
   "actions/release/build-actions": "1.1.4",
   "actions/release/install-built-actions": "1.1.4",
   "actions/release/plan-release-please": "1.1.4",
-  "actions/release/publish-build-commit": "2.0.3"
+  "actions/release/publish-build-commit": "2.0.3",
+  "actions/rust/cargo-deny-prune": "1.0.0"
 }
