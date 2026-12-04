@@ -111,11 +111,13 @@ unreviewed. `changed` and `removed` report what the change deleted.
 
 `base_ref` has to name a commit the change is not part of. The default, `HEAD`, is right only while the patch sits
 uncommitted in the working tree: verify after `git am`, or after committing, and `HEAD` is the change itself, which
-trivially passes. The configuration must be a regular file, git must find the workspace as the root of its repository,
-and the committed array must hold only entries, comments and blank lines, with its closing `]` on a line of its own;
-anything else is refused rather than guessed at.
+trivially passes. The configuration must be a regular file and git must find the workspace as the root of its
+repository. A blob missing from a partial clone fails the read instead of being fetched.
 
-Prune and verify must run the same release: verify accepts exactly the edits prune makes.
+Both modes read the skip array the same way, and both refuse an array that holds anything but one entry, a comment or
+a blank line per line, a multi-line string (outside a comment), or a closing `]` that shares a line with an entry. A
+`skip = [` inside a multi-line string elsewhere in the file is not taken for the array. So whatever prune writes, verify
+accepts, as long as the two run the same release.
 
 ## What it deliberately does not do
 

@@ -7,6 +7,7 @@ import {
   expectSecretNotLeaked,
   linkOutside,
   OUTSIDE_SECRET,
+  oversized,
   runAction,
   Workspace,
 } from 'actions-e2e';
@@ -174,6 +175,35 @@ describe('cargo-deny-prune verify mode', () => {
     await checkout({ 'deny.toml': CONFIG, 'README.md': 'x\n' }, { 'deny.toml': PRUNED });
 
     expectCleanRejection(await verify({ base_ref: baseRef }, 'failure'), /base_ref/);
+  });
+
+  it('verifies a configuration whose path is not ASCII', async () => {
+    const file = 'ci/déni-規則.toml';
+    await checkout({ [file]: CONFIG }, { [file]: PRUNED });
+
+    const result = await verify({ config: file });
+
+    expect(result.outputs).toMatchObject({ changed: 'true', removed: 'rand rand_core' });
+    expectNoInjection(result);
+  });
+
+  it('passes the deletion of an entry whose crate name is oversized', async () => {
+    const crate = oversized(100_000);
+    const config = ['[bans]', 'skip = [', `    "${crate}",`, '    "nom",', ']', ''].join('\n');
+    await checkout({ 'deny.toml': config }, { 'deny.toml': ['[bans]', 'skip = [', '    "nom",', ']', ''].join('\n') });
+
+    expect((await verify()).outputs).toMatchObject({ changed: 'true', removed: crate });
+  });
+
+  it('refuses an oversized added line, and publishes no outputs', async () => {
+    const grown = CONFIG.replace('skip = [\n', `skip = [\n    "${oversized(100_000)}",\n`);
+    await checkout({ 'deny.toml': CONFIG }, { 'deny.toml': grown });
+
+    const result = await verify({}, 'failure');
+
+    expectCleanRejection(result, /gained or changed a line/);
+    expectNoInjection(result);
+    expect(result.outputs).toEqual({});
   });
 
   // The removed entries come from the committed copy, which a pull request wrote, and the step logs them.

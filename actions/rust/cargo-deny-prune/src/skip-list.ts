@@ -5,6 +5,8 @@
  * Scanned by hand rather than parsed as TOML: the edits keep every other byte of the file, and
  * both sides must agree on which lines are entries, so they share this one reading.
  */
+import { quoteForLog } from 'actions-util';
+
 import { SkipListError } from './errors.js';
 
 /** A line split from its own terminator, so a file with mixed endings is written back as it was. */
@@ -144,9 +146,125 @@ function opensSkipArray(line: Line): boolean {
   return equals !== -1 && content.slice(0, equals).trim() === 'skip' && content.slice(equals + 1).trim() === '[';
 }
 
-/** The 0-based lines of `skip = [` and its closing `]` inside the `[bans]` table. */
+/** Where a scan of one line ends: inside a multi-line string with this delimiter, or outside any. */
+type StringState = '"""' | "'''" | undefined;
+
+/** The index just past the `delimiter` closing a multi-line string from `start`, or -1 if none does. */
+function multiLineEnd(text: string, start: number, delimiter: '"""' | "'''"): number {
+  for (let index = start; index < text.length; index += 1) {
+    if (delimiter === '"""' && text[index] === '\\') {
+      index += 1;
+    } else if (text.startsWith(delimiter, index)) {
+      return index + 3;
+    }
+  }
+
+  return -1;
+}
+
+/**
+ * Scans `text` from `start`, outside any string, up to the first multi-line string it opens. Returns
+ * that string's delimiter and the index after it, or `undefined` once the line ends, a comment
+ * starts, or a single-line string never closes.
+ */
+function nextMultiLineOpener(text: string, start: number): { delimiter: '"""' | "'''"; index: number } | undefined {
+  let index = start;
+
+  while (index < text.length && text[index] !== '#') {
+    if (text.startsWith('"""', index) || text.startsWith("'''", index)) {
+      return { delimiter: text[index] === '"' ? '"""' : "'''", index: index + 3 };
+    }
+
+    if (isQuote(text[index])) {
+      index = stringEnd(text, index);
+      if (index === -1) {
+        return undefined;
+      }
+    } else {
+      index += 1;
+    }
+  }
+
+  return undefined;
+}
+
+/** The state after `text`, starting in `state`. */
+function scanLine(text: string, state: StringState): StringState {
+  let current = state;
+  let index = 0;
+
+  for (;;) {
+    if (current !== undefined) {
+      const end = multiLineEnd(text, index, current);
+
+      if (end === -1) {
+        return current;
+      }
+      index = end;
+    }
+
+    const opener = nextMultiLineOpener(text, index);
+
+    if (opener === undefined) {
+      return undefined;
+    }
+    current = opener.delimiter;
+    index = opener.index;
+  }
+}
+
+/**
+ * Which lines begin inside a multi-line string. Their text is a value, not TOML, so a `[bans]` or
+ * `skip = [` written in a `reason` must not be taken for the real one.
+ */
+function linesInsideStrings(lines: readonly Line[]): boolean[] {
+  let state: StringState;
+
+  return lines.map((line) => {
+    const inside = state !== undefined;
+    state = scanLine(line.content, state);
+    return inside;
+  });
+}
+
+/** Whether the line, outside its comment, opens or closes a multi-line string. */
+function holdsMultiLineString(line: Line): boolean {
+  const code = withoutComment(line.content);
+
+  return code.includes('"""') || code.includes("'''");
+}
+
+/**
+ * Refuses an array holding anything but one entry, a comment or a blank line per line. Pruning and
+ * verification both read the array through here, so they accept the same files: an entry sharing a
+ * line, or a multi-line string whose lines can read as entries, would make one of them guess.
+ */
+function refuseIrregularLines(lines: readonly Line[], open: number, close: number): void {
+  for (let index = open + 1; index < close; index += 1) {
+    const line = lines[index];
+
+    if (holdsMultiLineString(line)) {
+      throw new SkipListError(`Line ${index + 1} of the [bans] skip array holds a multi-line string.`);
+    }
+
+    if (!isProse(line) && !isSingleEntry(line.content)) {
+      throw new SkipListError(
+        `Line ${index + 1} of the [bans] skip array is not a single entry, a comment or a blank line: ${quoteForLog(line.content.trim())}`,
+      );
+    }
+  }
+}
+
+/**
+ * The 0-based lines of `skip = [` and its closing `]` inside the `[bans]` table.
+ *
+ * @throws {@link SkipListError} if there is no such array, or it holds a line that is not one entry,
+ * a comment or a blank line.
+ */
 export function skipArray(lines: readonly Line[]): { open: number; close: number } {
-  const bans = lines.findIndex((line) => bare(line) === '[bans]');
+  const inString = linesInsideStrings(lines);
+  const code = (index: number): string => (inString[index] ? '' : bare(lines[index]));
+  const bans = lines.findIndex((_, index) => code(index) === '[bans]');
 
   if (bans === -1) {
     throw new SkipListError('The configuration has no [bans] table.');
@@ -154,8 +272,8 @@ export function skipArray(lines: readonly Line[]): { open: number; close: number
 
   let open = -1;
 
-  for (let index = bans + 1; index < lines.length && !bare(lines[index]).startsWith('['); index += 1) {
-    if (opensSkipArray(lines[index])) {
+  for (let index = bans + 1; index < lines.length && !code(index).startsWith('['); index += 1) {
+    if (!inString[index] && opensSkipArray(lines[index])) {
       open = index;
       break;
     }
@@ -165,11 +283,13 @@ export function skipArray(lines: readonly Line[]): { open: number; close: number
     throw new SkipListError('The [bans] table has no multi-line skip array.');
   }
 
-  const close = lines.findIndex((line, index) => index > open && bare(line) === ']');
+  const close = lines.findIndex((_, index) => index > open && code(index) === ']');
 
   if (close === -1) {
     throw new SkipListError('The [bans] skip array is never closed.');
   }
+
+  refuseIrregularLines(lines, open, close);
 
   return { open, close };
 }

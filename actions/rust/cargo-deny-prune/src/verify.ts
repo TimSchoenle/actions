@@ -45,33 +45,6 @@ function raw(line: Line): string {
   return line.content + line.terminator;
 }
 
-/**
- * The committed array must hold nothing but entries, comments and blank lines. The range ends at the
- * first line that is only `]`, so an array closed on its last entry's line (`"b" ]`) would stretch it
- * over whatever follows, a `deny` list included, and let a deletion there pass as a skip entry.
- */
-function refuseForeignLines(lines: readonly Line[], open: number, close: number): void {
-  for (let index = open + 1; index < close; index += 1) {
-    if (!isProse(lines[index]) && !isSingleEntry(lines[index].content)) {
-      throw new SkipListError(
-        `Line ${index + 1} of the committed [bans] skip array is not a single entry, a comment or a blank line: ${quoteForLog(lines[index].content.trim())}`,
-      );
-    }
-  }
-}
-
-/**
- * A multi-line string can hold a line that reads as an entry or a comment, and deleting its closing
- * line would change how the rest of the file parses, so an array holding one is not checked at all.
- */
-function refuseMultiLineStrings(lines: readonly Line[], open: number, close: number): void {
-  for (let index = open + 1; index < close; index += 1) {
-    if (lines[index].content.includes('"""') || lines[index].content.includes("'''")) {
-      throw new SkipListError(`Line ${index + 1} opens a multi-line string inside the [bans] skip array.`);
-    }
-  }
-}
-
 /** The entry a removed line held, `undefined` for a comment or blank line, or an error for anything else. */
 function removedEntry(line: Line, index: number, open: number, close: number): string | undefined {
   if (index <= open || index >= close) {
@@ -119,9 +92,6 @@ export function verifyPrune(before: string, after: string): VerifyResult {
   if (kept.length >= old.length) {
     throw new SkipListError(GAINED);
   }
-
-  refuseMultiLineStrings(old, open, close);
-  refuseForeignLines(old, open, close);
 
   for (const [index, line] of old.entries()) {
     if (matched < kept.length && raw(line) === raw(kept[matched])) {

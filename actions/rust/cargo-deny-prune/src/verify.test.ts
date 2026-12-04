@@ -87,7 +87,7 @@ describe('verifyPrune', () => {
     const config = ['[bans]', 'skip = [', '    { crate = "a" }, { crate = "b" },', '    "c",', ']', ''].join('\n');
 
     expect(() => verifyPrune(config, config.replace('    { crate = "a" }, { crate = "b" },\n', ''))).toThrow(
-      /committed \[bans\] skip array/,
+      /skip array is not a single entry/,
     );
   });
 
@@ -115,7 +115,48 @@ describe('verifyPrune', () => {
   it('refuses a committed skip array whose closing bracket shares a line', () => {
     const config = ['[bans]', 'skip = [', '    "a",', '    "b" ]', 'deny = [', '    "openssl",', ']', ''].join('\n');
 
-    expect(() => verifyPrune(config, config.replace('    "openssl",\n', ''))).toThrow(/committed \[bans\] skip array/);
+    expect(() => verifyPrune(config, config.replace('    "openssl",\n', ''))).toThrow(
+      /skip array is not a single entry/,
+    );
+  });
+
+  // A `skip = [` inside a multi-line `reason` was once taken for the real array, so deleting a line
+  // of that string passed as a skip deletion while the real array was untouched.
+  it('ignores a skip array written inside a multi-line string', () => {
+    const config = [
+      '[bans]',
+      'deny = [',
+      "  { crate = \"openssl\", reason = '''",
+      'skip = [',
+      '"not-a-skip",',
+      ']',
+      "''' },",
+      ']',
+      'skip = [',
+      '  "real-skip",',
+      '  "other",',
+      ']',
+      '',
+    ].join('\n');
+
+    expect(() => verifyPrune(config, config.replace('"not-a-skip",\n', ''))).toThrow(/outside the \[bans\] skip array/);
+    expect(verifyPrune(config, config.replace('  "real-skip",\n', ''))).toEqual({ removed: ['real-skip'] });
+  });
+
+  // Prune keeps a comment its siblings still need; verify must accept that comment whatever it says.
+  it("accepts what pruneSkips writes when a kept comment mentions '''", () => {
+    const config = [
+      '[bans]',
+      'skip = [',
+      "    # Literal ''' marker",
+      '    { crate = "rand" },',
+      '    "nom",',
+      ']',
+      '',
+    ].join('\n');
+    const { text, removed } = pruneSkips(config, [{ line: 4, crate: 'rand' }]);
+
+    expect(verifyPrune(config, text)).toEqual({ removed });
   });
 
   it('refuses a byte-order mark the committed copy did not have', () => {

@@ -47,6 +47,12 @@ export interface ActionDependencies {
 }
 
 /**
+ * In a partial clone git would fetch a missing blob from the promisor remote; verify must stay
+ * offline and write nothing, so a blob that is not local fails the read instead.
+ */
+const NO_LAZY_FETCH = { GIT_NO_LAZY_FETCH: '1' } as const;
+
+/**
  * Reads the committed copy from the workspace's own repository.
  *
  * git runs from the workspace root and the repository it finds there must be rooted at the
@@ -55,7 +61,9 @@ export interface ActionDependencies {
  * no textconv driver applies.
  */
 async function readCommitted(ref: string, workspace: string, absolutePath: string): Promise<Uint8Array> {
-  const topLevel = (await runGit(['rev-parse', '--show-toplevel'], { cwd: workspace })).toString('utf8').trim();
+  const topLevel = (await runGit(['rev-parse', '--show-toplevel'], { cwd: workspace, env: NO_LAZY_FETCH }))
+    .toString('utf8')
+    .trim();
 
   if ((await realpath(topLevel)) !== (await realpath(workspace))) {
     throw new Error(`The workspace is not the root of its git repository (${quoteForLog(topLevel)}).`);
@@ -63,7 +71,7 @@ async function readCommitted(ref: string, workspace: string, absolutePath: strin
 
   const relative = path.relative(workspace, absolutePath).split(path.sep).join('/');
 
-  return runGit(['cat-file', 'blob', `${ref}:${relative}`], { cwd: workspace });
+  return runGit(['cat-file', 'blob', `${ref}:${relative}`], { cwd: workspace, env: NO_LAZY_FETCH });
 }
 
 function defaultDependencies(): ActionDependencies {
