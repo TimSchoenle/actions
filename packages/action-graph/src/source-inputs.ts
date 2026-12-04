@@ -81,23 +81,116 @@ function workspaceDependencies(pkg: PackageJson): string[] {
 }
 
 /**
+ * The root `package.json` `workspaces` globs, each split into path segments.
+ *
+ * Accepts the array form and the `{ "packages": [...] }` form. A root without `workspaces` has no
+ * workspace packages.
+ *
+ * @throws an `Error` when `workspaces` has another shape, or a glob uses syntax other than `*` and `**`
+ */
+function workspaceGlobs(root: string): string[][] {
+  const declared = readPackageJson(root, ROOT)?.workspaces;
+  const globs =
+    typeof declared === 'object' && declared !== null && !Array.isArray(declared)
+      ? (declared as { packages?: unknown }).packages
+      : declared;
+  if (globs === undefined) {
+    return [];
+  }
+  if (!Array.isArray(globs) || !globs.every((glob) => typeof glob === 'string')) {
+    throw new Error('package.json: workspaces must be an array of glob strings, or an object with one as packages.');
+  }
+
+  return globs.map((glob: string) => {
+    if (/[!?[\]{}]/.test(glob)) {
+      throw new Error(`package.json: workspaces glob ${JSON.stringify(glob)} uses syntax other than '*' and '**'.`);
+    }
+
+    return toRepoPath(glob, 'workspaces glob').split('/');
+  });
+}
+
+/** Whether one path segment matches one glob segment; a wildcard does not match a leading dot. */
+function matchesSegment(glob: string, name: string): boolean {
+  if (!glob.includes('*')) {
+    return glob === name;
+  }
+  if (name.startsWith('.') && !glob.startsWith('.')) {
+    return false;
+  }
+  const [first, ...rest] = glob.split('*');
+  const last = rest.pop() as string;
+  if (!name.startsWith(first) || name.length < first.length + last.length) {
+    return false;
+  }
+
+  let position = first.length;
+  for (const part of rest) {
+    const found = name.indexOf(part, position);
+    if (found === -1 || found + part.length > name.length - last.length) {
+      return false;
+    }
+    position = found + part.length;
+  }
+
+  return name.endsWith(last);
+}
+
+/**
+ * Whether `segments` match `glob` in full or, with `prefix`, could still match once more segments
+ * are appended. `**` matches any number of segments, none starting with a dot.
+ */
+function matchesGlob(glob: readonly string[], segments: readonly string[], prefix: boolean): boolean {
+  if (glob.length === 0) {
+    return segments.length === 0;
+  }
+  if (segments.length === 0) {
+    return prefix || glob.every((part) => part === '**');
+  }
+  if (glob[0] === '**') {
+    return (
+      matchesGlob(glob.slice(1), segments, prefix) ||
+      (!segments[0].startsWith('.') && matchesGlob(glob, segments.slice(1), prefix))
+    );
+  }
+
+  return matchesSegment(glob[0], segments[0]) && matchesGlob(glob.slice(1), segments.slice(1), prefix);
+}
+
+/**
  * Every workspace package of the repository by name, mapped to its directory.
  *
- * Found by walking for `package.json` files rather than by expanding the root `workspaces` globs, so
- * the result does not depend on one package manager's glob dialect. A name declared twice keeps the
- * first directory in sorted order; package managers reject that layout anyway.
+ * The packages are the directories with a `package.json` that the root `workspaces` globs name. The
+ * walk descends only into directories a glob can still match, and never into `node_modules`, so a
+ * nested checkout such as a git worktree under `.claude/worktrees/` is not mistaken for this
+ * repository's packages. A name declared twice keeps the first directory in sorted order; package
+ * managers reject that layout anyway.
+ *
+ * @throws an `Error` when the root `workspaces` field is malformed, or a `package.json` is not valid JSON
  */
 export function workspacePackages(root: string): Map<string, string> {
+  const globs = workspaceGlobs(root);
   const packages = new Map<string, string>();
   const pending = [ROOT];
   const directories: string[] = [];
 
   while (pending.length > 0) {
     const directory = pending.pop() as string;
+    const segments = directory === ROOT ? [] : directory.split('/');
     for (const entry of fs.readdirSync(toAbsolute(root, directory), { withFileTypes: true })) {
-      if (entry.isDirectory() && entry.name !== 'node_modules' && entry.name !== '.git') {
+      const child = [...segments, entry.name];
+      if (
+        entry.isDirectory() &&
+        entry.name !== 'node_modules' &&
+        globs.some((glob) => matchesGlob(glob, child, true))
+      ) {
         pending.push(joinRepoPath(directory, entry.name));
-      } else if (entry.isFile() && entry.name === 'package.json' && directory !== ROOT) {
+      } else if (
+        entry.isFile() &&
+        entry.name === 'package.json' &&
+        directory !== ROOT &&
+        globs.some((glob) => matchesGlob(glob, segments, false))
+      ) {
         directories.push(directory);
       }
     }
