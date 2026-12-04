@@ -21,7 +21,7 @@ function packageJson(name: string, dependencies: Record<string, string> = {}, de
 
 beforeEach(() => {
   root = mkdtempSync(path.join(tmpdir(), 'shared-sources-'));
-  write('package.json', JSON.stringify({ name: 'root', private: true }));
+  write('package.json', JSON.stringify({ name: 'root', private: true, workspaces: ['actions/**/*', 'packages/*'] }));
   write('bun.lock', 'lock');
   write('packages/util/package.json', packageJson('util', { inner: 'workspace:*' }));
   write('packages/util/src/index.ts', 'export const a = 1;\n');

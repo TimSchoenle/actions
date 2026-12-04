@@ -9,14 +9,14 @@ outside the markers.
 
 Fetches one commit into an empty repository and points HEAD at it without checking anything out, for steps that read only git objects.
 
-[actions-common-fetch-head-v2.0.5](https://github.com/TimSchoenle/actions/releases/tag/actions-common-fetch-head-v2.0.5) · JavaScript action (node24)
+[actions-common-fetch-head-v2.1.0](https://github.com/TimSchoenle/actions/releases/tag/actions-common-fetch-head-v2.1.0) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
 ## Usage
 
 ```yaml
-- uses: TimSchoenle/actions/actions/common/fetch-head@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-fetch-head-v2.0.5
+- uses: TimSchoenle/actions/actions/common/fetch-head@actions-common-fetch-head-v2.1.0 # tag=actions-common-fetch-head-v2.1.0
   with:
     sha: # required, see Inputs
 ```
@@ -70,4 +70,5 @@ A job that runs `step-security/harden-runner` with `egress-policy: block` has to
   - [`.github/workflows/release.yml`](../../../.github/workflows/release.yml)
   - [`.github/workflows/update-files-commit.yml`](../../../.github/workflows/update-files-commit.yml)
   - [`actions/common/commit-generated-files/action.yaml`](../../../actions/common/commit-generated-files/action.yaml)
+  - [`actions/common/prepare-generated-files/action.yaml`](../../../actions/common/prepare-generated-files/action.yaml)
 <!-- /docs:generated reference -->

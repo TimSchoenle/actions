@@ -111,6 +111,7 @@
         "package.json",
         "packages/action-graph",
         "packages/e2e",
+        "packages/patched-index",
         "packages/ts-util",
         "scripts/build-action.ts",
         "scripts/lib/action-sources.ts",
@@ -128,6 +129,18 @@
       "pushBranches": ["feature/common/commit-patch"],
       "schedule": false,
       "jobsSha256": "e56ade5f5c1f61ebbf1a89a332332fb47537379e217022561194846e1166e56b"
+    },
+    {
+      "id": "common/commit-prepared-files",
+      "shard": "verify-common",
+      "e2eGroup": null,
+      "inputs": [".github/verify/common-commit-prepared-files.yaml", "actions/common/commit-prepared-files"],
+      "buildDirs": [],
+      "install": false,
+      "pullRequestBranches": null,
+      "pushBranches": ["feature/common/commit-prepared-files"],
+      "schedule": false,
+      "jobsSha256": "76e25f46364ca24c1f933f03e8c9257d6c61f5d61526da46e632e7ce99992438"
     },
     {
       "id": "common/create-branch",
@@ -417,6 +430,32 @@
       "pushBranches": ["feature/common/modify-yaml"],
       "schedule": false,
       "jobsSha256": "456188bedbb7a0a33e76631187d843e21fbfdecaf9ee888cd04c67a49d89ff6e"
+    },
+    {
+      "id": "common/prepare-generated-files",
+      "shard": "verify-common",
+      "e2eGroup": null,
+      "inputs": [
+        ".bun-version",
+        ".github/verify/common-prepare-generated-files.yaml",
+        "actions/common/prepare-generated-files",
+        "bun.lock",
+        "packages/action-graph",
+        "packages/patched-index",
+        "packages/ts-util",
+        "scripts/build-action.ts",
+        "scripts/lib/action-sources.ts",
+        "scripts/lib/shared-sources.ts",
+        "scripts/lib/sys.ts",
+        "scripts/lib/utils.ts",
+        "tsconfig.json"
+      ],
+      "buildDirs": ["actions/common/prepare-generated-files/helper"],
+      "install": true,
+      "pullRequestBranches": null,
+      "pushBranches": ["feature/common/prepare-generated-files"],
+      "schedule": false,
+      "jobsSha256": "b3ed3e83420c6687d76a614be344986e3834169f5b844223afe96edfce8d613f"
     },
     {
       "id": "common/read-yaml",
@@ -865,6 +904,7 @@
         "actions/java-gradle/auto-spotless",
         "bun.lock",
         "packages/action-graph",
+        "packages/patched-index",
         "packages/ts-util",
         "scripts/build-action.ts",
         "scripts/lib/action-sources.ts",
@@ -1252,6 +1292,7 @@
         "actions/rust/auto-format",
         "bun.lock",
         "packages/action-graph",
+        "packages/patched-index",
         "packages/ts-util",
         "scripts/build-action.ts",
         "scripts/lib/action-sources.ts",

@@ -24,7 +24,7 @@ function write(file: string, content: string): void {
 
 beforeEach(() => {
   root = fs.mkdtempSync(path.join(tmpdir(), 'resolve-actions-'));
-  write('package.json', JSON.stringify({ name: 'root' }));
+  write('package.json', JSON.stringify({ name: 'root', workspaces: ['actions/**/*', 'packages/*'] }));
   write('bun.lock', '');
   write('packages/util/package.json', JSON.stringify({ name: 'util' }));
   write('actions/a/action.yaml', NODE_ACTION);

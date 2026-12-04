@@ -16,7 +16,7 @@
         "@eslint/compat": "2.1.1",
         "@eslint/js": "10.0.1",
         "@fast-check/vitest": "0.5.0",
-        "@inquirer/prompts": "8.8.0",
+        "@inquirer/prompts": "8.8.1",
         "@types/bun": "1.4.5",
         "@types/node": "26.6.7",
         "@typescript-eslint/eslint-plugin": "8.74.0",
@@ -83,6 +83,7 @@
       "name": "actions-common-commit-patch-helper",
       "version": "1.0.0",
       "dependencies": {
+        "actions-patched-index": "workspace:*",
         "actions-util": "workspace:*",
       },
       "devDependencies": {
@@ -218,6 +219,19 @@
         "fast-check": "4.10.3",
         "vitest": "5.1.1",
         "yaml": "2.9.1",
+      },
+    },
+    "actions/common/prepare-generated-files/helper": {
+      "name": "actions-common-prepare-generated-files-helper",
+      "version": "1.0.0",
+      "dependencies": {
+        "actions-patched-index": "workspace:*",
+        "actions-util": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/node": "26.6.7",
+        "@typescript/native": "npm:typescript@7.0.2",
+        "vitest": "5.1.1",
       },
     },
     "actions/common/read-yaml": {
@@ -663,6 +677,18 @@
         "vitest": "5.1.1",
       },
     },
+    "packages/patched-index": {
+      "name": "actions-patched-index",
+      "version": "1.0.0",
+      "dependencies": {
+        "actions-util": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/node": "26.6.7",
+        "@typescript/native": "npm:typescript@7.0.2",
+        "vitest": "5.1.1",
+      },
+    },
     "packages/ts-util": {
       "name": "actions-util",
       "version": "1.0.0",
@@ -754,7 +780,7 @@
 
     "@inquirer/password": ["@inquirer/password@5.3.1", "", { "dependencies": { "@inquirer/ansi": "^2.1.1", "@inquirer/core": "^12.1.1", "@inquirer/type": "4.3.1" }, "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-j9QfwKO4vJ5Y1elu9MwZMxq9zjX5GES+9lSKqa9cy4xXV5qo/eDZUpdIzsPn/rbao78PxxMUPEGkUvSoMPB2ug=="],
 
-    "@inquirer/prompts": ["@inquirer/prompts@8.8.0", "", { "dependencies": { "@inquirer/checkbox": "^5.3.0", "@inquirer/confirm": "^6.4.0", "@inquirer/editor": "^5.4.0", "@inquirer/expand": "^5.2.0", "@inquirer/input": "^5.2.0", "@inquirer/number": "^4.3.0", "@inquirer/password": "^5.3.0", "@inquirer/rawlist": "^5.4.0", "@inquirer/search": "^4.4.0", "@inquirer/select": "^5.3.0" }, "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-yYVT2Eo3mafb9tnU2Mr3+wh5wLCWyspExqVoPSMCIfBIn3ZUTE4IDfbCMbMgXaOH0tH+JZEhOtfczQhDzOjIGg=="],
+    "@inquirer/prompts": ["@inquirer/prompts@8.8.1", "", { "dependencies": { "@inquirer/checkbox": "^5.3.1", "@inquirer/confirm": "^6.4.1", "@inquirer/editor": "^5.5.0", "@inquirer/expand": "^5.2.1", "@inquirer/input": "^5.2.1", "@inquirer/number": "^4.3.1", "@inquirer/password": "^5.3.1", "@inquirer/rawlist": "^5.4.1", "@inquirer/search": "^4.4.1", "@inquirer/select": "^5.3.1" }, "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-8zlCcD72QWvFAKnrT2TFckcgKOMXjPAaeBjp0IXXMpPLo8v41OZ8hS6MDUI5mw/Ow8NfOnSXguONheAxwdzrNw=="],
 
     "@inquirer/rawlist": ["@inquirer/rawlist@5.4.1", "", { "dependencies": { "@inquirer/core": "^12.1.1", "@inquirer/type": "4.3.1" }, "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-hihU5YgysNOU7TxZcLtVijYPFbXKNwBsAGjuD/TSDU5RKtN6ElEAOdO/trfc3r7G//VmIGTFoaR65HdBRYNZBA=="],
 
@@ -996,6 +1022,8 @@
 
     "actions-common-modify-yaml": ["actions-common-modify-yaml@workspace:actions/common/modify-yaml"],
 
+    "actions-common-prepare-generated-files-helper": ["actions-common-prepare-generated-files-helper@workspace:actions/common/prepare-generated-files/helper"],
+
     "actions-common-read-yaml": ["actions-common-read-yaml@workspace:actions/common/read-yaml"],
 
     "actions-common-readme-variables": ["actions-common-readme-variables@workspace:actions/common/readme-variables"],
@@ -1033,6 +1061,8 @@
     "actions-maintenance-trigger-coderabbit-review": ["actions-maintenance-trigger-coderabbit-review@workspace:actions/maintenance/trigger-coderabbit-review"],
 
     "actions-maintenance-wipe-cache": ["actions-maintenance-wipe-cache@workspace:actions/maintenance/wipe-cache"],
+
+    "actions-patched-index": ["actions-patched-index@workspace:packages/patched-index"],
 
     "actions-release-build-actions-helper": ["actions-release-build-actions-helper@workspace:actions/release/build-actions/helper"],
 

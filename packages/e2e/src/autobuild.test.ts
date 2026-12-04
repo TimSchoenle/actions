@@ -21,7 +21,7 @@ const NODE_ACTION = "runs:\n  using: 'node24'\n  main: 'dist/index.js'\n";
 
 beforeEach(() => {
   root = mkdtempSync(path.join(tmpdir(), 'autobuild-'));
-  write('package.json', JSON.stringify({ name: 'root' }), 100);
+  write('package.json', JSON.stringify({ name: 'root', workspaces: ['actions/**/*', 'packages/*'] }), 100);
   write('packages/util/package.json', JSON.stringify({ name: 'util' }), 100);
   write('packages/util/src/index.ts', 'util', 100);
   write('actions/a/fresh/action.yml', NODE_ACTION, 100);
@@ -76,7 +76,15 @@ describe('rebuildStaleBundles', () => {
   /** A root `build:actions` script that records its arguments, then exits with `code`. */
   function buildScript(code: number): void {
     const script = `require('fs').writeFileSync('built.txt', process.argv.slice(1).join(' ')); process.exit(${code});`;
-    write('package.json', JSON.stringify({ name: 'root', scripts: { 'build:actions': `node -e "${script}"` } }), 100);
+    write(
+      'package.json',
+      JSON.stringify({
+        name: 'root',
+        workspaces: ['actions/**/*', 'packages/*'],
+        scripts: { 'build:actions': `node -e "${script}"` },
+      }),
+      100,
+    );
   }
 
   it('builds nothing and spawns nothing when every bundle is fresh', () => {

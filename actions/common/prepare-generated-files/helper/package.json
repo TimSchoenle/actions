@@ -1,0 +1,22 @@
+{
+  "name": "actions-common-prepare-generated-files-helper",
+  "version": "1.0.0",
+  "description": "Internal helper of actions/common/prepare-generated-files: writes the files a caller checks as the merged patch leaves them.",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "bun run ../../../../scripts/build-action.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "actions-patched-index": "workspace:*",
+    "actions-util": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.7",
+    "@typescript/native": "npm:typescript@7.0.2",
+    "vitest": "5.1.1"
+  }
+}

@@ -9,7 +9,7 @@ outside the markers.
 
 Commits the merged generator patch from a pull_request run to the pull request branch as a GitHub App, from a workflow_run job.
 
-[actions-common-commit-generated-files-v1.3.6](https://github.com/TimSchoenle/actions/releases/tag/actions-common-commit-generated-files-v1.3.6) · Composite action
+[actions-common-commit-generated-files-v1.4.0](https://github.com/TimSchoenle/actions/releases/tag/actions-common-commit-generated-files-v1.4.0) · Composite action
 <!-- /docs:generated header -->
 
 The commit half of a repository's Generate workflow. It commits the merged patch that
@@ -18,6 +18,10 @@ The commit half of a repository's Generate workflow. It commits the merged patch
 A `workflow_run` job runs the default branch's copy of the workflow, so a pull request cannot rewrite the job that
 holds the App key. The key is used only when there is something to commit: [`common/find-patch`](../find-patch)
 checks the artifact first, without any secret, and the token is minted afterwards with `contents: write` only.
+
+A repository that checks generated files before they are committed, for example a `deny.toml` that a generator prunes,
+uses the two halves this action combines instead: [`common/prepare-generated-files`](../prepare-generated-files), its own
+checks, then [`common/commit-prepared-files`](../commit-prepared-files).
 
 <!-- docs:generated usage -->
 ## Usage
@@ -44,7 +48,7 @@ jobs:
       actions: read # to list and download the pull_request run's artifacts
       contents: read
     steps:
-      - uses: TimSchoenle/actions/actions/common/commit-generated-files@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-commit-generated-files-v1.3.6
+      - uses: TimSchoenle/actions/actions/common/commit-generated-files@actions-common-commit-generated-files-v1.4.0 # tag=actions-common-commit-generated-files-v1.4.0
         with:
           client_id: ${{ vars.BOT_CLIENT_ID }}
           private_key: ${{ secrets.BOT_PRIVATE_KEY }}

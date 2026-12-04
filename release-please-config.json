@@ -311,6 +311,16 @@
       "release-type": "simple",
       "component": "src-actions-rust-cargo-deny-prune",
       "include-component-in-tag": true
+    },
+    "actions/common/prepare-generated-files": {
+      "release-type": "simple",
+      "component": "src-actions-common-prepare-generated-files",
+      "include-component-in-tag": true
+    },
+    "actions/common/commit-prepared-files": {
+      "release-type": "simple",
+      "component": "src-actions-common-commit-prepared-files",
+      "include-component-in-tag": true
     }
   },
   "changelog-sections": [

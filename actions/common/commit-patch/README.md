@@ -9,7 +9,7 @@ outside the markers.
 
 Commits a common/create-patch artifact from this run or from the run run_id names as a verified commit, refusing any path outside allowed_paths, under .github/workflows/ or below a symbolic link.
 
-[actions-common-commit-patch-v3.1.4](https://github.com/TimSchoenle/actions/releases/tag/actions-common-commit-patch-v3.1.4) · Composite action
+[actions-common-commit-patch-v3.2.0](https://github.com/TimSchoenle/actions/releases/tag/actions-common-commit-patch-v3.2.0) · Composite action
 <!-- /docs:generated header -->
 
 Downloads the patch [`common/create-patch`](../create-patch) uploaded in an earlier job of the same run, or in the
@@ -50,7 +50,7 @@ jobs:
           client-id: ${{ secrets.APP_CLIENT_ID }}
           private-key: ${{ secrets.PRIVATE_KEY }}
           permission-contents: write
-      - uses: TimSchoenle/actions/actions/common/commit-patch@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-commit-patch-v3.1.4
+      - uses: TimSchoenle/actions/actions/common/commit-patch@actions-common-commit-patch-v3.2.0 # tag=actions-common-commit-patch-v3.2.0
         with:
           token: ${{ steps.token.outputs.token }}
           artifact_name: format-patch
@@ -97,7 +97,7 @@ jobs:
           client-id: ${{ secrets.APP_CLIENT_ID }}
           private-key: ${{ secrets.PRIVATE_KEY }}
           permission-contents: write
-      - uses: TimSchoenle/actions/actions/common/commit-patch@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-commit-patch-v3.1.4
+      - uses: TimSchoenle/actions/actions/common/commit-patch@actions-common-commit-patch-v3.2.0 # tag=actions-common-commit-patch-v3.2.0
         with:
           token: ${{ steps.token.outputs.token }}
           run_id: ${{ github.event.workflow_run.id }}
@@ -272,4 +272,5 @@ The policy judges git's view of the result: the patch is applied to a throwaway 
   - [`.github/workflows/release.yml`](../../../.github/workflows/release.yml)
   - [`.github/workflows/update-files-commit.yml`](../../../.github/workflows/update-files-commit.yml)
   - [`actions/common/commit-generated-files/action.yaml`](../../../actions/common/commit-generated-files/action.yaml)
+  - [`actions/common/commit-prepared-files/action.yaml`](../../../actions/common/commit-prepared-files/action.yaml)
 <!-- /docs:generated reference -->

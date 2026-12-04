@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.4](https://github.com/TimSchoenle/actions/compare/src-actions-release-publish-build-commit-v2.0.3...src-actions-release-publish-build-commit-v2.0.4) (2026-12-04)
+
+
+### Bug Fixes
+
+* **action-graph:** discover workspace packages from the root workspaces globs ([#2395](https://github.com/TimSchoenle/actions/issues/2395)) ([39b5369](https://github.com/TimSchoenle/actions/commit/39b5369adb761fc9f512d2cdee7e3605dfaae4ce))
+
 ## [2.0.3](https://github.com/TimSchoenle/actions/compare/src-actions-release-publish-build-commit-v2.0.2...src-actions-release-publish-build-commit-v2.0.3) (2026-11-29)
 
 

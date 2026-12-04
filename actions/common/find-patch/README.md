@@ -9,7 +9,7 @@ outside the markers.
 
 Reports whether a run uploaded a non-empty common/create-patch artifact, without any secret, so a workflow_run job can skip minting a write token when there is nothing to commit.
 
-[actions-common-find-patch-v1.1.7](https://github.com/TimSchoenle/actions/releases/tag/actions-common-find-patch-v1.1.7) · Composite action
+[actions-common-find-patch-v1.2.0](https://github.com/TimSchoenle/actions/releases/tag/actions-common-find-patch-v1.2.0) · Composite action
 <!-- /docs:generated header -->
 
 The artifact is the one [`common/create-patch`](../create-patch) uploads. A `workflow_run` workflow runs this action
@@ -64,7 +64,7 @@ jobs:
       has_changes: ${{ steps.patch.outputs.has_changes }}
     steps:
       - id: patch
-        uses: TimSchoenle/actions/actions/common/find-patch@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-find-patch-v1.1.7
+        uses: TimSchoenle/actions/actions/common/find-patch@actions-common-find-patch-v1.2.0 # tag=actions-common-find-patch-v1.2.0
         with:
           run_id: ${{ github.event.workflow_run.id }}
           artifact_name: format-patch
@@ -156,10 +156,16 @@ A job that runs `step-security/harden-runner` with `egress-policy: block` has to
 
 - Changelog: [CHANGELOG.md](./CHANGELOG.md)
 - End-to-end tests: [`.github/verify/common-find-patch.yaml`](../../../.github/verify/common-find-patch.yaml)
-- Called from this repository by:
-  - [`.github/verify/common-generated-files-verdict.yaml`](../../../.github/verify/common-generated-files-verdict.yaml)
-  - [`.github/verify/common-render-readme.yaml`](../../../.github/verify/common-render-readme.yaml)
-  - [`.github/workflows/auto-format-commit.yml`](../../../.github/workflows/auto-format-commit.yml)
-  - [`.github/workflows/update-files-commit.yml`](../../../.github/workflows/update-files-commit.yml)
-  - [`actions/common/commit-generated-files/action.yaml`](../../../actions/common/commit-generated-files/action.yaml)
+
+<details>
+<summary>Called from 6 files in this repository</summary>
+
+- [`.github/verify/common-generated-files-verdict.yaml`](../../../.github/verify/common-generated-files-verdict.yaml)
+- [`.github/verify/common-render-readme.yaml`](../../../.github/verify/common-render-readme.yaml)
+- [`.github/workflows/auto-format-commit.yml`](../../../.github/workflows/auto-format-commit.yml)
+- [`.github/workflows/update-files-commit.yml`](../../../.github/workflows/update-files-commit.yml)
+- [`actions/common/commit-generated-files/action.yaml`](../../../actions/common/commit-generated-files/action.yaml)
+- [`actions/common/prepare-generated-files/action.yaml`](../../../actions/common/prepare-generated-files/action.yaml)
+
+</details>
 <!-- /docs:generated reference -->

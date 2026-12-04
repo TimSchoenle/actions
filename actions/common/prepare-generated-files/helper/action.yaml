@@ -1,0 +1,18 @@
+name: 'Common Prepare Generated Files Helper'
+description: 'Internal to actions/common/prepare-generated-files, which runs this bundle with node to write the check_paths files. Not a public action: its inputs and outputs change without notice.'
+
+inputs:
+  paths:
+    description: 'Whitespace-separated files, relative to the repository root, to write as the merged patch leaves them.'
+    required: true
+  patch:
+    description: 'The merged patch find-patch validated.'
+    required: true
+
+outputs:
+  check_paths:
+    description: 'The files written, one per space.'
+
+runs:
+  using: 'node24'
+  main: 'dist/index.js'
