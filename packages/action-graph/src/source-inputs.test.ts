@@ -94,6 +94,23 @@ describe('workspacePackages', () => {
     expect(workspacePackages(repository).size).toBe(0);
   });
 
+  it('matches a dot-prefixed directory only through a glob segment that starts with a dot', () => {
+    const repository = monorepo();
+    writeFiles(repository, {
+      'package.json': JSON.stringify({ workspaces: ['.tools/*'] }),
+      '.tools/lint/package.json': pkg('lint'),
+    });
+
+    expect(Object.fromEntries(workspacePackages(repository))).toEqual({ lint: '.tools/lint' });
+  });
+
+  it('rejects a workspaces field that is not a list of globs', () => {
+    const repository = monorepo();
+    writeFiles(repository, { 'package.json': JSON.stringify({ workspaces: 'packages/*' }) });
+
+    expect(() => workspacePackages(repository)).toThrow(/workspaces must be an array of glob strings/);
+  });
+
   it('rejects glob syntax it does not implement', () => {
     const repository = monorepo();
     writeFiles(repository, { 'package.json': JSON.stringify({ workspaces: ['packages/{a,b}'] }) });
