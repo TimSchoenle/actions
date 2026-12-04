@@ -116,6 +116,31 @@ describe('cargo-deny-prune verify mode', () => {
     expect((await verify({ base_ref: 'base' })).outputs).toMatchObject({ removed: 'rand rand_core' });
   });
 
+  // Run from the configuration's folder, git would read the reference copy from this planted repository.
+  it('reads the committed copy from the workspace repository, not one planted beside the file', async () => {
+    const loosened = CONFIG.replace('    { crate = "openssl" },\n', '');
+    await checkout({ 'ci/deny.toml': CONFIG }, {});
+    await workspace.git(['-C', 'ci', 'init', '--quiet']);
+    await workspace.write({ 'ci/deny.toml': loosened });
+    await workspace.git(['-C', 'ci', 'add', 'deny.toml']);
+    await workspace.git([
+      '-C',
+      'ci',
+      '-c',
+      'user.name=e2e',
+      '-c',
+      'user.email=e2e@example.invalid',
+      '-c',
+      'commit.gpgsign=false',
+      'commit',
+      '--quiet',
+      '-m',
+      'planted',
+    ]);
+
+    expectCleanRejection(await verify({ config: 'ci/deny.toml' }, 'failure'), /outside the \[bans\] skip array/);
+  });
+
   // Dropping a `deny` entry loosens policy: the edit this mode exists to stop.
   it('refuses a configuration that lost a deny entry, and leaves it as found', async () => {
     const loosened = CONFIG.replace('    { crate = "openssl" },\n', '');
