@@ -1,0 +1,22 @@
+name: 'Rust Cargo Deny Prune'
+description: 'Delete the [bans] skip entries in a cargo-deny configuration that cargo-deny reports as unnecessary, so a dependency update that resolves a duplicate stops failing -D unnecessary-skip.'
+
+inputs:
+  source_directory:
+    description: 'Directory cargo-deny runs in, relative to the workspace. Holds the Cargo workspace whose graph is checked.'
+    required: false
+    default: '.'
+  config:
+    description: 'cargo-deny configuration to prune, relative to source_directory. Passed to cargo-deny as --config and rewritten in place.'
+    required: false
+    default: 'deny.toml'
+
+outputs:
+  changed:
+    description: 'true when the configuration was rewritten, false when no skip entry was unnecessary.'
+  removed:
+    description: 'Space-separated skip entries that were deleted, as written in the file (rand, or syn@1.0.109), in file order. Empty when nothing changed.'
+
+runs:
+  using: 'node24'
+  main: 'dist/index.js'

@@ -1280,6 +1280,36 @@
       "jobsSha256": "d4642336cbb6263734a0616d4cc431539ff99f050faa0a036eb88dc4df505bdb"
     },
     {
+      "id": "rust/cargo-deny-prune",
+      "shard": null,
+      "e2eGroup": "e2e-tokenless",
+      "inputs": [
+        ".bun-version",
+        ".github/verify/rust-cargo-deny-prune.yaml",
+        "actions/rust/cargo-deny-prune",
+        "bun.lock",
+        "package.json",
+        "packages/action-graph",
+        "packages/e2e",
+        "packages/ts-util",
+        "scripts/build-action.ts",
+        "scripts/lib/action-sources.ts",
+        "scripts/lib/shared-sources.ts",
+        "scripts/lib/sys.ts",
+        "scripts/lib/utils.ts",
+        "tsconfig.json",
+        "vitest.aliases.ts",
+        "vitest.e2e.config.ts",
+        "vitest.e2e.setup.ts"
+      ],
+      "buildDirs": ["actions/rust/cargo-deny-prune"],
+      "install": true,
+      "pullRequestBranches": null,
+      "pushBranches": ["feature/rust/cargo-deny-prune"],
+      "schedule": false,
+      "jobsSha256": "b71b63365ae83f26754d42ac88cfed6f2b1547fc590cc4c143923986cedb1f3d"
+    },
+    {
       "id": "rust/clippy",
       "shard": "verify-rust",
       "e2eGroup": null,
