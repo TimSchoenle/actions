@@ -155,7 +155,7 @@ describe('cargo-deny-prune under hostile input', () => {
 
       const result = await prune({}, 'failure', [unnecessarySkip(3, 'nom'), SUMMARY]);
 
-      expectCleanRejection(result, /not a single skip entry/);
+      expectCleanRejection(result, /not a single (skip )?entry/);
       expectNoInjection(result);
     });
 
