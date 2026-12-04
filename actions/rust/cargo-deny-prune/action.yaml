@@ -15,15 +15,15 @@ inputs:
     required: false
     default: '.'
   config:
-    description: 'cargo-deny configuration to prune, relative to source_directory. Passed to cargo-deny as --config and rewritten in place.'
+    description: 'cargo-deny configuration to prune, relative to source_directory. Passed to cargo-deny as --config and rewritten in place. In verify mode, one or more configurations separated by whitespace, each checked against base_ref; the outputs are published only once every one passed.'
     required: false
     default: 'deny.toml'
 
 outputs:
   changed:
-    description: 'true when the configuration was rewritten (verify: differs from base_ref), false when no skip entry was unnecessary (verify: is unchanged).'
+    description: 'true when the configuration was rewritten (verify: any configuration differs from base_ref), false when no skip entry was unnecessary (verify: every configuration is unchanged).'
   removed:
-    description: 'Space-separated skip entries that were deleted, as written in the file (rand, or syn@1.0.109), in file order. In verify mode, the entries the change deleted. Empty when nothing changed.'
+    description: 'Space-separated skip entries that were deleted, as written in the file (rand, or syn@1.0.109), in file order. In verify mode, the entries the change deleted, configuration by configuration in the order config names them. Empty when nothing changed.'
 
 runs:
   using: 'node24'
