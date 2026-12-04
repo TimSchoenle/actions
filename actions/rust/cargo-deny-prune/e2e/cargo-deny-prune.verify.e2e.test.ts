@@ -1,4 +1,4 @@
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import {
   commandInjectionPayload,
@@ -163,6 +163,53 @@ describe('cargo-deny-prune verify mode', () => {
     await checkout({ 'deny.toml': CONFIG }, { 'deny.toml': `${PRUNED}# \0\n` });
 
     expectCleanRejection(await verify({}, 'failure'), /NUL/);
+  });
+
+  describe('in a partial clone', () => {
+    let upstream: Workspace;
+
+    afterEach(async () => {
+      await upstream.dispose();
+    });
+
+    const commit = ['-c', 'user.name=e2e', '-c', 'user.email=e2e@example.invalid', '-c', 'commit.gpgsign=false'];
+
+    /** A blobless clone whose HEAD~1 copy of deny.toml was never fetched, and whose HEAD copy was. */
+    async function partialClone(): Promise<void> {
+      upstream = await Workspace.create({ 'deny.toml': CONFIG });
+      await upstream.initGit();
+      await upstream.git(['add', '--all']);
+      await upstream.git([...commit, 'commit', '--quiet', '-m', 'one']);
+      await upstream.write({ 'deny.toml': `${CONFIG}# two\n` });
+      await upstream.git([...commit, 'commit', '--quiet', '--all', '-m', 'two']);
+      await upstream.git(['config', 'uploadpack.allowFilter', 'true']);
+
+      workspace = await Workspace.create({});
+      await workspace.git(['clone', '--quiet', '--filter=blob:none', pathToFileURL(upstream.path).href, '.']);
+    }
+
+    function missingObjects(): Promise<string> {
+      return workspace.git(['rev-list', '--objects', '--all', '--missing=print']);
+    }
+
+    // Verify runs in the job that holds the commit token; it must not reach out to a remote.
+    it('fails on a blob that is not local instead of fetching it', async () => {
+      await partialClone();
+      const before = await missingObjects();
+
+      expectCleanRejection(await verify({ base_ref: 'HEAD~1' }, 'failure'), /could not be read at "HEAD~1"/);
+      await expect(missingObjects()).resolves.toBe(before);
+    });
+
+    it('reads a blob the clone already holds', async () => {
+      await partialClone();
+      await workspace.write({ 'deny.toml': `${PRUNED}# two\n` });
+
+      expect((await verify({ base_ref: 'HEAD' })).outputs).toMatchObject({
+        changed: 'true',
+        removed: 'rand rand_core',
+      });
+    });
   });
 
   it('fails when the configuration was not committed at base_ref', async () => {

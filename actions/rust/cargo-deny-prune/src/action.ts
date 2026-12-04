@@ -49,8 +49,10 @@ export interface ActionDependencies {
 /**
  * In a partial clone git would fetch a missing blob from the promisor remote; verify must stay
  * offline and write nothing, so a blob that is not local fails the read instead.
+ * `GIT_NO_LAZY_FETCH` exists only in newer git; `GIT_ALLOW_PROTOCOL=none` leaves any git no
+ * transport to fetch with.
  */
-const NO_LAZY_FETCH = { GIT_NO_LAZY_FETCH: '1' } as const;
+const OFFLINE = { GIT_NO_LAZY_FETCH: '1', GIT_ALLOW_PROTOCOL: 'none' } as const;
 
 /**
  * Reads the committed copy from the workspace's own repository.
@@ -61,7 +63,7 @@ const NO_LAZY_FETCH = { GIT_NO_LAZY_FETCH: '1' } as const;
  * no textconv driver applies.
  */
 async function readCommitted(ref: string, workspace: string, absolutePath: string): Promise<Uint8Array> {
-  const topLevel = (await runGit(['rev-parse', '--show-toplevel'], { cwd: workspace, env: NO_LAZY_FETCH }))
+  const topLevel = (await runGit(['rev-parse', '--show-toplevel'], { cwd: workspace, env: OFFLINE }))
     .toString('utf8')
     .trim();
 
@@ -71,7 +73,7 @@ async function readCommitted(ref: string, workspace: string, absolutePath: strin
 
   const relative = path.relative(workspace, absolutePath).split(path.sep).join('/');
 
-  return runGit(['cat-file', 'blob', `${ref}:${relative}`], { cwd: workspace, env: NO_LAZY_FETCH });
+  return runGit(['cat-file', 'blob', `${ref}:${relative}`], { cwd: workspace, env: OFFLINE });
 }
 
 function defaultDependencies(): ActionDependencies {
