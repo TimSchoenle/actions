@@ -37,7 +37,7 @@ jobs:
       contents: read # to fetch code
       id-token: write # to authenticate the upload with OIDC
     steps:
-      - uses: TimSchoenle/actions/actions/java-gradle/coverage-codecov@actions-java-gradle-coverage-codecov-v1.2.3 # tag=actions-java-gradle-coverage-codecov-v1.2.3
+      - uses: TimSchoenle/actions/actions/java-gradle/coverage-codecov@0103074813f9108bc51142caa830d66809db4c06 # tag=actions-java-gradle-coverage-codecov-v1.2.3
         with:
           java_version: '21'
           flags: unit
