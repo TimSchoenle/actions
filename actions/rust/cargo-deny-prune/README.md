@@ -149,5 +149,6 @@ to commit generated files.
 
 - Changelog: [CHANGELOG.md](./CHANGELOG.md)
 - End-to-end tests: [`.github/verify/rust-cargo-deny-prune.yaml`](../../../.github/verify/rust-cargo-deny-prune.yaml)
-- Not called from anywhere else in this repository.
+- Called from this repository by:
+  - [`actions/common/commit-generated-files/action.yaml`](../../../actions/common/commit-generated-files/action.yaml)
 <!-- /docs:generated reference -->
