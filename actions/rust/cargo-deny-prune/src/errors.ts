@@ -10,6 +10,14 @@ export class CargoDenyReportError extends Error {
   }
 }
 
+/** The committed configuration verify mode compares against could not be read. */
+export class BaseConfigError extends Error {
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
+    this.name = 'BaseConfigError';
+  }
+}
+
 /** The configuration has no skip list to edit, or does not hold the entry cargo-deny reported where it reported it. */
 export class SkipListError extends Error {
   constructor(message: string) {

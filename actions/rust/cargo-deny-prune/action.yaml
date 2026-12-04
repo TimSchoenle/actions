@@ -1,7 +1,15 @@
 name: 'Rust Cargo Deny Prune'
-description: 'Delete the [bans] skip entries in a cargo-deny configuration that cargo-deny reports as unnecessary, so a dependency update that resolves a duplicate stops failing -D unnecessary-skip.'
+description: 'Delete the [bans] skip entries in a cargo-deny configuration that cargo-deny reports as unnecessary, so a dependency update that resolves a duplicate stops failing -D unnecessary-skip. In verify mode, check that a changed configuration only lost skip entries.'
 
 inputs:
+  mode:
+    description: 'prune runs cargo-deny and deletes the unnecessary skip entries. verify runs neither cargo-deny nor any write: it fails unless the configuration differs from its copy at base_ref only by deleted skip entries and the comments or blank lines among them. Use verify in the job that commits a patch a build job produced. Any other value fails the step.'
+    required: false
+    default: 'prune'
+  base_ref:
+    description: 'verify mode only: the git revision holding the committed configuration to compare against. It must not contain the change being checked: HEAD is right only when the patch was applied to the working tree and not committed. Prefer the commit the job checked out.'
+    required: false
+    default: 'HEAD'
   source_directory:
     description: 'Directory cargo-deny runs in, relative to the workspace. Holds the Cargo workspace whose graph is checked.'
     required: false
@@ -13,9 +21,9 @@ inputs:
 
 outputs:
   changed:
-    description: 'true when the configuration was rewritten, false when no skip entry was unnecessary.'
+    description: 'true when the configuration was rewritten (verify: differs from base_ref), false when no skip entry was unnecessary (verify: is unchanged).'
   removed:
-    description: 'Space-separated skip entries that were deleted, as written in the file (rand, or syn@1.0.109), in file order. Empty when nothing changed.'
+    description: 'Space-separated skip entries that were deleted, as written in the file (rand, or syn@1.0.109), in file order. In verify mode, the entries the change deleted. Empty when nothing changed.'
 
 runs:
   using: 'node24'

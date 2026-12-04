@@ -205,7 +205,7 @@ describe('pruneSkips', () => {
   it('refuses a line holding two entries', () => {
     const config = ['[bans]', 'skip = [', '    { crate = "a" }, { crate = "b" },', ']', ''].join('\n');
 
-    expect(() => pruneSkips(config, [skip(3, 'a')])).toThrow(/not a single skip entry/);
+    expect(() => pruneSkips(config, [skip(3, 'a')])).toThrow(/skip array is not a single entry/);
   });
 
   it.each([

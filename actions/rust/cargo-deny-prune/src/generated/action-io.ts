@@ -14,6 +14,8 @@ import { createActionIo } from 'actions-util';
 
 /** Every input declared in `action.yaml`. Usable as a value (`ActionInput.x`) and as a type. */
 export const ActionInput = {
+  mode: 'mode',
+  base_ref: 'base_ref',
   source_directory: 'source_directory',
   config: 'config',
 } as const;
