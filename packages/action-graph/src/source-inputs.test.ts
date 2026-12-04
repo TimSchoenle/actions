@@ -18,7 +18,7 @@ function pkg(name: string, dependencies: Record<string, string> = {}, devDepende
 
 function monorepo(): string {
   root = createRepository({
-    'package.json': pkg('root'),
+    'package.json': JSON.stringify({ name: 'root', workspaces: ['actions/**/*', 'packages/*'] }),
     'bun.lock': '',
     '.bun-version': '1.4.4',
     'tsconfig.json': '{}',
@@ -46,6 +46,76 @@ describe('workspacePackages', () => {
       unused: 'packages/unused',
       util: 'packages/util',
     });
+  });
+
+  it('ignores a nested checkout outside the workspaces globs, such as a git worktree', () => {
+    const repository = monorepo();
+    writeFiles(repository, {
+      '.claude/worktrees/x/.git': 'gitdir: ../../../.git/worktrees/x\n',
+      '.claude/worktrees/x/packages/util/package.json': pkg('util'),
+      '.claude/worktrees/x/packages/stray/package.json': pkg('stray'),
+    });
+
+    const packages = workspacePackages(repository);
+
+    expect(packages.get('util')).toBe('packages/util');
+    expect(packages.has('stray')).toBe(false);
+  });
+
+  it('ignores package.json files the workspaces globs do not name', () => {
+    const repository = monorepo();
+    writeFiles(repository, {
+      'tools/renovate/package.json': pkg('renovate'),
+      'actions/.hidden/package.json': pkg('hidden'),
+    });
+
+    expect(workspacePackages(repository).has('renovate')).toBe(false);
+    expect(workspacePackages(repository).has('hidden')).toBe(false);
+  });
+
+  it('accepts the object form of workspaces', () => {
+    const repository = monorepo();
+    writeFiles(repository, { 'package.json': JSON.stringify({ workspaces: { packages: ['packages/*'] } }) });
+
+    expect([...workspacePackages(repository).keys()].sort()).toEqual(['shared', 'unused', 'util']);
+  });
+
+  it('matches a wildcard inside a segment', () => {
+    const repository = monorepo();
+    writeFiles(repository, { 'package.json': JSON.stringify({ workspaces: ['packages/u*l', 'packages/*ar*d'] }) });
+
+    expect([...workspacePackages(repository).keys()].sort()).toEqual(['shared', 'util']);
+  });
+
+  it('finds no packages when the root declares no workspaces', () => {
+    const repository = monorepo();
+    writeFiles(repository, { 'package.json': pkg('root') });
+
+    expect(workspacePackages(repository).size).toBe(0);
+  });
+
+  it('matches a dot-prefixed directory only through a glob segment that starts with a dot', () => {
+    const repository = monorepo();
+    writeFiles(repository, {
+      'package.json': JSON.stringify({ workspaces: ['.tools/*'] }),
+      '.tools/lint/package.json': pkg('lint'),
+    });
+
+    expect(Object.fromEntries(workspacePackages(repository))).toEqual({ lint: '.tools/lint' });
+  });
+
+  it('rejects a workspaces field that is not a list of globs', () => {
+    const repository = monorepo();
+    writeFiles(repository, { 'package.json': JSON.stringify({ workspaces: 'packages/*' }) });
+
+    expect(() => workspacePackages(repository)).toThrow(/workspaces must be an array of glob strings/);
+  });
+
+  it('rejects glob syntax it does not implement', () => {
+    const repository = monorepo();
+    writeFiles(repository, { 'package.json': JSON.stringify({ workspaces: ['packages/{a,b}'] }) });
+
+    expect(() => workspacePackages(repository)).toThrow(/uses syntax other than/);
   });
 });
 
