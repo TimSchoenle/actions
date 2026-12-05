@@ -104,7 +104,7 @@ jobs:
 
       # Replaces the committed bundles in tmp/actions-code with the ones the build job built.
       - name: Install Built Actions
-        uses: TimSchoenle/actions/actions/release/install-built-actions@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-release-install-built-actions-v1.1.4
+        uses: TimSchoenle/actions/actions/release/install-built-actions@77cf5435d9a0ff5b96866d06fc6344783b67c725 # tag=actions-release-install-built-actions-v1.2.0
         with:
           artifact-id: ${{ inputs.artifact-id }}
           expected-manifest-sha256: ${{ inputs.manifest-sha256 }}

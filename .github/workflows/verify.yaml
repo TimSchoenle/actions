@@ -189,7 +189,7 @@ jobs:
 
       - name: Build Actions
         id: build
-        uses: TimSchoenle/actions/actions/release/build-actions@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-release-build-actions-v1.1.4
+        uses: TimSchoenle/actions/actions/release/build-actions@77cf5435d9a0ff5b96866d06fc6344783b67c725 # tag=actions-release-build-actions-v1.1.5
         with:
           build-dirs: ${{ needs.plan.outputs.build-dirs }}
           build-command: bun run build
@@ -232,7 +232,7 @@ jobs:
       # selected no target with a bundle built nothing, and the suites run no bundle.
       - name: Install Built Actions
         if: ${{ needs.build.outputs.artifact-id != '' }}
-        uses: TimSchoenle/actions/actions/release/install-built-actions@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-release-install-built-actions-v1.1.4
+        uses: TimSchoenle/actions/actions/release/install-built-actions@77cf5435d9a0ff5b96866d06fc6344783b67c725 # tag=actions-release-install-built-actions-v1.2.0
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
@@ -248,7 +248,7 @@ jobs:
       # and the image's default node is not 24. A major alone resolves from the runner's tool
       # cache, so this reaches no endpoint the allowlist above does not already carry.
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
 
@@ -330,7 +330,7 @@ jobs:
       # selected no target with a bundle built nothing, and the suites run no bundle.
       - name: Install Built Actions
         if: ${{ needs.build.outputs.artifact-id != '' }}
-        uses: TimSchoenle/actions/actions/release/install-built-actions@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-release-install-built-actions-v1.1.4
+        uses: TimSchoenle/actions/actions/release/install-built-actions@77cf5435d9a0ff5b96866d06fc6344783b67c725 # tag=actions-release-install-built-actions-v1.2.0
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
@@ -346,7 +346,7 @@ jobs:
       # and the image's default node is not 24. A major alone resolves from the runner's tool
       # cache, so this reaches no endpoint the allowlist above does not already carry.
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
 
@@ -426,7 +426,7 @@ jobs:
       # selected no target with a bundle built nothing, and the suites run no bundle.
       - name: Install Built Actions
         if: ${{ needs.build.outputs.artifact-id != '' }}
-        uses: TimSchoenle/actions/actions/release/install-built-actions@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-release-install-built-actions-v1.1.4
+        uses: TimSchoenle/actions/actions/release/install-built-actions@77cf5435d9a0ff5b96866d06fc6344783b67c725 # tag=actions-release-install-built-actions-v1.2.0
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
@@ -442,7 +442,7 @@ jobs:
       # and the image's default node is not 24. A major alone resolves from the runner's tool
       # cache, so this reaches no endpoint the allowlist above does not already carry.
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
 
@@ -524,7 +524,7 @@ jobs:
       # selected no target with a bundle built nothing, and the suites run no bundle.
       - name: Install Built Actions
         if: ${{ needs.build.outputs.artifact-id != '' }}
-        uses: TimSchoenle/actions/actions/release/install-built-actions@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-release-install-built-actions-v1.1.4
+        uses: TimSchoenle/actions/actions/release/install-built-actions@77cf5435d9a0ff5b96866d06fc6344783b67c725 # tag=actions-release-install-built-actions-v1.2.0
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
@@ -540,7 +540,7 @@ jobs:
       # and the image's default node is not 24. A major alone resolves from the runner's tool
       # cache, so this reaches no endpoint the allowlist above does not already carry.
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
 
@@ -621,7 +621,7 @@ jobs:
       # selected no target with a bundle built nothing, and the suites run no bundle.
       - name: Install Built Actions
         if: ${{ needs.build.outputs.artifact-id != '' }}
-        uses: TimSchoenle/actions/actions/release/install-built-actions@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-release-install-built-actions-v1.1.4
+        uses: TimSchoenle/actions/actions/release/install-built-actions@77cf5435d9a0ff5b96866d06fc6344783b67c725 # tag=actions-release-install-built-actions-v1.2.0
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
@@ -637,7 +637,7 @@ jobs:
       # and the image's default node is not 24. A major alone resolves from the runner's tool
       # cache, so this reaches no endpoint the allowlist above does not already carry.
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
 
@@ -718,7 +718,7 @@ jobs:
       # selected no target with a bundle built nothing, and the suites run no bundle.
       - name: Install Built Actions
         if: ${{ needs.build.outputs.artifact-id != '' }}
-        uses: TimSchoenle/actions/actions/release/install-built-actions@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-release-install-built-actions-v1.1.4
+        uses: TimSchoenle/actions/actions/release/install-built-actions@77cf5435d9a0ff5b96866d06fc6344783b67c725 # tag=actions-release-install-built-actions-v1.2.0
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
@@ -734,7 +734,7 @@ jobs:
       # and the image's default node is not 24. A major alone resolves from the runner's tool
       # cache, so this reaches no endpoint the allowlist above does not already carry.
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
 
@@ -827,7 +827,7 @@ jobs:
       # selected no target with a bundle built nothing, and the suites run no bundle.
       - name: Install Built Actions
         if: ${{ needs.build.outputs.artifact-id != '' }}
-        uses: TimSchoenle/actions/actions/release/install-built-actions@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-release-install-built-actions-v1.1.4
+        uses: TimSchoenle/actions/actions/release/install-built-actions@77cf5435d9a0ff5b96866d06fc6344783b67c725 # tag=actions-release-install-built-actions-v1.2.0
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
@@ -843,7 +843,7 @@ jobs:
       # and the image's default node is not 24. A major alone resolves from the runner's tool
       # cache, so this reaches no endpoint the allowlist above does not already carry.
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
 
@@ -923,7 +923,7 @@ jobs:
       # selected no target with a bundle built nothing, and the suites run no bundle.
       - name: Install Built Actions
         if: ${{ needs.build.outputs.artifact-id != '' }}
-        uses: TimSchoenle/actions/actions/release/install-built-actions@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-release-install-built-actions-v1.1.4
+        uses: TimSchoenle/actions/actions/release/install-built-actions@77cf5435d9a0ff5b96866d06fc6344783b67c725 # tag=actions-release-install-built-actions-v1.2.0
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
@@ -939,7 +939,7 @@ jobs:
       # and the image's default node is not 24. A major alone resolves from the runner's tool
       # cache, so this reaches no endpoint the allowlist above does not already carry.
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
 
@@ -1014,7 +1014,7 @@ jobs:
       # selected no target with a bundle built nothing, and the suites run no bundle.
       - name: Install Built Actions
         if: ${{ needs.build.outputs.artifact-id != '' }}
-        uses: TimSchoenle/actions/actions/release/install-built-actions@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-release-install-built-actions-v1.1.4
+        uses: TimSchoenle/actions/actions/release/install-built-actions@77cf5435d9a0ff5b96866d06fc6344783b67c725 # tag=actions-release-install-built-actions-v1.2.0
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
@@ -1030,7 +1030,7 @@ jobs:
       # and the image's default node is not 24. A major alone resolves from the runner's tool
       # cache, so this reaches no endpoint the allowlist above does not already carry.
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
 
