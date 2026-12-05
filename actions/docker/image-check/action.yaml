@@ -149,7 +149,7 @@ runs:
     - name: Upsert Pull Request Comment
       id: comment
       if: steps.measure.outputs.write_comment == 'true'
-      uses: TimSchoenle/actions/actions/common/upsert-pr-comment@7594d1c64de290a99195e47fc6d7b5699243b951 # tag=actions-common-upsert-pr-comment-v3.0.3
+      uses: TimSchoenle/actions/actions/common/upsert-pr-comment@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-upsert-pr-comment-v3.0.4
       with:
         token: ${{ inputs.token }}
         identifier: ${{ steps.measure.outputs.comment_identifier }}
