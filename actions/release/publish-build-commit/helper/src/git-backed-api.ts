@@ -19,6 +19,7 @@ import type {
   Release,
   ReleaseAsset,
 } from './github.js';
+import type { GitObjectFormat } from 'action-graph';
 
 /** A release as the fake stores it, with asset contents. */
 export interface StoredRelease extends Omit<Release, 'draft' | 'assets'> {
@@ -48,10 +49,11 @@ export class GitBackedApi implements PublishApi {
 
   private constructor(readonly directory: string) {}
 
-  static create(): GitBackedApi {
+  /** A bare repository of `format`, so the ids it returns are what GitHub returns for that format. */
+  static create(format: GitObjectFormat = 'sha1'): GitBackedApi {
     const directory = fs.mkdtempSync(path.join(tmpdir(), 'publish-git-'));
     const api = new GitBackedApi(directory);
-    api.git(['init', '--quiet', '--bare']);
+    api.git(['init', '--quiet', '--bare', `--object-format=${format}`]);
 
     return api;
   }

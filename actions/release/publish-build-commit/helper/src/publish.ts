@@ -1,4 +1,4 @@
-import { gitBlobId, isWithin, renderChecksums } from 'action-graph';
+import { gitBlobId, gitObjectFormatOf, isWithin, renderChecksums } from 'action-graph';
 
 import { planTree } from './tree.js';
 
@@ -172,13 +172,16 @@ export class Publisher {
 
   /** Runs every step in order. */
   async publish(): Promise<PublishResult> {
+    // The source commit's id names the repository's object format, which every locally computed blob
+    // and tree id has to use to match the ids GitHub returns.
+    const format = gitObjectFormatOf(this.request.sourceSha);
     const source = await this.api.getCommit(this.request.sourceSha);
     const plannedFiles: PlannedFile[] = this.request.files.map((file) => {
       const content = this.request.readFile(file.path);
 
-      return { path: file.path, content, blobSha: gitBlobId(content) };
+      return { path: file.path, content, blobSha: gitBlobId(format, content) };
     });
-    const plan = await planTree(this.api, source.tree, plannedFiles, this.request.existingFiles);
+    const plan = await planTree(this.api, format, source.tree, plannedFiles, this.request.existingFiles);
     await this.loadTags();
 
     const buildSha = await this.ensureBuildCommit(source.tree, plan);

@@ -8,7 +8,7 @@
         "src/build-set.ts": "4fc17534399f28fd1f788ad341d8b9c726a4928d0ca545f4da35239a55357245",
         "src/bundle-manifest.ts": "b1007831c6a624f9c3e56794a8f93080009fa1eb6a43747f511645a65975f939",
         "src/discover.ts": "fe08e56132fedb9f0ea491cf4fed18d084b4143baa0dfa695386210cd821f3e9",
-        "src/hash.ts": "5630ccd7740124564f618929dd94163b767131e8379fbe5fef27083b8be314bc",
+        "src/hash.ts": "bfa00e3e708b945d9f07abed955db5c160228433e754c9a66dc90e392dc5ce55",
         "src/index.ts": "442d3cd699385f53484805b02e15f2fa0faec08351d9b7c5e563fa58bb5df06c",
         "src/local-refs.ts": "0df8b43386b6056b2643ec470fb255f39a58897ea690d06222c303fcd850091b",
         "src/manifest.ts": "e3282c123f70acedc825ad186e0ee7400e78f0552a18d6d2f1d46aa612ce14e7",
