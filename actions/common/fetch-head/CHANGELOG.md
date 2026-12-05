@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.1](https://github.com/TimSchoenle/actions/compare/src-actions-common-fetch-head-v2.1.0...src-actions-common-fetch-head-v2.1.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* support SHA-256 repositories in fetch-head, create-pull-request and publish-build-commit ([#2402](https://github.com/TimSchoenle/actions/issues/2402)) ([0832f20](https://github.com/TimSchoenle/actions/commit/0832f202ac5db9dec7303832339fb735ed169601))
+
 ## [2.1.0](https://github.com/TimSchoenle/actions/compare/src-actions-common-fetch-head-v2.0.5...src-actions-common-fetch-head-v2.1.0) (2026-12-04)
 
 
