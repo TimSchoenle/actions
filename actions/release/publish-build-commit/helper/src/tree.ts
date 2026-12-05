@@ -1,7 +1,7 @@
 import { gitTreeId } from 'action-graph';
 
 import type { GitTreeItem, PublishApi } from './github.js';
-import type { GitTreeEntry, GitTreeMode } from 'action-graph';
+import type { GitObjectFormat, GitTreeEntry, GitTreeMode } from 'action-graph';
 
 /** One bundle to add to the source tree. */
 export interface PlannedFile {
@@ -142,6 +142,7 @@ class TreePlanner {
 
   constructor(
     private readonly read: DirectoryReader,
+    private readonly format: GitObjectFormat,
     private readonly policy: ExistingFilesPolicy,
   ) {}
 
@@ -196,7 +197,7 @@ class TreePlanner {
       }
     }
 
-    return gitTreeId([...entries.values()]);
+    return gitTreeId(this.format, [...entries.values()]);
   }
 }
 
@@ -205,8 +206,9 @@ class TreePlanner {
  *
  * The source tree is listed recursively in one request; only when the API truncates that listing are
  * the directories on a bundle's path read one tree object each. The new tree ids are computed locally
- * with git's own encoding. The result is known before anything is written, which is
- * what a dry run reports, and the id GitHub returns for the created tree can be checked against it.
+ * with git's own encoding and the hash of `format`, the repository's object format. The result is
+ * known before anything is written, which is what a dry run reports, and the id GitHub returns for the
+ * created tree can be checked against it.
  *
  * Invariant: the build commit only adds files. A path that exists as a directory or a link, or exists
  * as a file under `fail`, or with other content under `require-identical`, is refused.
@@ -215,11 +217,12 @@ class TreePlanner {
  */
 export async function planTree(
   api: Pick<PublishApi, 'getTree' | 'getTreeRecursive'>,
+  format: GitObjectFormat,
   sourceTree: string,
   files: readonly PlannedFile[],
   policy: ExistingFilesPolicy,
 ): Promise<TreePlan> {
-  const planner = new TreePlanner(await directoryReader(api, sourceTree), policy);
+  const planner = new TreePlanner(await directoryReader(api, sourceTree), format, policy);
   const treeSha = await planner.directory(buildTrie(files), sourceTree, '');
 
   return { treeSha, additions: planner.additions, identical: planner.identical };

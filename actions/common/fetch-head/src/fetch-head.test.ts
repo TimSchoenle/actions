@@ -36,6 +36,10 @@ describe('validateRequest', () => {
     expect(() => validateRequest(valid)).not.toThrow();
   });
 
+  it('accepts a full SHA-256 commit id', () => {
+    expect(() => validateRequest({ ...valid, sha: 'a'.repeat(64) })).not.toThrow();
+  });
+
   it.each(['http://localhost:8080', 'http://127.0.0.1', 'http://[::1]:9000'])(
     'sends a token over plain http to the loopback server %s',
     (serverUrl) => {
@@ -48,10 +52,13 @@ describe('validateRequest', () => {
   });
 
   it.each([
-    { field: 'sha', value: 'a'.repeat(39), reason: /sha must be a full 40-character/ },
-    { field: 'sha', value: 'A'.repeat(40), reason: /sha must be a full 40-character/ },
-    { field: 'sha', value: 'main', reason: /sha must be a full 40-character/ },
-    { field: 'sha', value: `${SHA}\n`, reason: /sha must be a full 40-character/ },
+    { field: 'sha', value: 'a'.repeat(39), reason: /sha must be a full commit SHA/ },
+    { field: 'sha', value: 'A'.repeat(40), reason: /sha must be a full commit SHA/ },
+    { field: 'sha', value: 'a'.repeat(41), reason: /sha must be a full commit SHA/ },
+    { field: 'sha', value: 'a'.repeat(63), reason: /sha must be a full commit SHA/ },
+    { field: 'sha', value: 'a'.repeat(65), reason: /sha must be a full commit SHA/ },
+    { field: 'sha', value: 'main', reason: /sha must be a full commit SHA/ },
+    { field: 'sha', value: `${SHA}\n`, reason: /sha must be a full commit SHA/ },
     { field: 'repository', value: 'owner', reason: /repository must be owner\/repo/ },
     { field: 'repository', value: 'owner/repo/extra', reason: /repository must be owner\/repo/ },
     { field: 'serverUrl', value: 'github.com', reason: /server_url must be a URL/ },
@@ -239,12 +246,23 @@ describe('fetchHead', () => {
     expect(calls.every((call) => call.env['GIT_CONFIG_VALUE_0'] === '/dev/null')).toBe(true);
   });
 
-  it('creates a SHA-1 repository whatever the default object format is', async () => {
+  it('creates a SHA-1 repository for a SHA-1 commit, whatever the default object format is', async () => {
     const { calls, git } = recorder();
 
     await fetchHead(request(), git);
 
     expect(calls[0]?.args).toEqual(['init', '--quiet', '--object-format=sha1', '--template=']);
+  });
+
+  it('creates a SHA-256 repository for a SHA-256 commit', async () => {
+    const sha256 = 'c'.repeat(64);
+    const { calls, git } = recorder(sha256);
+
+    await expect(fetchHead(request({ sha: sha256 }), git)).resolves.toBe(sha256);
+
+    expect(calls[0]?.args).toEqual(['init', '--quiet', '--object-format=sha256', '--template=']);
+    expect(calls[1]?.args.at(-1)).toBe(sha256);
+    expect(calls[2]?.args).toEqual(['update-ref', '--no-deref', 'HEAD', sha256]);
   });
 
   it('pins every command to the new repository', async () => {

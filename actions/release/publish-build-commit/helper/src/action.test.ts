@@ -111,6 +111,8 @@ describe('prepare', () => {
   it.each([
     [{ cross_check_manifest_sha256: 'a'.repeat(64) }, /The two builds disagree/],
     [{ source_sha: 'main' }, /source-sha must be a full lowercase commit id/],
+    [{ source_sha: 'a'.repeat(63) }, /source-sha must be a full lowercase commit id/],
+    [{ source_sha: 'A'.repeat(64) }, /source-sha must be a full lowercase commit id/],
     [{ expected_manifest_sha256: 'x' }, /expected-manifest-sha256 must be/],
     [{ releases_branch: 'a..b' }, /releases-branch "a\.\.b" is not a valid branch name/],
     [{ allowed_paths: ' ' }, /allowed-paths lists no glob/],

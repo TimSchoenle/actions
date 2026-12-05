@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { checkArtifactRecord, isSha256Hex, toAbsolute, verifyBundleDirectory } from 'action-graph';
+import { checkArtifactRecord, isGitObjectId, isSha256Hex, toAbsolute, verifyBundleDirectory } from 'action-graph';
 import { parseRepository, runAction } from 'actions-util';
 import * as core from 'actions-util/core';
 
@@ -85,8 +85,10 @@ function readCommonInputs(): CommonInputs {
   core.setSecret(token);
 
   const sourceSha = getInput(ActionInput.source_sha, { required: true });
-  if (!/^[0-9a-f]{40}$/.test(sourceSha)) {
-    throw new Error(`source-sha must be a full lowercase commit id; got ${JSON.stringify(sourceSha)}.`);
+  if (!isGitObjectId(sourceSha)) {
+    throw new Error(
+      `source-sha must be a full lowercase commit id (40 or 64 hex digits); got ${JSON.stringify(sourceSha)}.`,
+    );
   }
   const manifestSha256 = getInput(ActionInput.expected_manifest_sha256, { required: true });
   if (!isSha256Hex(manifestSha256)) {
