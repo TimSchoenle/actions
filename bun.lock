@@ -22,7 +22,7 @@
         "@typescript-eslint/eslint-plugin": "8.74.0",
         "@typescript-eslint/parser": "8.74.0",
         "@typescript/native": "npm:typescript@7.0.2",
-        "@vitest/coverage-v8": "5.1.1",
+        "@vitest/coverage-v8": "5.1.2",
         "ansi-escapes": "7.3.0",
         "chardet": "2.2.0",
         "cli-width": "4.1.0",
@@ -43,7 +43,7 @@
         "signal-exit": "4.1.0",
         "typescript": "npm:@typescript/typescript6@6.0.2",
         "typescript-eslint": "8.74.0",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
         "wrap-ansi": "10.0.2",
         "yaml": "2.9.1",
       },
@@ -60,7 +60,7 @@
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
         "fast-check": "4.10.3",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/common/commit-changes": {
@@ -76,7 +76,7 @@
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
         "fast-check": "4.10.3",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/common/commit-patch/helper": {
@@ -92,7 +92,7 @@
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
         "fast-check": "4.10.3",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/common/create-branch": {
@@ -107,7 +107,7 @@
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
         "fast-check": "4.10.3",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/common/create-patch/helper": {
@@ -120,7 +120,7 @@
         "@types/node": "26.6.7",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/common/delete-branch": {
@@ -135,7 +135,7 @@
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
         "fast-check": "4.10.3",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/common/download-release-asset": {
@@ -148,7 +148,7 @@
         "@types/node": "26.6.7",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/common/fetch-head": {
@@ -161,7 +161,7 @@
         "@types/node": "26.6.7",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/common/find-patch/helper": {
@@ -174,7 +174,7 @@
         "@types/node": "26.6.7",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/common/generated-files-verdict/helper": {
@@ -187,7 +187,7 @@
         "@types/node": "26.6.7",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/common/get-app-git-identity": {
@@ -202,7 +202,7 @@
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
         "fast-check": "4.10.3",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/common/modify-yaml": {
@@ -217,7 +217,7 @@
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
         "fast-check": "4.10.3",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
         "yaml": "2.9.1",
       },
     },
@@ -231,7 +231,7 @@
       "devDependencies": {
         "@types/node": "26.6.7",
         "@typescript/native": "npm:typescript@7.0.2",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/common/read-yaml": {
@@ -247,7 +247,7 @@
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
         "fast-check": "4.10.3",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/common/readme-variables": {
@@ -263,7 +263,7 @@
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
         "fast-check": "4.10.3",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/common/render-template": {
@@ -279,7 +279,7 @@
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
         "fast-check": "4.10.3",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/common/setup-app-git-identity": {
@@ -293,7 +293,7 @@
         "@types/node": "26.6.7",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/common/upsert-issue": {
@@ -308,7 +308,7 @@
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
         "fast-check": "4.10.3",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/common/upsert-pr-comment": {
@@ -323,7 +323,7 @@
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
         "fast-check": "4.10.3",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/docker/image-check-summary/helper": {
@@ -336,7 +336,7 @@
         "@types/node": "26.6.7",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/docker/image-check/helper": {
@@ -350,7 +350,7 @@
         "@types/node": "26.6.7",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/helm/apply-chart-updates": {
@@ -365,7 +365,7 @@
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
         "fast-check": "4.10.3",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
         "yaml": "2.9.1",
       },
     },
@@ -381,7 +381,7 @@
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
         "fast-check": "4.10.3",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/helper/verify-branch-name": {
@@ -396,7 +396,7 @@
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
         "fast-check": "4.10.3",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/helper/verify-commit-authors": {
@@ -411,7 +411,7 @@
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
         "fast-check": "4.10.3",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/maintenance/auto-approve-pr": {
@@ -426,7 +426,7 @@
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
         "fast-check": "4.10.3",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/maintenance/auto-rebase": {
@@ -441,7 +441,7 @@
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
         "fast-check": "4.10.3",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/maintenance/ensure-actions-are-executed": {
@@ -456,7 +456,7 @@
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
         "fast-check": "4.10.3",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/maintenance/timed-auto-merge": {
@@ -471,7 +471,7 @@
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
         "fast-check": "4.10.3",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/maintenance/trigger-coderabbit-review": {
@@ -484,7 +484,7 @@
         "@types/node": "26.6.7",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/maintenance/wipe-cache": {
@@ -499,7 +499,7 @@
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
         "fast-check": "4.10.3",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/release/build-actions/helper": {
@@ -513,7 +513,7 @@
         "@types/node": "26.6.7",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/release/install-built-actions/helper": {
@@ -527,7 +527,7 @@
         "@types/node": "26.6.7",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/release/plan-release-please": {
@@ -541,7 +541,7 @@
         "@types/node": "26.6.7",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/release/publish-build-commit/helper": {
@@ -555,7 +555,7 @@
         "@types/node": "26.6.7",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/release/resolve-actions": {
@@ -569,7 +569,7 @@
         "@types/node": "26.6.7",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/rust/cargo-deny-prune": {
@@ -585,7 +585,7 @@
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
         "fast-check": "4.10.3",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/rust/config-contract": {
@@ -601,7 +601,7 @@
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
         "fast-check": "4.10.3",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/security/codeql/helper": {
@@ -614,7 +614,7 @@
         "@types/node": "26.6.7",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/security/zizmor/helper": {
@@ -628,7 +628,7 @@
         "@types/node": "26.6.7",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "actions/terrace/setup": {
@@ -646,7 +646,7 @@
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
         "fast-check": "4.10.3",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "packages/action-graph": {
@@ -658,7 +658,7 @@
       "devDependencies": {
         "@types/node": "26.6.7",
         "@typescript/native": "npm:typescript@7.0.2",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "packages/e2e": {
@@ -674,7 +674,7 @@
         "@types/node": "26.6.7",
         "@typescript/native": "npm:typescript@7.0.2",
         "fast-check": "4.10.3",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "packages/patched-index": {
@@ -686,7 +686,7 @@
       "devDependencies": {
         "@types/node": "26.6.7",
         "@typescript/native": "npm:typescript@7.0.2",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
     "packages/ts-util": {
@@ -703,7 +703,7 @@
         "@types/node": "26.6.7",
         "@typescript/native": "npm:typescript@7.0.2",
         "fast-check": "4.10.3",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
       },
     },
   },
@@ -982,15 +982,15 @@
 
     "@typescript/typescript-win32-x64": ["@typescript/typescript-win32-x64@7.0.2", "", { "os": "win32", "cpu": "x64" }, "sha512-0BQ3HkAHHlKLSp1qRvf3SUhGpGsDuhB/jgFw75guyqbxJqEaS0Cw/VFO8i2nHglJUzQCRtMMR/IBAKE3ETMC4g=="],
 
-    "@vitest/coverage-v8": ["@vitest/coverage-v8@5.1.1", "", { "dependencies": { "@bcoe/v8-coverage": "^1.0.2", "@vitest/istanbul-lib-coverage": "^2.1.0", "@vitest/istanbul-lib-report": "^2.1.0", "ast-v8-to-istanbul": "^1.0.7", "magicast": "^0.5.5", "obug": "^3.0.0", "std-env": "^4.3.0", "tinyrainbow": "^3.2.0" }, "peerDependencies": { "@vitest/browser": "5.1.1", "vitest": "5.1.1" }, "optionalPeers": ["@vitest/browser"] }, "sha512-xL4NkbVx/UqqDHaXSOyvB8qsSoLQ+dVNGR9H2Bh/4ggQtmaPFNPUC9gZQwKZePLOQ6WDcgwXVnPulFW9eCHt0w=="],
+    "@vitest/coverage-v8": ["@vitest/coverage-v8@5.1.2", "", { "dependencies": { "@bcoe/v8-coverage": "^1.0.2", "@vitest/istanbul-lib-coverage": "^2.1.1", "@vitest/istanbul-lib-report": "^2.1.1", "ast-v8-to-istanbul": "^1.0.8", "magicast": "^0.5.5", "obug": "^3.0.0", "std-env": "^4.3.0", "tinyrainbow": "^3.2.0" }, "peerDependencies": { "@vitest/browser": "5.1.2", "vitest": "5.1.2" }, "optionalPeers": ["@vitest/browser"] }, "sha512-VG0JLv0T4kr1fR6QAfe8PTou+Frc4t0u4j+oKgDH3djJpFawzBfGyX14/z56NXoCTNem3OEphzCJhc4DkE62xQ=="],
 
     "@vitest/istanbul-lib-coverage": ["@vitest/istanbul-lib-coverage@2.1.1", "", {}, "sha512-pF9nMHHuyQzyEXdkWX3d4wElEKjymfL5TEoofegJn/jK2WjmTLOcJKfJ7/YwYGYdbZf8Ebrt4VDUoBPiTuO9zg=="],
 
     "@vitest/istanbul-lib-report": ["@vitest/istanbul-lib-report@2.1.1", "", { "dependencies": { "@vitest/istanbul-lib-coverage": "2.1.1" } }, "sha512-Qba+8OpQQAbWrmq3u1olh6jqE/vyW4OYJe6TLrrTBpXhjJhbY7Os69wyVvMQmNA64KJhGd5nQ/c7l4io8tPCHQ=="],
 
-    "@vitest/mocker": ["@vitest/mocker@5.1.1", "", { "dependencies": { "@jridgewell/trace-mapping": "0.3.31", "@vitest/spy": "5.1.1", "estree-walker": "^3.0.3", "magic-string": "^1.4.5" }, "peerDependencies": { "msw": "^2.4.9 || ^3.0.0", "vite": "^6.0.0 || ^7.0.0 || ^8.0.0" }, "optionalPeers": ["msw", "vite"] }, "sha512-b2OgTB4+3ImWIVafXKazJXwLKwQxUNnix6b3xUvUTMh7RyXlrtzoxfZr8aEz9zkHOMAS4K5lu3TvFWoiVeVTQg=="],
+    "@vitest/mocker": ["@vitest/mocker@5.1.2", "", { "dependencies": { "@jridgewell/trace-mapping": "0.3.31", "@vitest/spy": "5.1.2", "estree-walker": "^3.0.3", "magic-string": "^1.4.5" }, "peerDependencies": { "msw": "^2.4.9 || ^3.0.0", "vite": "^6.0.0 || ^7.0.0 || ^8.0.0" }, "optionalPeers": ["msw", "vite"] }, "sha512-UGc97wUIy0Ji2+9GxzHEJiOhiwkaukgE7VYcUNnjpX3sWnwQ8XogmNXX4WyOukxYgKb8Nh2XFa7KId0ZjpmVhQ=="],
 
-    "@vitest/spy": ["@vitest/spy@5.1.1", "", {}, "sha512-6K8C6alQG1/Yc8/ZI22iJS7JEsxPdVzqtqDq+/xM4Z0mGVykemMVjLhqMy/q6/IHYG3kKD8hKSwRen/ZdyI9vQ=="],
+    "@vitest/spy": ["@vitest/spy@5.1.2", "", {}, "sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA=="],
 
     "acorn": ["acorn@8.19.0", "", { "bin": { "acorn": "bin/acorn" } }, "sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw=="],
 
@@ -1652,7 +1652,7 @@
 
     "vite": ["vite@8.4.0", "", { "dependencies": { "lightningcss": "^1.33.0", "picomatch": "^4.0.7", "postcss": "^8.5.33", "rolldown": "~1.3.2", "tinyglobby": "^0.2.17" }, "optionalDependencies": { "fsevents": "~2.3.3", "napi-windows-process-start-time": "^0.1.0" }, "peerDependencies": { "@types/node": "^20.19.0 || >=22.12.0", "@vitejs/devtools": "^0.7.1 || ^0.8.0", "esbuild": "^0.27.0 || ^0.28.0", "jiti": ">=1.21.0", "less": "^4.0.0", "sass": "^1.70.0", "sass-embedded": "^1.70.0", "stylus": ">=0.54.8", "sugarss": "^5.0.0", "terser": "^5.16.0", "tsx": "^4.8.1", "yaml": "^2.4.2" }, "optionalPeers": ["@types/node", "@vitejs/devtools", "esbuild", "jiti", "less", "sass", "sass-embedded", "stylus", "sugarss", "terser", "tsx", "yaml"], "bin": { "vite": "bin/vite.js" } }, "sha512-X2nUJg+9cutlz3hzqyO6p+WTwk9H257DjwAEf9EQYUFrQbDItmetadi9gYmb+l7VDy4r3VXLUnmLTwuPmzejDw=="],
 
-    "vitest": ["vitest@5.1.1", "", { "dependencies": { "@types/chai": "^5.2.2", "@vitest/mocker": "5.1.1", "chai": "^6.3.0", "es-module-lexer": "^2.3.2", "expect-type": "^1.4.0", "magic-string": "^1.4.5", "obug": "^3.0.0", "picomatch": "^4.0.7", "std-env": "^4.3.0", "tinybench": "^6.2.3", "tinyexec": "^1.3.1", "tinyglobby": "^0.2.17", "why-is-node-running": "3.2.1" }, "peerDependencies": { "@edge-runtime/vm": "*", "@opentelemetry/api": "^1.9.0", "@types/node": "^22.0.0 || >=24.0.0", "@vitest/browser-playwright": "5.1.1", "@vitest/browser-preview": "5.1.1", "@vitest/browser-webdriverio": "^5.0.0-beta.5 || >=5.0.0", "@vitest/coverage-istanbul": "5.1.1", "@vitest/coverage-v8": "5.1.1", "@vitest/ui": "5.1.1", "happy-dom": "*", "jsdom": "*", "vite": "^6.4.0 || ^7.0.0 || ^8.0.0" }, "optionalPeers": ["@edge-runtime/vm", "@opentelemetry/api", "@types/node", "@vitest/browser-playwright", "@vitest/browser-preview", "@vitest/browser-webdriverio", "@vitest/coverage-istanbul", "@vitest/coverage-v8", "@vitest/ui", "happy-dom", "jsdom"], "bin": { "vitest": "./vitest.mjs" } }, "sha512-trVmzUFOSraCZcI3uZIMD5FqBh4atFkC/XuJP/IU7qtyQay0FCs3Ia+0QiQ2JJwGyWG/xrcBoJNel2+O7kEZ0g=="],
+    "vitest": ["vitest@5.1.2", "", { "dependencies": { "@types/chai": "^5.2.2", "@vitest/mocker": "5.1.2", "chai": "^6.3.0", "es-module-lexer": "^2.3.2", "expect-type": "^1.4.0", "magic-string": "^1.4.5", "obug": "^3.0.0", "picomatch": "^4.0.7", "std-env": "^4.3.0", "tinybench": "^6.2.3", "tinyexec": "^1.3.1", "tinyglobby": "^0.2.17", "why-is-node-running": "3.2.1" }, "peerDependencies": { "@edge-runtime/vm": "*", "@opentelemetry/api": "^1.9.0", "@types/node": "^22.0.0 || >=24.0.0", "@vitest/browser-playwright": "5.1.2", "@vitest/browser-preview": "5.1.2", "@vitest/browser-webdriverio": "^5.0.0-beta.5 || >=5.0.0", "@vitest/coverage-istanbul": "5.1.2", "@vitest/coverage-v8": "5.1.2", "@vitest/ui": "5.1.2", "happy-dom": "*", "jsdom": "*", "vite": "^6.4.0 || ^7.0.0 || ^8.0.0" }, "optionalPeers": ["@edge-runtime/vm", "@opentelemetry/api", "@types/node", "@vitest/browser-playwright", "@vitest/browser-preview", "@vitest/browser-webdriverio", "@vitest/coverage-istanbul", "@vitest/coverage-v8", "@vitest/ui", "happy-dom", "jsdom"], "bin": { "vitest": "./vitest.mjs" } }, "sha512-VIa2wXV208WraXUbzH+dQUrGcFpPuaiRA8HlhXS8R6/sy9cynw6OMqGj8fmAlH1hot7huTCtWUE14+FdXU3eLw=="],
 
     "which": ["which@2.0.2", "", { "dependencies": { "isexe": "^2.0.0" }, "bin": { "node-which": "./bin/node-which" } }, "sha512-BLI3Tl1TW3Pvl70l3yq3Y64i+awpwXqsGBYWkkqMtnbXgrMD+yj7rhW0kuEDxzJaYXGjEW5ogapKNMEKNMjibA=="],
 
