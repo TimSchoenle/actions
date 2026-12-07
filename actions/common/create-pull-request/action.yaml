@@ -232,7 +232,7 @@ runs:
         COMMIT_SHA: ${{ steps.commit.outputs.commit_hash }}
       run: |
         set -euo pipefail
-        if ! [[ "$COMMIT_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+        if ! [[ "$COMMIT_SHA" =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]]; then
           echo "::error::commit-changes reported no commit SHA ('$COMMIT_SHA')."
           exit 1
         fi

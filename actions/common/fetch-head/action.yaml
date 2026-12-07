@@ -3,7 +3,7 @@ description: 'Fetches one commit into an empty repository and points HEAD at it 
 
 inputs:
   sha:
-    description: 'The commit to fetch, as a full 40-character SHA. Any other value fails the step before anything is fetched.'
+    description: 'The commit to fetch, as a full SHA: 40 hex characters for a SHA-1 repository, 64 for a SHA-256 one. Any other value fails the step before anything is fetched.'
     required: true
   repository:
     description: 'Repository to fetch from, as owner/repo. A pull request from a fork is fetched from the base repository, which serves its head under refs/pull.'

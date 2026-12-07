@@ -262,7 +262,7 @@ jobs:
           permission-contents: write
 
       - name: Commit README.md
-        uses: TimSchoenle/actions/actions/common/commit-patch@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-commit-patch-v3.1.4
+        uses: TimSchoenle/actions/actions/common/commit-patch@77cf5435d9a0ff5b96866d06fc6344783b67c725 # tag=actions-common-commit-patch-v3.2.0
         with:
           token: ${{ steps.generate_token.outputs.token }}
           artifact_name: readme

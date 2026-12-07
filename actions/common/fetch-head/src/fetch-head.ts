@@ -4,8 +4,19 @@ import path from 'node:path';
 import { parseRepository, quoteForLog } from 'actions-util';
 import { runGitText } from 'actions-util/patch';
 
-/** A full commit SHA. An abbreviated one or a ref name could resolve to something else. */
-const SHA_PATTERN = /^[0-9a-f]{40}$/;
+/**
+ * A full commit SHA: 40 hex digits for SHA-1 repositories, 64 for SHA-256 ones. An abbreviated one or a
+ * ref name could resolve to something else.
+ */
+const SHA_PATTERN = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
+
+/** Length of a SHA-256 object id in hex digits. */
+const SHA256_HEX_LENGTH = 64;
+
+/** The object format a repository holding `sha` must use: git cannot fetch across formats. */
+function objectFormatOf(sha: string): 'sha1' | 'sha256' {
+  return sha.length === SHA256_HEX_LENGTH ? 'sha256' : 'sha1';
+}
 
 /** Schemes a server URL may use: GitHub's, and `file` for a local server. */
 const SERVER_SCHEMES = new Set(['https:', 'http:', 'file:']);
@@ -143,7 +154,9 @@ export function repositoryUrl(serverUrl: string, repository: string): string {
  */
 export function validateRequest(request: FetchHeadRequest): void {
   if (!SHA_PATTERN.test(request.sha)) {
-    throw new FetchHeadInputError(`sha must be a full 40-character commit SHA, got ${quoteForLog(request.sha)}`);
+    throw new FetchHeadInputError(
+      `sha must be a full commit SHA (40 or 64 hex characters), got ${quoteForLog(request.sha)}`,
+    );
   }
 
   try {
@@ -213,9 +226,10 @@ export async function fetchHead(request: FetchHeadRequest, git: GitRunner = runG
   const { directory, repository, serverUrl, sha, token } = request;
   const pinned = repositoryEnvironment(directory);
   try {
-    // The SHA input is SHA-1, so the repository is too, whatever default the runner's git has. An
-    // empty --template copies no template, whatever GIT_TEMPLATE_DIR or the compiled default says.
-    await git(['init', '--quiet', '--object-format=sha1', '--template='], directory, pinned);
+    // The SHA's length names the object format, so the repository uses it whatever default the
+    // runner's git has. An empty --template copies no template, whatever GIT_TEMPLATE_DIR or the
+    // compiled default says.
+    await git(['init', '--quiet', `--object-format=${objectFormatOf(sha)}`, '--template='], directory, pinned);
     await git(
       [
         'fetch',
