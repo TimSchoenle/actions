@@ -35,11 +35,11 @@ jobs:
 
       # Re-derived here, so the notes files exist in this job.
       - id: plan
-        uses: TimSchoenle/actions/actions/release/plan-release-please@77cf5435d9a0ff5b96866d06fc6344783b67c725 # tag=actions-release-plan-release-please-v1.1.5
+        uses: TimSchoenle/actions/actions/release/plan-release-please@1fbd338a154d7296a1bf5e18fbd226d6316dce95 # tag=actions-release-plan-release-please-v1.1.6
         with:
           mode: plan
 
-      - uses: TimSchoenle/actions/actions/release/publish-build-commit@77cf5435d9a0ff5b96866d06fc6344783b67c725 # tag=actions-release-publish-build-commit-v2.0.4
+      - uses: TimSchoenle/actions/actions/release/publish-build-commit@1fbd338a154d7296a1bf5e18fbd226d6316dce95 # tag=actions-release-publish-build-commit-v2.0.5
         with:
           token: ${{ steps.token.outputs.token }}
           source-sha: ${{ github.sha }}
