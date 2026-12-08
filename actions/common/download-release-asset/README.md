@@ -27,8 +27,8 @@ ID. A 404 is not retried that way: the asset does not exist. Both routes feed th
 # asset name is derived from the version rather than written out, so it never falls behind the tag.
 - id: release
   env:
-    JACTIONLINT_VERSION: 'v2.7.0'
-    JACTIONLINT_SHA256: '4f2d72b47bf34e81067d6b1908de9c5af71703572d6cd7a47a0125cbd4e0d6c0'
+    JACTIONLINT_VERSION: 'v2.7.1'
+    JACTIONLINT_SHA256: '83f067344cf98c3656efe03ea347703e850b543bde18625d0013b34472242d48'
   run: |
     {
       echo "tag=${JACTIONLINT_VERSION}"
@@ -54,8 +54,8 @@ ID. A 404 is not retried that way: the asset does not exist. Both routes feed th
 # pinned side by side, so an update changes both in one place.
 - id: release
   env:
-    JACTIONLINT_VERSION: 'v2.7.0'
-    JACTIONLINT_SHA256: '4f2d72b47bf34e81067d6b1908de9c5af71703572d6cd7a47a0125cbd4e0d6c0'
+    JACTIONLINT_VERSION: 'v2.7.1'
+    JACTIONLINT_SHA256: '83f067344cf98c3656efe03ea347703e850b543bde18625d0013b34472242d48'
   run: |
     version="${JACTIONLINT_VERSION#v}"
     {
