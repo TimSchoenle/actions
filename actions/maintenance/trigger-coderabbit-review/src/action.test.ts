@@ -34,8 +34,10 @@ const defaultInputs: Inputs = {
   base_branch: 'main',
   collapse_outdated: 'true',
   command: 'review',
+  max_retries: '1',
   pr_url: 'https://github.com/owner/repo/pull/7',
   reject_forks: 'true',
+  retry_rate_limited: 'false',
   skip_authors: '',
   skip_bots: 'true',
   skip_drafts: 'true',
@@ -62,7 +64,9 @@ function setInputs(overrides: Inputs = {}): void {
 
 function fakeApi(pullRequest: PullRequestInfo = openPullRequest): TriggerApi {
   return {
+    getDefaultBranch: vi.fn(async () => 'main'),
     getPullRequest: vi.fn(async () => pullRequest),
+    listOpenPullRequests: vi.fn(async () => []),
     getReviewActivity: vi.fn(async () => ({ comments: [], reviews: [] })),
     getTokenIdentity: vi.fn(async () => ({ login: 'owner-user', type: 'User' })),
     minimizeComment: vi.fn(async () => undefined),
@@ -96,6 +100,7 @@ describe('trigger-coderabbit-review action', () => {
     expect(outputs()).toEqual({
       collapsed_comments: '0',
       comment_url: 'https://github.com/owner/repo/pull/7#issuecomment-1',
+      retried_pull_requests: '[]',
       skip_reason: '',
       triggered: 'true',
     });
@@ -147,6 +152,7 @@ describe('trigger-coderabbit-review action', () => {
     expect(outputs()).toEqual({
       collapsed_comments: '0',
       comment_url: '',
+      retried_pull_requests: '[]',
       skip_reason: 'bot-author',
       triggered: 'false',
     });
@@ -255,6 +261,7 @@ describe('trigger-coderabbit-review action', () => {
       expect(outputs()).toEqual({
         collapsed_comments: '0',
         comment_url: '',
+        retried_pull_requests: '[]',
         skip_reason: 'outdated',
         triggered: 'false',
       });
@@ -267,7 +274,13 @@ describe('trigger-coderabbit-review action', () => {
       await run(api);
 
       expect(api.getTokenIdentity).not.toHaveBeenCalled();
-      expect(outputs()).toEqual({ collapsed_comments: '0', comment_url: '', skip_reason: 'fork', triggered: 'false' });
+      expect(outputs()).toEqual({
+        collapsed_comments: '0',
+        comment_url: '',
+        retried_pull_requests: '[]',
+        skip_reason: 'fork',
+        triggered: 'false',
+      });
       expect(core.setFailed).not.toHaveBeenCalled();
     });
 
@@ -302,5 +315,90 @@ describe('trigger-coderabbit-review action', () => {
     await run();
 
     expect(createTriggerApi).toHaveBeenCalledWith('github_pat_test');
+  });
+
+  describe('with retry_rate_limited', () => {
+    const notice = {
+      authorIsBot: true,
+      authorLogin: 'coderabbitai',
+      body:
+        '<!-- CodeRabbit review command invocation: v2:abc -->\n<summary>Action not completed</summary>\n' +
+        'Review rate limited. More included reviews will be available in 4 minutes.',
+      createdAt: '2026-11-09T10:00:00Z',
+      isMinimized: false,
+      nodeId: 'IC_notice',
+      updatedAt: '2026-11-09T10:00:00Z',
+    };
+
+    function sweepApi(): TriggerApi {
+      const api = fakeApi();
+      vi.mocked(api.listOpenPullRequests).mockResolvedValue([
+        { ...openPullRequest, number: 7 },
+        { ...openPullRequest, number: 8 },
+      ]);
+      vi.mocked(api.getReviewActivity).mockImplementation(async ({ number }) => ({
+        comments: number === 7 ? [notice] : [],
+        reviews: [],
+      }));
+
+      return api;
+    }
+
+    beforeEach(() => {
+      vi.stubEnv('GITHUB_REPOSITORY', 'owner/repo');
+      setInputs({ pr_url: '', retry_rate_limited: 'true' });
+    });
+
+    it('posts again where the cooldown has passed and publishes the sweep', async () => {
+      const api = sweepApi();
+
+      await run(api, () => Date.parse('2026-11-09T10:10:00Z'));
+
+      expect(api.postComment).toHaveBeenCalledTimes(1);
+      expect(api.listOpenPullRequests).toHaveBeenCalledWith({ owner: 'owner', repo: 'repo' }, 'main');
+      expect(outputs()).toEqual({
+        collapsed_comments: '1',
+        comment_url: 'https://github.com/owner/repo/pull/7#issuecomment-1',
+        retried_pull_requests: '[7]',
+        skip_reason: '',
+        triggered: 'true',
+      });
+      expect(core.info).toHaveBeenCalledWith(
+        'Skipping owner/repo#8: CodeRabbit has no rate-limit notice standing on it.',
+      );
+      expect(core.setFailed).not.toHaveBeenCalled();
+    });
+
+    it('posts nothing while the cooldown runs', async () => {
+      const api = sweepApi();
+
+      await run(api, () => Date.parse('2026-11-09T10:02:00Z'));
+
+      expect(api.postComment).not.toHaveBeenCalled();
+      expect(outputs()).toMatchObject({ retried_pull_requests: '[]', triggered: 'false' });
+      expect(core.info).toHaveBeenCalledWith(
+        'Skipping owner/repo#7: the CodeRabbit cooldown has not ended (until 2026-11-09T10:05:00.000Z).',
+      );
+    });
+
+    it('refuses a pr_url, which would be ignored', async () => {
+      setInputs({ pr_url: 'https://github.com/owner/repo/pull/7', retry_rate_limited: 'true' });
+      const api = sweepApi();
+
+      await run(api);
+
+      expect(core.setFailed).toHaveBeenCalledWith(expect.stringContaining('pr_url must be empty'));
+      expect(api.getTokenIdentity).not.toHaveBeenCalled();
+    });
+
+    it.each(['0', '-1', 'two', '1.5'])('refuses max_retries %j', async (value) => {
+      setInputs({ max_retries: value, pr_url: '', retry_rate_limited: 'true' });
+      const api = sweepApi();
+
+      await run(api);
+
+      expect(core.setFailed).toHaveBeenCalledWith(expect.stringContaining('max_retries must be a positive integer'));
+      expect(api.getTokenIdentity).not.toHaveBeenCalled();
+    });
   });
 });

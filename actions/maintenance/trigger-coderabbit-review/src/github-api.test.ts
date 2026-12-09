@@ -7,9 +7,11 @@ vi.mock('actions-util/octokit');
 
 interface OctokitMock {
   graphql: ReturnType<typeof vi.fn>;
+  paginate: ReturnType<typeof vi.fn>;
   rest: {
     issues: { createComment: ReturnType<typeof vi.fn> };
-    pulls: { get: ReturnType<typeof vi.fn> };
+    pulls: { get: ReturnType<typeof vi.fn>; list: ReturnType<typeof vi.fn> };
+    repos: { get: ReturnType<typeof vi.fn> };
     users: { getAuthenticated: ReturnType<typeof vi.fn> };
   };
 }
@@ -17,9 +19,11 @@ interface OctokitMock {
 function mockOctokit(): OctokitMock {
   const octokit: OctokitMock = {
     graphql: vi.fn(),
+    paginate: vi.fn(),
     rest: {
       issues: { createComment: vi.fn() },
-      pulls: { get: vi.fn() },
+      pulls: { get: vi.fn(), list: vi.fn() },
+      repos: { get: vi.fn() },
       users: { getAuthenticated: vi.fn() },
     },
   };
@@ -84,6 +88,45 @@ describe('createTriggerApi', () => {
       octokit.rest.users.getAuthenticated.mockRejectedValue(httpError(502));
 
       await expect(createTriggerApi('token').getTokenIdentity()).rejects.toThrow('HTTP 502');
+    });
+  });
+
+  describe('getDefaultBranch', () => {
+    it('reads the default branch of the repository', async () => {
+      octokit.rest.repos.get.mockResolvedValue({ data: { default_branch: 'trunk' } });
+
+      await expect(createTriggerApi('token').getDefaultBranch({ owner: 'owner', repo: 'repo' })).resolves.toBe('trunk');
+      expect(octokit.rest.repos.get).toHaveBeenCalledWith({ owner: 'owner', repo: 'repo' });
+    });
+  });
+
+  describe('listOpenPullRequests', () => {
+    it('lists every open pull request into the base branch, oldest first', async () => {
+      octokit.paginate.mockResolvedValue([apiPullRequest({ number: 3 }), apiPullRequest({ draft: true, number: 9 })]);
+
+      const pulls = await createTriggerApi('token').listOpenPullRequests({ owner: 'owner', repo: 'repo' }, 'main');
+
+      expect(pulls.map((pull) => [pull.number, pull.draft, pull.headSha])).toEqual([
+        [3, false, 'a'.repeat(40)],
+        [9, true, 'a'.repeat(40)],
+      ]);
+      expect(octokit.paginate).toHaveBeenCalledWith(octokit.rest.pulls.list, {
+        base: 'main',
+        direction: 'asc',
+        owner: 'owner',
+        per_page: 100,
+        repo: 'repo',
+        sort: 'created',
+        state: 'open',
+      });
+    });
+
+    it('refuses a listed pull request without an author', async () => {
+      octokit.paginate.mockResolvedValue([apiPullRequest({ number: 3, user: null })]);
+
+      await expect(
+        createTriggerApi('token').listOpenPullRequests({ owner: 'owner', repo: 'repo' }, 'main'),
+      ).rejects.toThrow('Incomplete data for pull request #3');
     });
   });
 
@@ -158,8 +201,13 @@ describe('createTriggerApi', () => {
             },
             reviews: {
               nodes: [
-                { author: { __typename: 'User', login: 'alice' }, body: 'lgtm', commit: { oid: 'a'.repeat(40) } },
-                { author: { __typename: 'Bot', login: 'coderabbitai' }, body: '', commit: null },
+                {
+                  author: { __typename: 'User', login: 'alice' },
+                  body: 'lgtm',
+                  commit: { oid: 'a'.repeat(40) },
+                  submittedAt: '2026-11-09T12:00:00Z',
+                },
+                { author: { __typename: 'Bot', login: 'coderabbitai' }, body: '', commit: null, submittedAt: null },
               ],
             },
           },
@@ -188,8 +236,14 @@ describe('createTriggerApi', () => {
           },
         ],
         reviews: [
-          { authorIsBot: false, authorLogin: 'alice', body: 'lgtm', commitSha: 'a'.repeat(40) },
-          { authorIsBot: true, authorLogin: 'coderabbitai', body: '', commitSha: '' },
+          {
+            authorIsBot: false,
+            authorLogin: 'alice',
+            body: 'lgtm',
+            commitSha: 'a'.repeat(40),
+            submittedAt: '2026-11-09T12:00:00Z',
+          },
+          { authorIsBot: true, authorLogin: 'coderabbitai', body: '', commitSha: '', submittedAt: '' },
         ],
       });
       expect(octokit.graphql).toHaveBeenCalledWith(expect.stringContaining('comments(last: $pageSize)'), {

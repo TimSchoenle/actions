@@ -23,6 +23,8 @@ export const ActionInput = {
   skip_authors: 'skip_authors',
   reject_forks: 'reject_forks',
   skip_duplicates: 'skip_duplicates',
+  retry_rate_limited: 'retry_rate_limited',
+  max_retries: 'max_retries',
   collapse_outdated: 'collapse_outdated',
 } as const;
 
@@ -34,6 +36,7 @@ export const ActionOutput = {
   skip_reason: 'skip_reason',
   comment_url: 'comment_url',
   collapsed_comments: 'collapsed_comments',
+  retried_pull_requests: 'retried_pull_requests',
 } as const;
 
 export type ActionOutput = (typeof ActionOutput)[keyof typeof ActionOutput];
