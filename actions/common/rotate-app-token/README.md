@@ -9,14 +9,14 @@ outside the markers.
 
 Mints an installation token for each of several GitHub Apps and returns the one whose installation has the most REST budget left, revoking the others.
 
-[actions-common-rotate-app-token-v1.0.0](https://github.com/TimSchoenle/actions/releases/tag/actions-common-rotate-app-token-v1.0.0) · JavaScript action (node24)
+[actions-common-rotate-app-token-v1.1.0](https://github.com/TimSchoenle/actions/releases/tag/actions-common-rotate-app-token-v1.1.0) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
 ## Usage
 
 ```yaml
-- uses: TimSchoenle/actions/actions/common/rotate-app-token@actions-common-rotate-app-token-v1.0.0 # tag=actions-common-rotate-app-token-v1.0.0
+- uses: TimSchoenle/actions/actions/common/rotate-app-token@actions-common-rotate-app-token-v1.1.0 # tag=actions-common-rotate-app-token-v1.1.0
   with:
     app_ids: # required, see Inputs
     private_keys: # required, see Inputs
@@ -95,6 +95,7 @@ A job that runs `step-security/harden-runner` with `egress-policy: block` has to
 <!-- docs:generated reference -->
 ## Reference
 
+- Changelog: [CHANGELOG.md](./CHANGELOG.md)
 - End-to-end tests: [`.github/verify/common-rotate-app-token.yaml`](../../../.github/verify/common-rotate-app-token.yaml)
 - Not called from anywhere else in this repository.
 <!-- /docs:generated reference -->
