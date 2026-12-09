@@ -9,7 +9,7 @@ outside the markers.
 
 Installs a checksum-verified jactionlint release, checks the workflows, composite actions and Dependabot config, annotates the findings, uploads the SARIF to code scanning under the category jactionlint, and fails the job when a finding counts.
 
-[actions-security-jactionlint-v1.1.10](https://github.com/TimSchoenle/actions/releases/tag/actions-security-jactionlint-v1.1.10) · Composite action
+[actions-security-jactionlint-v1.1.11](https://github.com/TimSchoenle/actions/releases/tag/actions-security-jactionlint-v1.1.11) · Composite action
 <!-- /docs:generated header -->
 
 [jactionlint](https://github.com/jdx/jactionlint) is a fork of actionlint that keeps every actionlint check and has a
@@ -49,7 +49,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: TimSchoenle/actions/actions/security/jactionlint@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-security-jactionlint-v1.1.10
+      - uses: TimSchoenle/actions/actions/security/jactionlint@actions-security-jactionlint-v1.1.11 # tag=actions-security-jactionlint-v1.1.11
 ```
 
 ### Online checks on a schedule and on pushes to the default branch
@@ -74,7 +74,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: TimSchoenle/actions/actions/security/jactionlint@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-security-jactionlint-v1.1.10
+      - uses: TimSchoenle/actions/actions/security/jactionlint@actions-security-jactionlint-v1.1.11 # tag=actions-security-jactionlint-v1.1.11
         with:
           online: 'strict'
 ```

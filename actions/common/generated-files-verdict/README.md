@@ -9,7 +9,7 @@ outside the markers.
 
 Fails a pull request while a generator job failed or left changes uncommitted, and merges every pending generator patch into one artifact for common/commit-patch.
 
-[actions-common-generated-files-verdict-v1.2.11](https://github.com/TimSchoenle/actions/releases/tag/actions-common-generated-files-verdict-v1.2.11) · Composite action
+[actions-common-generated-files-verdict-v1.2.12](https://github.com/TimSchoenle/actions/releases/tag/actions-common-generated-files-verdict-v1.2.12) · Composite action
 <!-- /docs:generated header -->
 
 The required check of a repository's Generate workflow. It fails a pull request while any generator job failed or
@@ -68,7 +68,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: TimSchoenle/actions/actions/common/generated-files-verdict@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-generated-files-verdict-v1.2.11
+      - uses: TimSchoenle/actions/actions/common/generated-files-verdict@actions-common-generated-files-verdict-v1.2.12 # tag=actions-common-generated-files-verdict-v1.2.12
         with:
           needs: ${{ toJSON(needs) }}
 ```

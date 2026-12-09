@@ -9,7 +9,7 @@ outside the markers.
 
 Reports how the vendored configuration contracts changed against a base revision and what each change costs the charts, with terrace-contract diff. The report goes to the job summary and, given a token, into one pull request comment that later runs update. Never fails on differences.
 
-[actions-terrace-helm-diff-v1.1.8](https://github.com/TimSchoenle/actions/releases/tag/actions-terrace-helm-diff-v1.1.8) · Composite action
+[actions-terrace-helm-diff-v1.1.9](https://github.com/TimSchoenle/actions/releases/tag/actions-terrace-helm-diff-v1.1.9) · Composite action
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -39,7 +39,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: TimSchoenle/actions/actions/terrace/helm-diff@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-terrace-helm-diff-v1.1.8
+      - uses: TimSchoenle/actions/actions/terrace/helm-diff@actions-terrace-helm-diff-v1.1.9 # tag=actions-terrace-helm-diff-v1.1.9
         with:
           token: ${{ github.token }}
           # Only the comment this token posted is updated.

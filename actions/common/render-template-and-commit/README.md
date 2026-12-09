@@ -9,7 +9,7 @@ outside the markers.
 
 Renders a Handlebars template to a file and commits the result as a verified bot commit, skipping the commit when the render changed nothing.
 
-[actions-common-render-template-and-commit-v1.1.27](https://github.com/TimSchoenle/actions/releases/tag/actions-common-render-template-and-commit-v1.1.27) · Composite action
+[actions-common-render-template-and-commit-v1.1.28](https://github.com/TimSchoenle/actions/releases/tag/actions-common-render-template-and-commit-v1.1.28) · Composite action
 <!-- /docs:generated header -->
 
 Regenerating a checked-in file always needs the same two steps, render and commit. This action is that pairing in
@@ -40,7 +40,7 @@ over unchanged inputs makes no commit and no API call.
     private-key: ${{ secrets.BOT_PRIVATE_KEY }}
     permission-contents: write
 
-- uses: TimSchoenle/actions/actions/common/render-template-and-commit@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-common-render-template-and-commit-v1.1.27
+- uses: TimSchoenle/actions/actions/common/render-template-and-commit@actions-common-render-template-and-commit-v1.1.28 # tag=actions-common-render-template-and-commit-v1.1.28
   id: docs
   with:
     template: docs/README.hbs
