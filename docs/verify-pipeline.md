@@ -95,9 +95,13 @@ followed by one `github-api-usage-route job="…" count=… route="…"` line pe
 step summary cannot be read back through the REST API. Each request is also attributed to what made
 it, `harness:<test file>` for the suite's own setup and teardown or `action:<action directory>` for
 the action under test, and reported as `github-api-usage-source` and `github-api-usage-source-route`
-lines; a request made outside both is counted as `unknown`. Every
-token comes from the same App installation, whose hourly budget all concurrent runs share, so usage is
-counted per request rather than read off `x-ratelimit-used` before and after. The counts are a lower
+lines; a request made outside both is counted as `unknown`. A group with one identity takes its
+token from `common/rotate-app-token`, which mints from both test Apps (`ACTIONS_TEST_BOT_*` and
+`ACTIONS_TEST_BOT2_*`) and keeps the one whose installation has the most REST budget left; an App
+that cannot mint the group's scopes is skipped with a warning. A group with a second identity mints
+its primary token from the first App only, so the two identities stay different Apps. Each
+installation's hourly budget is shared by every concurrent run, so usage is counted per request
+rather than read off `x-ratelimit-used` before and after. The counts are a lower
 bound: a request that fails before its response headers arrive is not recorded, a process whose log
 write fails stops recording, and shard jobs, `gh` and git traffic are not recorded at all. REST
 (`core`) and GraphQL are budgeted apart and reported apart. A group that acts as a second identity

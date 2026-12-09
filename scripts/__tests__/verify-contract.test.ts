@@ -418,7 +418,9 @@ describe('generated Verify workflows', () => {
         expect(job, 'a tokenless suite holds no secret').not.toContain('secrets.');
         expect(job).not.toContain('api.github.com');
       } else {
-        expect(job).toMatch(/permission-[\w-]+/);
+        // The job is the parsed job as JSON: create-github-app-token takes `permission-<scope>` inputs,
+        // rotate-app-token one `permissions` input of `scope: access` lines.
+        expect(job, 'the token names its scopes').toMatch(/"permission-[\w-]+":|"permissions":"[\w-]+: (?:read|write)/);
         expect(job, 'a job that holds the App key disables sudo').toContain('"disable-sudo-and-containers":true');
       }
     }
