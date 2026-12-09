@@ -84,7 +84,8 @@ export function stackPosition(
 /**
  * The pull request closest to the base branch among `ancestors` that is not settled yet, or
  * `undefined` when all of them are. An ancestor is settled when the skip rules exclude it or
- * CodeRabbit submitted a review on its current head.
+ * CodeRabbit submitted a review on its current head. That head is taken from the activity, read
+ * after the list of pull requests, so a parent pushed since the list counts by its new head.
  *
  * @param isSkipped - whether the skip rules, apart from the base branch, exclude a pull request.
  * @param readActivity - reads the comments and reviews of one ancestor; may cache.
@@ -99,7 +100,9 @@ export async function pendingAncestor(
     if (isSkipped(ancestor)) {
       continue;
     }
-    if (!reviewedHead(await readActivity(ancestor.number), ancestor.headSha)) {
+    const activity = await readActivity(ancestor.number);
+
+    if (!reviewedHead(activity, activity.headSha ?? ancestor.headSha)) {
       return ancestor.number;
     }
   }

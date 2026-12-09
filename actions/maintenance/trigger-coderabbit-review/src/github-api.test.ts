@@ -203,6 +203,7 @@ describe('createTriggerApi', () => {
       octokit.graphql.mockResolvedValue({
         repository: {
           pullRequest: {
+            headRefOid: 'd'.repeat(40),
             comments: {
               nodes: [
                 {
@@ -240,6 +241,7 @@ describe('createTriggerApi', () => {
       });
 
       await expect(createTriggerApi('token').getReviewActivity(pullRequest)).resolves.toEqual({
+        headSha: 'd'.repeat(40),
         comments: [
           {
             authorIsBot: true,

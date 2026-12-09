@@ -14,7 +14,7 @@
  *
  * @packageDocumentation
  */
-import { duplicateReason, standingRateLimit } from './activity.js';
+import { duplicateReason, requestedHead, reviewedHead, standingRateLimit } from './activity.js';
 import { pendingAncestor, stackPosition } from './stack.js';
 import { postCommand, requireUserLogin, skipReasonFor } from './trigger.js';
 
@@ -130,9 +130,9 @@ async function classify(
   }
 
   const activity = await options.readActivity(number);
-  const duplicate = duplicateReason(activity, pullRequest.headSha, options.actor);
+  const duplicate = options.skipDuplicates ? duplicateReason(activity, pullRequest.headSha, options.actor) : undefined;
 
-  if (options.skipDuplicates && duplicate !== undefined) {
+  if (duplicate !== undefined) {
     return skip(duplicate);
   }
 
@@ -140,13 +140,22 @@ async function classify(
   const due = { activity, ancestors, depth: ancestors.length, headSha: pullRequest.headSha, number };
 
   if (notice === undefined) {
-    // A first request for a stacked pull request is the sweep's job, but only where nothing was
-    // asked or reviewed on the head yet, whatever skip_duplicates says: otherwise every sweep posts.
     if (ancestors.length === 0) {
       return skip('not-rate-limited');
     }
 
-    return duplicate === undefined ? { due: { ...due, availableAt: options.now, reason: 'stacked' } } : skip(duplicate);
+    // A first request for a stacked pull request is the sweep's job, but only where nothing was ever
+    // asked or reviewed on the head, whatever skip_duplicates says and whatever CodeRabbit answered:
+    // a request it refused for another reason than the allowance would otherwise be posted again on
+    // every sweep. The next push asks again.
+    if (reviewedHead(activity, pullRequest.headSha)) {
+      return skip('already-reviewed');
+    }
+    if (requestedHead(activity, pullRequest.headSha, options.actor)) {
+      return skip('already-requested');
+    }
+
+    return { due: { ...due, availableAt: options.now, reason: 'stacked' } };
   }
   if (notice.cooldownMs === undefined) {
     return skip('unknown-cooldown');

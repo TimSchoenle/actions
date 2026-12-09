@@ -286,6 +286,69 @@ describe('trigger-coderabbit-review action', () => {
       expect(core.setFailed).not.toHaveBeenCalled();
     });
 
+    describe('on a stacked pull request', () => {
+      const parent = { ...openPullRequest, headRef: 'feat-a', headSha: 'c'.repeat(40), number: 5 };
+      const child = { ...openPullRequest, baseRef: 'feat-a' };
+
+      function stackedRun(): TriggerApi {
+        stubWorkflowRun({
+          pull_requests: [
+            { base: { ref: 'feat-a', repo: { id: 42 } }, head: { ref: 'feature', sha: 'a'.repeat(40) }, number: 7 },
+          ],
+        });
+        const api = fakeApi(child);
+        vi.mocked(api.listOpenPullRequests).mockResolvedValue([parent, { ...child, number: 7 }]);
+
+        return api;
+      }
+
+      it('posts once the parent is reviewed on its head', async () => {
+        const api = stackedRun();
+        vi.mocked(api.getReviewActivity).mockImplementation(async ({ number }) => ({
+          comments: [],
+          reviews:
+            number === 5
+              ? [
+                  {
+                    authorIsBot: true,
+                    authorLogin: 'coderabbitai',
+                    body: 'Review',
+                    commitSha: 'c'.repeat(40),
+                    submittedAt: 'x',
+                  },
+                ]
+              : [],
+        }));
+
+        await run(api);
+
+        expect(outputs()).toMatchObject({ skip_reason: '', triggered: 'true' });
+      });
+
+      it('waits for an unreviewed parent and names it', async () => {
+        const api = stackedRun();
+
+        await run(api);
+
+        expect(api.postComment).not.toHaveBeenCalled();
+        expect(outputs()).toMatchObject({ skip_reason: 'parent-pending', triggered: 'false' });
+        expect(core.info).toHaveBeenCalledWith(
+          'Skipping owner/repo#7: a pull request below it in its stack is not reviewed on its head yet; ' +
+            'the retry sweep asks later (waits for #5).',
+        );
+      });
+
+      it('ignores it with stacked_pull_requests off', async () => {
+        const api = stackedRun();
+        setInputs({ pr_url: '', stacked_pull_requests: 'false' });
+
+        await run(api);
+
+        expect(api.getTokenIdentity).not.toHaveBeenCalled();
+        expect(outputs()).toMatchObject({ skip_reason: 'no-pull-request', triggered: 'false' });
+      });
+    });
+
     it('still validates the command before reading the event', async () => {
       stubWorkflowRun();
       setInputs({ command: 'resume', pr_url: '' });
@@ -370,6 +433,40 @@ describe('trigger-coderabbit-review action', () => {
         'Skipping owner/repo#8: CodeRabbit has no rate-limit notice standing on it.',
       );
       expect(core.setFailed).not.toHaveBeenCalled();
+    });
+
+    it('asks for a stacked pull request whose parent is reviewed and says why', async () => {
+      const api = fakeApi();
+      vi.mocked(api.listOpenPullRequests).mockResolvedValue([
+        { ...openPullRequest, headRef: 'feat-a', number: 5 },
+        { ...openPullRequest, baseRef: 'feat-a', headRef: 'feat-b', headSha: 'b'.repeat(40), number: 6 },
+      ]);
+      vi.mocked(api.getReviewActivity).mockImplementation(async ({ number }) => ({
+        comments: [],
+        reviews:
+          number === 5
+            ? [
+                {
+                  authorIsBot: true,
+                  authorLogin: 'coderabbitai',
+                  body: 'Review',
+                  commitSha: 'a'.repeat(40),
+                  submittedAt: 'x',
+                },
+              ]
+            : [],
+      }));
+
+      await run(api);
+
+      expect(outputs()).toMatchObject({ retried_pull_requests: '[6]', triggered: 'true' });
+      expect(core.info).toHaveBeenCalledWith(
+        'Posted "@coderabbitai review" on owner/repo#6 now that the pull requests below it are settled: ' +
+          'https://github.com/owner/repo/pull/7#issuecomment-1',
+      );
+      expect(core.info).toHaveBeenCalledWith(
+        'Checked 2 open pull request(s) into or stacked on "main" as "owner-user".',
+      );
     });
 
     it('warns about a pull request GitHub listed without its author', async () => {

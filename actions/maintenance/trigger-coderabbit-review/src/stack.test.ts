@@ -122,6 +122,13 @@ describe('pendingAncestor', () => {
     await expect(pendingAncestor([bottom], () => false, read)).resolves.toBe(1);
   });
 
+  it('judges an ancestor by the head its activity was read on, not the listed one', async () => {
+    const moved = 'e'.repeat(40);
+    const read = vi.fn(async () => ({ ...reviewedOn(bottom.headSha), headSha: moved }));
+
+    await expect(pendingAncestor([bottom], () => false, read)).resolves.toBe(1);
+  });
+
   it('lets a pull request the skip rules exclude through without reading it', async () => {
     const read = vi.fn(async () => reviewedOn(middle.headSha));
 

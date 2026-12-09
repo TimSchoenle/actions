@@ -246,9 +246,11 @@ branch of the same name.
 A stacked pull request is asked for only once every pull request below it is settled: CodeRabbit submitted a review
 on its current head, or a skip rule excludes it (a draft, a bot's pull request), so a parent that will never be
 reviewed does not hold the stack back. Until then the push run skips it as `parent-pending` and logs which pull
-request it waits for. The `retry_rate_limited` sweep then goes through the stacks too, bottom first: it asks for a
-stacked pull request that was never asked about on its head once the pull requests below it are settled, and it
-retries a rate-limited one only then. `max_retries` counts both, lower pull requests going first, so a sweep asks
+request it waits for. A parent counts by its head at the moment its reviews are read, so a parent pushed meanwhile
+holds the child back again. The `retry_rate_limited` sweep then goes through the stacks too, bottom first: it asks
+for a stacked pull request that was never asked about on its head once the pull requests below it are settled, and
+it retries a rate-limited one only then. A request CodeRabbit refused for another reason than the allowance is not
+posted again by the sweep; the next push asks again. `max_retries` counts both, lower pull requests going first, so a sweep asks
 for at most one level of a stack. A push to a parent therefore holds its children back until CodeRabbit has
 reviewed the new head.
 

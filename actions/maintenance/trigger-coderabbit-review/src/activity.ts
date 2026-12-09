@@ -37,6 +37,11 @@ export interface ActivityReview {
 
 /** The most recent comments and reviews of a pull request. */
 export interface ReviewActivity {
+  /**
+   * The head commit of the pull request when these were read. It is fresher than a head from an
+   * earlier list of pull requests, so the stack check compares reviews with it when it is there.
+   */
+  headSha?: string;
   comments: readonly ActivityComment[];
   reviews: readonly ActivityReview[];
 }
@@ -129,6 +134,13 @@ function isOwnMarkedComment(comment: ActivityComment, actor: string): boolean {
 export function reviewedHead(activity: ReviewActivity, headSha: string): boolean {
   return activity.reviews.some(
     (review) => isCodeRabbit(review) && review.commitSha === headSha && review.body.trim() !== '',
+  );
+}
+
+/** Whether `actor` ever posted a marked command for `headSha`, whatever CodeRabbit answered. */
+export function requestedHead(activity: ReviewActivity, headSha: string, actor: string): boolean {
+  return activity.comments.some(
+    (comment) => isOwnMarkedComment(comment, actor) && markedHead(comment.body) === headSha,
   );
 }
 

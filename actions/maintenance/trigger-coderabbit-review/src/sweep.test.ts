@@ -359,6 +359,39 @@ describe('sweepRateLimited with stacked pull requests', () => {
     expect(api.postComment).not.toHaveBeenCalled();
   });
 
+  it('does not post a first request again after CodeRabbit refused it for another reason', async () => {
+    const request: ActivityComment = {
+      authorIsBot: false,
+      authorLogin: 'owner-user',
+      body: `@coderabbitai review\n\n<!-- trigger-coderabbit-review head=${'2'.repeat(40)} -->`,
+      createdAt: '2026-11-09T10:40:00Z',
+      isMinimized: false,
+      nodeId: 'IC_request',
+      updatedAt: '2026-11-09T10:40:00Z',
+    };
+    const refused: ActivityComment = {
+      authorIsBot: true,
+      authorLogin: 'coderabbitai',
+      body: '<!-- CodeRabbit review command invocation: v2:abc -->\n<summary>Action not completed</summary>\nPaused.',
+      createdAt: '2026-11-09T10:41:00Z',
+      isMinimized: false,
+      nodeId: 'IC_refused',
+      updatedAt: '2026-11-09T10:41:00Z',
+    };
+    const api = fakeApi(stack().slice(0, 2), {
+      1: reviewedOn('1'.repeat(40)),
+      2: { comments: [request, refused], reviews: [] },
+    });
+
+    const result = await sweepRateLimited(api, stacked);
+
+    expect(summary(result.entries)).toEqual([
+      [1, 'already-reviewed'],
+      [2, 'already-requested'],
+    ]);
+    expect(api.postComment).not.toHaveBeenCalled();
+  });
+
   it('leaves out pull requests into unrelated branches', async () => {
     const api = fakeApi([listed(1, { headRef: 'feat-a' }), listed(4, { baseRef: 'release', headRef: 'x' })], {});
 

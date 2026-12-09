@@ -84,6 +84,7 @@ const ACTIVITY_QUERY = `
   query ($owner: String!, $repo: String!, $number: Int!, $pageSize: Int!) {
     repository(owner: $owner, name: $repo) {
       pullRequest(number: $number) {
+        headRefOid
         comments(last: $pageSize) {
           nodes { id body createdAt updatedAt isMinimized author { __typename login } }
         }
@@ -109,6 +110,7 @@ interface GraphqlAuthor {
 interface ActivityResponse {
   repository: {
     pullRequest: {
+      headRefOid: string | null;
       comments: {
         nodes: ({
           id: string;
@@ -252,7 +254,7 @@ export function createTriggerApi(token: string): TriggerApi {
           submittedAt: node.submittedAt ?? '',
         }));
 
-      return { comments, reviews };
+      return pullRequest.headRefOid ? { comments, headSha: pullRequest.headRefOid, reviews } : { comments, reviews };
     },
 
     async listOpenPullRequests({ owner, repo }: Repository, baseBranch?: string): Promise<ListedPullRequest[]> {
