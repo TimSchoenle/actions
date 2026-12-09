@@ -9,14 +9,14 @@ outside the markers.
 
 Re-runs the failed jobs of recent runs of one workflow when a failed job carries a GitHub API rate limit annotation, optionally only once a token's REST budget has reset.
 
-[actions-maintenance-rerun-rate-limited-v1.0.0](https://github.com/TimSchoenle/actions/releases/tag/actions-maintenance-rerun-rate-limited-v1.0.0) · JavaScript action (node24)
+[actions-maintenance-rerun-rate-limited-v1.1.0](https://github.com/TimSchoenle/actions/releases/tag/actions-maintenance-rerun-rate-limited-v1.1.0) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
 ## Usage
 
 ```yaml
-- uses: TimSchoenle/actions/actions/maintenance/rerun-rate-limited@actions-maintenance-rerun-rate-limited-v1.0.0 # tag=actions-maintenance-rerun-rate-limited-v1.0.0
+- uses: TimSchoenle/actions/actions/maintenance/rerun-rate-limited@actions-maintenance-rerun-rate-limited-v1.1.0 # tag=actions-maintenance-rerun-rate-limited-v1.1.0
   with:
     token: # required, see Inputs
     workflow: # required, see Inputs
@@ -73,6 +73,7 @@ A job that runs `step-security/harden-runner` with `egress-policy: block` has to
 <!-- docs:generated reference -->
 ## Reference
 
+- Changelog: [CHANGELOG.md](./CHANGELOG.md)
 - End-to-end tests: [`.github/verify/maintenance-rerun-rate-limited.yaml`](../../../.github/verify/maintenance-rerun-rate-limited.yaml)
 - Not called from anywhere else in this repository.
 <!-- /docs:generated reference -->
