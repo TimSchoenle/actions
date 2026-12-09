@@ -97,6 +97,19 @@ describe('run', () => {
     expect(core.setFailed).not.toHaveBeenCalled();
   });
 
+  it('warns about an unused token it could not revoke', async () => {
+    setInputs();
+    const api = fakeApi({ ghs_11: 1, ghs_22: 2 });
+    vi.mocked(api.revoke).mockRejectedValue(new Error('refused'));
+
+    await run({ api, now: () => NOW });
+
+    expect(core.warning).toHaveBeenCalledWith(
+      'The unused token of App 1 (11) could not be revoked and expires within an hour: refused',
+    );
+    expect(core.setOutput).toHaveBeenCalledWith('token', 'ghs_22');
+  });
+
   it('fails when no App produces a token, and outputs nothing', async () => {
     setInputs();
 
