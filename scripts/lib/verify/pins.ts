@@ -15,7 +15,7 @@
  */
 
 export const PINNED = {
-  hardenRunner: 'step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0',
+  hardenRunner: 'step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0',
   checkout: 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1',
   createAppToken: 'actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0',
   setupBun:
@@ -23,15 +23,15 @@ export const PINNED = {
   // Used only by the jobs that must not install anything. Kept at the same version `setup-cached`
   // pins internally, because the two halves have to agree on the cache format.
   setupBunOnly: 'oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0',
-  setupNode: 'actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0',
+  setupNode: 'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0',
   cache: 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0',
   cacheRestore: 'actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0',
   // The build and install steps run released versions, not this checkout's: the code that decides
   // which bundles a verdict runs must not come from the change under test.
   buildActions:
-    'TimSchoenle/actions/actions/release/build-actions@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-release-build-actions-v1.1.4',
+    'TimSchoenle/actions/actions/release/build-actions@1fbd338a154d7296a1bf5e18fbd226d6316dce95 # tag=actions-release-build-actions-v1.1.6',
   installBuiltActions:
-    'TimSchoenle/actions/actions/release/install-built-actions@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-release-install-built-actions-v1.1.4',
+    'TimSchoenle/actions/actions/release/install-built-actions@1fbd338a154d7296a1bf5e18fbd226d6316dce95 # tag=actions-release-install-built-actions-v1.2.1',
 } as const;
 
 /** A key of {@link PINNED}. */

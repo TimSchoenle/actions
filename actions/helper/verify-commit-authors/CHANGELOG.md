@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.0.5](https://github.com/TimSchoenle/actions/compare/src-actions-helper-verify-commit-authors-v4.0.4...src-actions-helper-verify-commit-authors-v4.0.5) (2026-12-09)
+
+
+### Dependencies
+
+* **deps:** update dependency @types/node to v26.6.11 ([#2373](https://github.com/TimSchoenle/actions/issues/2373)) ([18eb53c](https://github.com/TimSchoenle/actions/commit/18eb53ce8e1e4032369a8ef71f8ef2574763b848))
+
 ## [4.0.4](https://github.com/TimSchoenle/actions/compare/src-actions-helper-verify-commit-authors-v4.0.3...src-actions-helper-verify-commit-authors-v4.0.4) (2026-11-29)
 
 

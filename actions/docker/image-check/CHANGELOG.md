@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.21](https://github.com/TimSchoenle/actions/compare/src-actions-docker-image-check-v1.1.20...src-actions-docker-image-check-v1.1.21) (2026-12-09)
+
+
+### Dependencies
+
+* **deps:** update dependency @types/node to v26.6.11 ([#2373](https://github.com/TimSchoenle/actions/issues/2373)) ([18eb53c](https://github.com/TimSchoenle/actions/commit/18eb53ce8e1e4032369a8ef71f8ef2574763b848))
+* **deps:** update internal action pins ([#2379](https://github.com/TimSchoenle/actions/issues/2379)) ([1636779](https://github.com/TimSchoenle/actions/commit/16367795604a9a191be4a9712ed6ece8c65eaf8e))
+
 ## [1.1.20](https://github.com/TimSchoenle/actions/compare/src-actions-docker-image-check-v1.1.19...src-actions-docker-image-check-v1.1.20) (2026-11-29)
 
 

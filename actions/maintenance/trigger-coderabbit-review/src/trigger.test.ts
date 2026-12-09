@@ -39,7 +39,9 @@ function fakeApi(
   activity: ReviewActivity = NO_ACTIVITY,
 ): TriggerApi {
   return {
+    getDefaultBranch: vi.fn(async () => 'main'),
     getPullRequest: vi.fn(async () => pullRequest),
+    listOpenPullRequests: vi.fn(async () => []),
     getReviewActivity: vi.fn(async () => activity),
     getTokenIdentity: vi.fn(async () => identity ?? undefined),
     minimizeComment: vi.fn(async () => undefined),
@@ -184,6 +186,7 @@ describe('triggerReview', () => {
           authorLogin: 'coderabbitai',
           body: 'Actionable comments posted: 0',
           commitSha: 'a'.repeat(40),
+          submittedAt: '2026-11-09T10:00:00Z',
         },
       ],
     });

@@ -91,7 +91,13 @@ export function parseLogins(value: string): Set<string> {
 }
 
 /** The first rule that excludes `pullRequest`, in the order the action reports them, or `undefined`. */
-export function skipReasonFor(pullRequest: PullRequestInfo, options: TriggerOptions): SkipReason | undefined {
+export function skipReasonFor(
+  pullRequest: PullRequestInfo,
+  options: Pick<
+    TriggerOptions,
+    'baseBranch' | 'expectedHeadSha' | 'rejectForks' | 'skipAuthors' | 'skipBots' | 'skipDrafts'
+  >,
+): SkipReason | undefined {
   if (pullRequest.state !== 'open') {
     return 'closed';
   }
@@ -121,11 +127,11 @@ export function skipReasonFor(pullRequest: PullRequestInfo, options: TriggerOpti
 }
 
 /**
- * Posts `@coderabbitai <command>` on the pull request unless a skip rule applies.
+ * The login of the user account the token authenticates as.
  *
- * @throws if the token does not authenticate as a user account, before the pull request is read.
+ * @throws if the token does not authenticate as a user account, which CodeRabbit would ignore.
  */
-export async function triggerReview(api: TriggerApi, options: TriggerOptions): Promise<TriggerOutcome> {
+export async function requireUserLogin(api: TriggerApi): Promise<string> {
   const identity = await api.getTokenIdentity();
 
   if (identity?.type !== 'User') {
@@ -140,6 +146,16 @@ export async function triggerReview(api: TriggerApi, options: TriggerOptions): P
     );
   }
 
+  return identity.login;
+}
+
+/**
+ * Posts `@coderabbitai <command>` on the pull request unless a skip rule applies.
+ *
+ * @throws if the token does not authenticate as a user account, before the pull request is read.
+ */
+export async function triggerReview(api: TriggerApi, options: TriggerOptions): Promise<TriggerOutcome> {
+  const actor = await requireUserLogin(api);
   const pullRequest = await api.getPullRequest(options.pullRequest);
   const skipReason = skipReasonFor(pullRequest, options);
 
@@ -150,26 +166,54 @@ export async function triggerReview(api: TriggerApi, options: TriggerOptions): P
   const activity = await readActivity(api, options);
 
   if (options.skipDuplicates && activity.kind === 'read') {
-    const duplicate = duplicateReason(activity.activity, pullRequest.headSha, identity.login);
+    const duplicate = duplicateReason(activity.activity, pullRequest.headSha, actor);
 
     if (duplicate !== undefined) {
       return { skipReason: duplicate, triggered: false };
     }
   }
 
-  const comment = await api.postComment(options.pullRequest, commandBody(options.command, pullRequest.headSha));
+  return postCommand(api, {
+    activity,
+    actor,
+    collapseOutdated: options.collapseOutdated,
+    command: options.command,
+    headSha: pullRequest.headSha,
+    pullRequest: options.pullRequest,
+  });
+}
+
+/** What {@link postCommand} posts, where, and what it may collapse afterwards. */
+export interface PostCommandOptions {
+  pullRequest: PullRequestCoordinates;
+  command: Command;
+  headSha: string;
+  /** Login of the token's account. */
+  actor: string;
+  activity: ActivityRead;
+  collapseOutdated: boolean;
+}
+
+/** Posts the marked command, then collapses what it made outdated when `activity` was read. */
+export async function postCommand(
+  api: TriggerApi,
+  options: PostCommandOptions,
+): Promise<Extract<TriggerOutcome, { triggered: true }>> {
+  const { activity, actor } = options;
+  const comment = await api.postComment(options.pullRequest, commandBody(options.command, options.headSha));
   let collapse: CollapseResult = { collapsed: 0, failures: [] };
 
   if (activity.kind === 'read' && options.collapseOutdated) {
-    collapse = await collapseComments(api, outdatedComments(activity.activity, identity.login));
+    collapse = await collapseComments(api, outdatedComments(activity.activity, actor));
   } else if (activity.kind === 'unreadable') {
     collapse = { collapsed: 0, failures: [`could not read the comments: ${activity.message}`] };
   }
 
-  return { actor: identity.login, collapse, comment, triggered: true };
+  return { actor, collapse, comment, triggered: true };
 }
 
-type ActivityRead =
+/** The comments and reviews, or why they were not read. */
+export type ActivityRead =
   | { kind: 'read'; activity: ReviewActivity }
   | { kind: 'skipped' }
   | { kind: 'unreadable'; message: string };

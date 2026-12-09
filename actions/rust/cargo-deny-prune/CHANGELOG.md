@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.1](https://github.com/TimSchoenle/actions/compare/src-actions-rust-cargo-deny-prune-v1.3.0...src-actions-rust-cargo-deny-prune-v1.3.1) (2026-12-09)
+
+
+### Dependencies
+
+* **deps:** update dependency @types/node to v26.6.11 ([#2373](https://github.com/TimSchoenle/actions/issues/2373)) ([18eb53c](https://github.com/TimSchoenle/actions/commit/18eb53ce8e1e4032369a8ef71f8ef2574763b848))
+
 ## [1.3.0](https://github.com/TimSchoenle/actions/compare/src-actions-rust-cargo-deny-prune-v1.2.1...src-actions-rust-cargo-deny-prune-v1.3.0) (2026-12-04)
 
 

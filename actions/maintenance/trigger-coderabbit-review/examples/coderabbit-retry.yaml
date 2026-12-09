@@ -1,0 +1,32 @@
+name: CodeRabbit Retry
+
+# Asks CodeRabbit again on every open pull request it turned down on the review allowance, once the
+# cooldown it named has passed. A schedule runs this file from the default branch, so no pull request
+# can change the job that holds the token, and nothing from a pull request is checked out or run.
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+# One sweep at a time, so two runs cannot both post on the same pull request.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  retry:
+    name: Retry Rate-Limited CodeRabbit Reviews
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # The same environment as the review job: it holds the token and deploys from the default branch only.
+    environment:
+      name: coderabbit
+      deployment: false
+    permissions: {}
+    steps:
+      - uses: TimSchoenle/actions/actions/maintenance/trigger-coderabbit-review@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-maintenance-trigger-coderabbit-review-v2.0.5
+        with:
+          token: ${{ secrets.CODERABBIT_TRIGGER_TOKEN }}
+          retry_rate_limited: 'true'

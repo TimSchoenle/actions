@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.1.0](https://github.com/TimSchoenle/actions/compare/src-actions-maintenance-trigger-coderabbit-review-v2.0.5...src-actions-maintenance-trigger-coderabbit-review-v2.1.0) (2026-12-09)
+
+
+### Features
+
+* **trigger-coderabbit-review:** retry rate-limited reviews on a schedule ([#2418](https://github.com/TimSchoenle/actions/issues/2418)) ([510ef1a](https://github.com/TimSchoenle/actions/commit/510ef1a56afbe5bbcc208bd55cd5e38868f97a31))
+
+
+### Dependencies
+
+* **deps:** update dependency @types/node to v26.6.11 ([#2373](https://github.com/TimSchoenle/actions/issues/2373)) ([18eb53c](https://github.com/TimSchoenle/actions/commit/18eb53ce8e1e4032369a8ef71f8ef2574763b848))
+
 ## [2.0.5](https://github.com/TimSchoenle/actions/compare/src-actions-maintenance-trigger-coderabbit-review-v2.0.4...src-actions-maintenance-trigger-coderabbit-review-v2.0.5) (2026-11-29)
 
 

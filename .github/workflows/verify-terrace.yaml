@@ -49,7 +49,7 @@ jobs:
       TERRACE_CONFIG: ${{ github.workspace }}/.github/testdata/terrace-helm/terrace.yaml
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: block
           allowed-endpoints: >
@@ -90,7 +90,7 @@ jobs:
       TERRACE_CONFIG: ${{ github.workspace }}/.github/testdata/terrace-helm/terrace.yaml
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: block
           allowed-endpoints: >
@@ -156,7 +156,7 @@ jobs:
       TERRACE_CONFIG: ${{ github.workspace }}/.github/testdata/terrace-helm/terrace.yaml
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: block
           allowed-endpoints: >
@@ -235,7 +235,7 @@ jobs:
       TERRACE_CONFIG: ${{ github.workspace }}/.github/testdata/terrace-helm/terrace.yaml
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: block
           allowed-endpoints: >
@@ -314,7 +314,7 @@ jobs:
       TERRACE_CONFIG: ${{ github.workspace }}/.github/testdata/terrace-helm/terrace.yaml
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
@@ -349,7 +349,7 @@ jobs:
       TERRACE_CONFIG: ${{ github.workspace }}/.github/testdata/terrace-image/terrace.yaml
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: block
           allowed-endpoints: >
@@ -430,7 +430,7 @@ jobs:
       TERRACE_CONFIG: ${{ github.workspace }}/.github/testdata/terrace-image/terrace.yaml
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: block
           allowed-endpoints: >
@@ -533,7 +533,7 @@ jobs:
       TERRACE_VERSION: '0.8.0'
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: block
           allowed-endpoints: >
@@ -552,7 +552,7 @@ jobs:
 
       # Installs the bundles the build job built from this commit; dist/ is not committed.
       - name: Install Built Actions
-        uses: TimSchoenle/actions/actions/release/install-built-actions@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-release-install-built-actions-v1.1.4
+        uses: TimSchoenle/actions/actions/release/install-built-actions@1fbd338a154d7296a1bf5e18fbd226d6316dce95 # tag=actions-release-install-built-actions-v1.2.1
         with:
           artifact-id: ${{ inputs.artifact-id }}
           expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
@@ -590,7 +590,7 @@ jobs:
       contents: read # to fetch code, and to list terrace-contract releases
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: block
           allowed-endpoints: >
@@ -609,7 +609,7 @@ jobs:
 
       # Installs the bundles the build job built from this commit; dist/ is not committed.
       - name: Install Built Actions
-        uses: TimSchoenle/actions/actions/release/install-built-actions@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-release-install-built-actions-v1.1.4
+        uses: TimSchoenle/actions/actions/release/install-built-actions@1fbd338a154d7296a1bf5e18fbd226d6316dce95 # tag=actions-release-install-built-actions-v1.2.1
         with:
           artifact-id: ${{ inputs.artifact-id }}
           expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
@@ -646,7 +646,7 @@ jobs:
       contents: read # to fetch code
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: block
           allowed-endpoints: >
@@ -665,7 +665,7 @@ jobs:
 
       # Installs the bundles the build job built from this commit; dist/ is not committed.
       - name: Install Built Actions
-        uses: TimSchoenle/actions/actions/release/install-built-actions@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-release-install-built-actions-v1.1.4
+        uses: TimSchoenle/actions/actions/release/install-built-actions@1fbd338a154d7296a1bf5e18fbd226d6316dce95 # tag=actions-release-install-built-actions-v1.2.1
         with:
           artifact-id: ${{ inputs.artifact-id }}
           expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
@@ -710,7 +710,7 @@ jobs:
       contents: read # to fetch code
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: block
           allowed-endpoints: >
@@ -728,7 +728,7 @@ jobs:
 
       # Installs the bundles the build job built from this commit; dist/ is not committed.
       - name: Install Built Actions
-        uses: TimSchoenle/actions/actions/release/install-built-actions@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-release-install-built-actions-v1.1.4
+        uses: TimSchoenle/actions/actions/release/install-built-actions@1fbd338a154d7296a1bf5e18fbd226d6316dce95 # tag=actions-release-install-built-actions-v1.2.1
         with:
           artifact-id: ${{ inputs.artifact-id }}
           expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
