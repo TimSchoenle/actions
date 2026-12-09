@@ -87,6 +87,13 @@ allows the union of its members' endpoints, including any `extra-endpoints`, and
 5 per further member, at most 60. One suite's failure fails its group job; the log names the file.
 A target whose only job is its suite has no shard.
 
+A group job with a token records every GitHub REST request its cases and the actions they spawn
+make: `packages/e2e/src/api-usage-recorder.mjs` appends one line per HTTP attempt to
+`GITHUB_API_USAGE_LOG`, and the `Report GitHub API Usage` step writes a per-route table to the step
+summary and one `github-api-usage job="…" total=…` line to the log. Every token comes from the same
+App installation, whose hourly budget all concurrent runs share, so usage is counted per request
+rather than read off `x-ratelimit-used` before and after. Shard jobs are not recorded yet.
+
 With `token-permissions`, the group job runs in the `ci-e2e` environment, mints a token scoped to the scratch
 repository and may reach `api.github.com`. Without it, the job holds no App key, uses no environment,
 cannot reach the GitHub API, and runs with `E2E_TOKENLESS=1`, which lets the suite start without

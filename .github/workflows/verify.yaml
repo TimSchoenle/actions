@@ -288,10 +288,18 @@ jobs:
           # app slug instead. Without this a case matching commit authors fails only in CI.
           E2E_APP_SLUG: ${{ steps.token.outputs.app-slug }}
           E2E_TEST_REPOSITORY: TimSchoenle/actions-testing
+          GITHUB_API_USAGE_LOG: ${{ runner.temp }}/github-api-usage.jsonl
         run: |
           set -euo pipefail
           mapfile -t directories < <(jq -r '.[] + "/"' <<< "$E2E_DIRECTORIES")
           bun run e2e "${directories[@]}"
+
+      - name: Report GitHub API Usage
+        if: ${{ !cancelled() && steps.token.outcome == 'success' }}
+        env:
+          GITHUB_API_USAGE_LOG: ${{ runner.temp }}/github-api-usage.jsonl
+          API_USAGE_JOB: 'End-to-end (checks write, contents write)'
+        run: bun scripts/api-usage-summary.ts
 
   e2e-contents-write:
     name: End-to-end (contents write)
@@ -385,10 +393,18 @@ jobs:
           # app slug instead. Without this a case matching commit authors fails only in CI.
           E2E_APP_SLUG: ${{ steps.token.outputs.app-slug }}
           E2E_TEST_REPOSITORY: TimSchoenle/actions-testing
+          GITHUB_API_USAGE_LOG: ${{ runner.temp }}/github-api-usage.jsonl
         run: |
           set -euo pipefail
           mapfile -t directories < <(jq -r '.[] + "/"' <<< "$E2E_DIRECTORIES")
           bun run e2e "${directories[@]}"
+
+      - name: Report GitHub API Usage
+        if: ${{ !cancelled() && steps.token.outcome == 'success' }}
+        env:
+          GITHUB_API_USAGE_LOG: ${{ runner.temp }}/github-api-usage.jsonl
+          API_USAGE_JOB: 'End-to-end (contents write)'
+        run: bun scripts/api-usage-summary.ts
 
   e2e-contents-write-issues-write-pull-requests-write:
     name: End-to-end (contents write, issues write, pull-requests write)
@@ -483,10 +499,18 @@ jobs:
           # app slug instead. Without this a case matching commit authors fails only in CI.
           E2E_APP_SLUG: ${{ steps.token.outputs.app-slug }}
           E2E_TEST_REPOSITORY: TimSchoenle/actions-testing
+          GITHUB_API_USAGE_LOG: ${{ runner.temp }}/github-api-usage.jsonl
         run: |
           set -euo pipefail
           mapfile -t directories < <(jq -r '.[] + "/"' <<< "$E2E_DIRECTORIES")
           bun run e2e "${directories[@]}"
+
+      - name: Report GitHub API Usage
+        if: ${{ !cancelled() && steps.token.outcome == 'success' }}
+        env:
+          GITHUB_API_USAGE_LOG: ${{ runner.temp }}/github-api-usage.jsonl
+          API_USAGE_JOB: 'End-to-end (contents write, issues write, pull-requests write)'
+        run: bun scripts/api-usage-summary.ts
 
   e2e-contents-write-pull-requests-read:
     name: End-to-end (contents write, pull-requests read)
@@ -580,10 +604,18 @@ jobs:
           # app slug instead. Without this a case matching commit authors fails only in CI.
           E2E_APP_SLUG: ${{ steps.token.outputs.app-slug }}
           E2E_TEST_REPOSITORY: TimSchoenle/actions-testing
+          GITHUB_API_USAGE_LOG: ${{ runner.temp }}/github-api-usage.jsonl
         run: |
           set -euo pipefail
           mapfile -t directories < <(jq -r '.[] + "/"' <<< "$E2E_DIRECTORIES")
           bun run e2e "${directories[@]}"
+
+      - name: Report GitHub API Usage
+        if: ${{ !cancelled() && steps.token.outcome == 'success' }}
+        env:
+          GITHUB_API_USAGE_LOG: ${{ runner.temp }}/github-api-usage.jsonl
+          API_USAGE_JOB: 'End-to-end (contents write, pull-requests read)'
+        run: bun scripts/api-usage-summary.ts
 
   e2e-contents-write-pull-requests-write:
     name: End-to-end (contents write, pull-requests write)
@@ -677,10 +709,18 @@ jobs:
           # app slug instead. Without this a case matching commit authors fails only in CI.
           E2E_APP_SLUG: ${{ steps.token.outputs.app-slug }}
           E2E_TEST_REPOSITORY: TimSchoenle/actions-testing
+          GITHUB_API_USAGE_LOG: ${{ runner.temp }}/github-api-usage.jsonl
         run: |
           set -euo pipefail
           mapfile -t directories < <(jq -r '.[] + "/"' <<< "$E2E_DIRECTORIES")
           bun run e2e "${directories[@]}"
+
+      - name: Report GitHub API Usage
+        if: ${{ !cancelled() && steps.token.outcome == 'success' }}
+        env:
+          GITHUB_API_USAGE_LOG: ${{ runner.temp }}/github-api-usage.jsonl
+          API_USAGE_JOB: 'End-to-end (contents write, pull-requests write)'
+        run: bun scripts/api-usage-summary.ts
 
   e2e-contents-write-pull-requests-write-as-pull-requests-write:
     name: End-to-end (contents write, pull-requests write; acting as pull-requests write)
@@ -786,10 +826,18 @@ jobs:
           E2E_GITHUB_TOKEN_SECONDARY: ${{ steps.secondary-token.outputs.token }}
           E2E_APP_SLUG_SECONDARY: ${{ steps.secondary-token.outputs.app-slug }}
           E2E_TEST_REPOSITORY: TimSchoenle/actions-testing
+          GITHUB_API_USAGE_LOG: ${{ runner.temp }}/github-api-usage.jsonl
         run: |
           set -euo pipefail
           mapfile -t directories < <(jq -r '.[] + "/"' <<< "$E2E_DIRECTORIES")
           bun run e2e "${directories[@]}"
+
+      - name: Report GitHub API Usage
+        if: ${{ !cancelled() && steps.token.outcome == 'success' }}
+        env:
+          GITHUB_API_USAGE_LOG: ${{ runner.temp }}/github-api-usage.jsonl
+          API_USAGE_JOB: 'End-to-end (contents write, pull-requests write; acting as pull-requests write)'
+        run: bun scripts/api-usage-summary.ts
 
   e2e-issues-write:
     name: End-to-end (issues write)
@@ -882,10 +930,18 @@ jobs:
           # app slug instead. Without this a case matching commit authors fails only in CI.
           E2E_APP_SLUG: ${{ steps.token.outputs.app-slug }}
           E2E_TEST_REPOSITORY: TimSchoenle/actions-testing
+          GITHUB_API_USAGE_LOG: ${{ runner.temp }}/github-api-usage.jsonl
         run: |
           set -euo pipefail
           mapfile -t directories < <(jq -r '.[] + "/"' <<< "$E2E_DIRECTORIES")
           bun run e2e "${directories[@]}"
+
+      - name: Report GitHub API Usage
+        if: ${{ !cancelled() && steps.token.outcome == 'success' }}
+        env:
+          GITHUB_API_USAGE_LOG: ${{ runner.temp }}/github-api-usage.jsonl
+          API_USAGE_JOB: 'End-to-end (issues write)'
+        run: bun scripts/api-usage-summary.ts
 
   e2e-metadata-read:
     name: End-to-end (metadata read)
@@ -978,10 +1034,18 @@ jobs:
           # app slug instead. Without this a case matching commit authors fails only in CI.
           E2E_APP_SLUG: ${{ steps.token.outputs.app-slug }}
           E2E_TEST_REPOSITORY: TimSchoenle/actions-testing
+          GITHUB_API_USAGE_LOG: ${{ runner.temp }}/github-api-usage.jsonl
         run: |
           set -euo pipefail
           mapfile -t directories < <(jq -r '.[] + "/"' <<< "$E2E_DIRECTORIES")
           bun run e2e "${directories[@]}"
+
+      - name: Report GitHub API Usage
+        if: ${{ !cancelled() && steps.token.outcome == 'success' }}
+        env:
+          GITHUB_API_USAGE_LOG: ${{ runner.temp }}/github-api-usage.jsonl
+          API_USAGE_JOB: 'End-to-end (metadata read)'
+        run: bun scripts/api-usage-summary.ts
 
   e2e-tokenless:
     name: End-to-end (no token)
