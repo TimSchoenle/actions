@@ -1,0 +1,21 @@
+{
+  "name": "actions-common-rotate-app-token",
+  "version": "1.0.0",
+  "description": "Mint a token from whichever of several GitHub Apps has the most REST budget left",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "bun run ../../../scripts/build-action.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "actions-util": "workspace:*"
+  },
+  "devDependencies": {
+    "actions-e2e": "workspace:*",
+    "@types/node": "26.6.11",
+    "@typescript/native": "npm:typescript@7.0.2",
+    "vitest": "5.1.1"
+  }
+}

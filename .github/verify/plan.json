@@ -573,6 +573,36 @@
       "jobsSha256": "10ddd642d8d7ec1b8f70fec6b87337868f95c49dba66045ffca4f4a70218757f"
     },
     {
+      "id": "common/rotate-app-token",
+      "shard": "verify-common",
+      "e2eGroup": "e2e-tokenless",
+      "inputs": [
+        ".bun-version",
+        ".github/verify/common-rotate-app-token.yaml",
+        "actions/common/rotate-app-token",
+        "bun.lock",
+        "package.json",
+        "packages/action-graph",
+        "packages/e2e",
+        "packages/ts-util",
+        "scripts/build-action.ts",
+        "scripts/lib/action-sources.ts",
+        "scripts/lib/shared-sources.ts",
+        "scripts/lib/sys.ts",
+        "scripts/lib/utils.ts",
+        "tsconfig.json",
+        "vitest.aliases.ts",
+        "vitest.e2e.config.ts",
+        "vitest.e2e.setup.ts"
+      ],
+      "buildDirs": ["actions/common/rotate-app-token"],
+      "install": true,
+      "pullRequestBranches": null,
+      "pushBranches": ["feature/common/rotate-app-token"],
+      "schedule": false,
+      "jobsSha256": "4be409f54d7e8ce737476069914a4bd15323f885a09220efeff55c7a410ac047"
+    },
+    {
       "id": "common/setup-app-git-identity",
       "shard": null,
       "e2eGroup": "e2e-metadata-read",
