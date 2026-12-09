@@ -36,6 +36,8 @@ describe('normalizeRoute', () => {
     ['GET', '/repos/o/r/compare/main...head', 'GET /repos/:owner/:repo/compare/:basehead'],
     ['GET', `/repos/o/r/git/commits/${'a'.repeat(40)}`, 'GET /repos/:owner/:repo/git/commits/:ref'],
     ['GET', '/repos/o/r/labels', 'GET /repos/:owner/:repo/labels'],
+    ['GET', `/repos/o/r/commits/${'b'.repeat(40)}/pulls`, 'GET /repos/:owner/:repo/commits/:ref/pulls'],
+    ['DELETE', '/repos/o/r/labels/bug', 'DELETE /repos/:owner/:repo/labels/:name'],
     ['GET', '/rate_limit', 'GET /rate_limit'],
     ['POST', '/app/installations/9/access_tokens', 'POST /app/installations/:id/access_tokens'],
   ])('%s %s', (method, path, expected) => {
@@ -47,6 +49,7 @@ describe('summarizeApiUsage', () => {
   it('reports an empty log as a job with no requests', () => {
     expect(summarizeApiUsage('')).toEqual({
       total: 0,
+      resources: [],
       rateLimited: 0,
       minRemaining: null,
       spanSeconds: 0,
@@ -71,6 +74,27 @@ describe('summarizeApiUsage', () => {
     expect(summary.routes).toEqual([
       { route: 'GET /repos/:owner/:repo/git/ref/:ref', count: 2 },
       { route: 'POST /repos/:owner/:repo/pulls', count: 1 },
+    ]);
+  });
+
+  it('keeps the GraphQL budget apart from the REST one', () => {
+    const log = [line({ rem: 4500 }), line({ m: 'POST', p: '/graphql', res: 'graphql', rem: 100 })].join('\n');
+
+    const summary = summarizeApiUsage(log);
+
+    expect(summary.minRemaining).toBe(4500);
+    expect(summary.resources).toEqual([
+      { resource: 'core', requests: 1, minRemaining: 4500 },
+      { resource: 'graphql', requests: 1, minRemaining: 100 },
+    ]);
+    expect(renderApiUsageLine('E2E', summary)).toBe(
+      'github-api-usage job="E2E" total=2 rate_limited=0 min_remaining=4500 graphql=1',
+    );
+  });
+
+  it('charges a response without a resource header to core', () => {
+    expect(summarizeApiUsage(line({ res: null, rem: null })).resources).toEqual([
+      { resource: 'core', requests: 1, minRemaining: null },
     ]);
   });
 
@@ -115,7 +139,7 @@ describe('renderApiUsageMarkdown', () => {
   it('says n/a when no response carried the remaining budget', () => {
     const summary = summarizeApiUsage(line({ rem: null }));
 
-    expect(renderApiUsageMarkdown('E2E', summary)).toContain('budget seen: n/a');
+    expect(renderApiUsageMarkdown('E2E', summary)).toContain('lowest remaining budget seen n/a');
     expect(renderApiUsageLine('E2E', summary)).toContain('min_remaining=n/a');
   });
 });

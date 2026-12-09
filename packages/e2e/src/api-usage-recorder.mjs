@@ -33,6 +33,8 @@ if (logFile && !globalThis[INSTALLED]) {
 
 function install(file) {
   const apiHost = new URL(process.env.GITHUB_API_URL || 'https://api.github.com').hostname;
+  // Release asset uploads go to a host of their own on github.com, and are REST calls all the same.
+  const hosts = new Set(apiHost === 'api.github.com' ? [apiHost, 'uploads.github.com'] : [apiHost]);
   let failed = false;
 
   const record = (method, host, rawPath, status, header) => {
@@ -43,7 +45,7 @@ function install(file) {
     }
     try {
       const target = resolveTarget(host, rawPath);
-      if (target === undefined || target.host !== apiHost) {
+      if (target === undefined || !hosts.has(target.host)) {
         return;
       }
       const entry = {

@@ -29,12 +29,25 @@ export interface RouteCount {
   count: number;
 }
 
+/** Requests and the lowest remaining budget seen for one rate-limit resource (`core`, `graphql`, …). */
+export interface ResourceUsage {
+  resource: string;
+  requests: number;
+  /** The lowest `x-ratelimit-remaining` seen for this resource, or `null` when none was sent. */
+  minRemaining: number | null;
+}
+
 export interface ApiUsageSummary {
   /** Every recorded attempt, retries included: each one is charged against the budget. */
   total: number;
+  /**
+   * Requests per rate-limit resource, sorted by name. GitHub budgets `core` (REST) and `graphql`
+   * separately, so their remaining budgets are never compared with each other.
+   */
+  resources: ResourceUsage[];
   /** Attempts GitHub refused for rate limiting (403 with no budget left, or 429). */
   rateLimited: number;
-  /** The lowest `x-ratelimit-remaining` seen, or `null` when no response carried it. */
+  /** The lowest REST (`core`) `x-ratelimit-remaining` seen, or `null` when no response carried it. */
   minRemaining: number | null;
   /** Wall time from the first to the last recorded request, in seconds. */
   spanSeconds: number;
@@ -57,8 +70,15 @@ const TRAILING_IDENTIFIER_AFTER = new Map([
   ['contents', ':path'],
   ['branches', ':branch'],
   ['compare', ':basehead'],
-  ['commits', ':ref'],
   ['tags', ':tag'],
+]);
+
+/**
+ * Path segments followed by exactly one identifier segment, after which the endpoint goes on, as in
+ * `commits/{sha}/pulls`: only that segment is collapsed.
+ */
+const SINGLE_IDENTIFIER_AFTER = new Map([
+  ['commits', ':ref'],
   ['labels', ':name'],
 ]);
 
@@ -81,9 +101,16 @@ export function normalizeRoute(method: string, rawPath: string): string {
       index += 2;
       continue;
     }
-    const placeholder = TRAILING_IDENTIFIER_AFTER.get(segment);
-    if (placeholder !== undefined && index + 1 < segments.length && index > 0) {
-      out.push(segment, placeholder);
+    const hasNext = index > 0 && index + 1 < segments.length;
+    const single = SINGLE_IDENTIFIER_AFTER.get(segment);
+    if (single !== undefined && hasNext) {
+      out.push(segment, single);
+      index += 1;
+      continue;
+    }
+    const trailing = TRAILING_IDENTIFIER_AFTER.get(segment);
+    if (trailing !== undefined && hasNext) {
+      out.push(segment, trailing);
       break;
     }
     out.push(NUMERIC.test(segment) || OBJECT_ID.test(segment) ? ':id' : segment);
@@ -134,24 +161,31 @@ export function summarizeApiUsage(log: string): ApiUsageSummary {
   }
 
   const counts = new Map<string, number>();
-  let minRemaining: number | null = null;
+  const resources = new Map<string, ResourceUsage>();
   let first = Number.POSITIVE_INFINITY;
   let last = Number.NEGATIVE_INFINITY;
 
   for (const entry of entries) {
     const route = normalizeRoute(entry.m, entry.p);
     counts.set(route, (counts.get(route) ?? 0) + 1);
-    if (typeof entry.rem === 'number' && (minRemaining === null || entry.rem < minRemaining)) {
-      minRemaining = entry.rem;
+    // A response without the header (an upload host, an error page) is charged to `core`, the
+    // budget a REST call draws on.
+    const name = entry.res ?? 'core';
+    const usage = resources.get(name) ?? { resource: name, requests: 0, minRemaining: null };
+    usage.requests++;
+    if (typeof entry.rem === 'number' && (usage.minRemaining === null || entry.rem < usage.minRemaining)) {
+      usage.minRemaining = entry.rem;
     }
+    resources.set(name, usage);
     first = Math.min(first, entry.t);
     last = Math.max(last, entry.t);
   }
 
   return {
     total: entries.length,
+    resources: [...resources.values()].sort((a, b) => a.resource.localeCompare(b.resource)),
     rateLimited: entries.filter((entry) => isRateLimited(entry)).length,
-    minRemaining,
+    minRemaining: resources.get('core')?.minRemaining ?? null,
     spanSeconds: entries.length === 0 ? 0 : Math.round((last - first) / 1000),
     routes: [...counts.entries()]
       .map(([route, count]) => ({ route, count }))
@@ -170,7 +204,10 @@ export function renderApiUsageMarkdown(title: string, summary: ApiUsageSummary):
     '',
     `- Requests: **${summary.total}** over ${summary.spanSeconds}s`,
     `- Rate limited: ${summary.rateLimited}`,
-    `- Lowest remaining installation budget seen: ${summary.minRemaining ?? 'n/a'}`,
+    ...summary.resources.map(
+      (usage) =>
+        `- \`${usage.resource}\`: ${usage.requests} requests, lowest remaining budget seen ${usage.minRemaining ?? 'n/a'}`,
+    ),
   ];
   if (summary.malformed > 0) {
     lines.push(`- Unreadable log lines: ${summary.malformed} (the counts are a lower bound)`);
@@ -190,12 +227,17 @@ export function renderApiUsageMarkdown(title: string, summary: ApiUsageSummary):
 
 /**
  * One greppable log line per job, so a whole run can be totalled from its job logs:
- * `github-api-usage job="…" total=… rate_limited=… min_remaining=…`.
+ * `github-api-usage job="…" total=… rate_limited=… min_remaining=…`, where `min_remaining` is the REST
+ * (`core`) budget and any other resource is appended as `<resource>=<requests>`.
  */
 export function renderApiUsageLine(title: string, summary: ApiUsageSummary): string {
   return (
     `github-api-usage job=${JSON.stringify(title)} total=${summary.total} rate_limited=${summary.rateLimited} ` +
-    `min_remaining=${summary.minRemaining ?? 'n/a'}`
+    `min_remaining=${summary.minRemaining ?? 'n/a'}` +
+    summary.resources
+      .filter((usage) => usage.resource !== 'core')
+      .map((usage) => ` ${usage.resource}=${usage.requests}`)
+      .join('')
   );
 }
 
