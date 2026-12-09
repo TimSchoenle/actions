@@ -9,7 +9,7 @@ outside the markers.
 
 Opens or updates a repository issue, updating the previous issue carrying the same identifier.
 
-[actions-common-upsert-issue-v3.0.5](https://github.com/TimSchoenle/actions/releases/tag/actions-common-upsert-issue-v3.0.5) · JavaScript action (node24)
+[actions-common-upsert-issue-v3.0.6](https://github.com/TimSchoenle/actions/releases/tag/actions-common-upsert-issue-v3.0.6) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 A workflow that keeps one state card per repository, per environment or per manifest entry leaves one issue rather than
@@ -32,7 +32,7 @@ issue losing its identity.
 ### Keep one state card per repository
 
 ```yaml
-- uses: TimSchoenle/actions/actions/common/upsert-issue@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-common-upsert-issue-v3.0.5
+- uses: TimSchoenle/actions/actions/common/upsert-issue@actions-common-upsert-issue-v3.0.6 # tag=actions-common-upsert-issue-v3.0.6
   with:
     token: ${{ steps.token.outputs.token }}
     identifier: repo-state-TimSchoenle-TankoVault

@@ -9,7 +9,7 @@ outside the markers.
 
 Configures git with the identity of a GitHub App bot and outputs the bot details.
 
-[actions-common-setup-app-git-identity-v2.0.9](https://github.com/TimSchoenle/actions/releases/tag/actions-common-setup-app-git-identity-v2.0.9) · JavaScript action (node24)
+[actions-common-setup-app-git-identity-v2.0.10](https://github.com/TimSchoenle/actions/releases/tag/actions-common-setup-app-git-identity-v2.0.10) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -44,7 +44,7 @@ jobs:
         with:
           token: ${{ steps.token.outputs.token }}
 
-      - uses: TimSchoenle/actions/actions/common/setup-app-git-identity@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-common-setup-app-git-identity-v2.0.9
+      - uses: TimSchoenle/actions/actions/common/setup-app-git-identity@actions-common-setup-app-git-identity-v2.0.10 # tag=actions-common-setup-app-git-identity-v2.0.10
         with:
           app-slug: ${{ steps.token.outputs.app-slug }}
           token: ${{ steps.token.outputs.token }}

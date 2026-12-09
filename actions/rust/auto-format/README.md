@@ -83,7 +83,7 @@ jobs:
           private-key: ${{ secrets.BOT_PRIVATE_KEY }}
           permission-contents: write
 
-      - uses: TimSchoenle/actions/actions/common/commit-patch@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-common-commit-patch-v3.2.1
+      - uses: TimSchoenle/actions/actions/common/commit-patch@actions-common-commit-patch-v3.2.2 # tag=actions-common-commit-patch-v3.2.2
         with:
           token: ${{ steps.token.outputs.token }}
           artifact_name: rust-auto-format

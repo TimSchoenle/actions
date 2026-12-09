@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.7](https://github.com/TimSchoenle/actions/compare/src-actions-release-publish-build-commit-v2.0.6...src-actions-release-publish-build-commit-v2.0.7) (2026-12-09)
+
+
+### Dependencies
+
+* **deps:** update vitest monorepo to v5.1.2 ([#2375](https://github.com/TimSchoenle/actions/issues/2375)) ([71c54af](https://github.com/TimSchoenle/actions/commit/71c54af61f5c1f5e8f755d2a4db929ceee9f7cc6))
+
 ## [2.0.6](https://github.com/TimSchoenle/actions/compare/src-actions-release-publish-build-commit-v2.0.5...src-actions-release-publish-build-commit-v2.0.6) (2026-12-09)
 
 
