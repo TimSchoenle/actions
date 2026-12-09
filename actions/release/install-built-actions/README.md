@@ -42,7 +42,7 @@ jobs:
         with:
           persist-credentials: false
       # Before any step that runs a local action with a bundle.
-      - uses: TimSchoenle/actions/actions/release/install-built-actions@actions-release-install-built-actions-v1.2.2 # tag=actions-release-install-built-actions-v1.2.2
+      - uses: TimSchoenle/actions/actions/release/install-built-actions@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-release-install-built-actions-v1.2.2
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
@@ -77,7 +77,7 @@ jobs:
         with:
           path: tmp/actions-code
           persist-credentials: false
-      - uses: TimSchoenle/actions/actions/release/install-built-actions@actions-release-install-built-actions-v1.2.2 # tag=actions-release-install-built-actions-v1.2.2
+      - uses: TimSchoenle/actions/actions/release/install-built-actions@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-release-install-built-actions-v1.2.2
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
@@ -164,7 +164,7 @@ A job that runs `step-security/harden-runner` with `egress-policy: block` has to
 - End-to-end tests: [`.github/verify/release-install-built-actions.yaml`](../../../.github/verify/release-install-built-actions.yaml)
 
 <details>
-<summary>Called from 16 files in this repository</summary>
+<summary>Called from 17 files in this repository</summary>
 
 - [`.github/verify/common-commit-patch.yaml`](../../../.github/verify/common-commit-patch.yaml)
 - [`.github/verify/common-download-release-asset.yaml`](../../../.github/verify/common-download-release-asset.yaml)
@@ -172,6 +172,7 @@ A job that runs `step-security/harden-runner` with `egress-policy: block` has to
 - [`.github/verify/common-find-patch.yaml`](../../../.github/verify/common-find-patch.yaml)
 - [`.github/verify/common-generated-files-verdict.yaml`](../../../.github/verify/common-generated-files-verdict.yaml)
 - [`.github/verify/common-prepare-generated-files.yaml`](../../../.github/verify/common-prepare-generated-files.yaml)
+- [`.github/verify/common-rotate-app-token.yaml`](../../../.github/verify/common-rotate-app-token.yaml)
 - [`.github/verify/docker-image-check.yaml`](../../../.github/verify/docker-image-check.yaml)
 - [`.github/verify/helper-verify-branch-name.yaml`](../../../.github/verify/helper-verify-branch-name.yaml)
 - [`.github/verify/java-gradle-auto-spotless.yaml`](../../../.github/verify/java-gradle-auto-spotless.yaml)

@@ -68,11 +68,11 @@ jobs:
 
       # Re-derived here, so the notes files exist in this job.
       - id: plan
-        uses: TimSchoenle/actions/actions/release/plan-release-please@actions-release-plan-release-please-v1.1.7 # tag=actions-release-plan-release-please-v1.1.7
+        uses: TimSchoenle/actions/actions/release/plan-release-please@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-release-plan-release-please-v1.1.7
         with:
           mode: plan
 
-      - uses: TimSchoenle/actions/actions/release/publish-build-commit@actions-release-publish-build-commit-v2.0.6 # tag=actions-release-publish-build-commit-v2.0.6
+      - uses: TimSchoenle/actions/actions/release/publish-build-commit@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-release-publish-build-commit-v2.0.6
         with:
           token: ${{ steps.token.outputs.token }}
           source-sha: ${{ github.sha }}
@@ -129,7 +129,7 @@ jobs:
           releases="$(jq -cn --arg tag "v${VERSION}" --arg notes "$notes" '[{consumerTag: $tag, releaseName: $tag, notesFile: $notes}]')"
           echo "releases=${releases}" >> "$GITHUB_OUTPUT"
 
-      - uses: TimSchoenle/actions/actions/release/publish-build-commit@actions-release-publish-build-commit-v2.0.6 # tag=actions-release-publish-build-commit-v2.0.6
+      - uses: TimSchoenle/actions/actions/release/publish-build-commit@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-release-publish-build-commit-v2.0.6
         with:
           token: ${{ steps.token.outputs.token }}
           source-sha: ${{ github.sha }}

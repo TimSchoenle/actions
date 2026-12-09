@@ -2,7 +2,7 @@
 # precedence. Naming neither uses the example config-schema, which is what every workflow written
 # before bin existed relies on.
 - name: Config contract
-  uses: TimSchoenle/actions/actions/rust/config-contract@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-rust-config-contract-v2.0.9
+  uses: TimSchoenle/actions/actions/rust/config-contract@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-rust-config-contract-v2.0.10
   with:
     # A [[bin]], because other crates link it and the build runs the compiled artefact.
     bin: config-contract

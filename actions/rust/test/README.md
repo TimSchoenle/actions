@@ -35,7 +35,7 @@ jobs:
     permissions:
       contents: read # to fetch code
     steps:
-      - uses: TimSchoenle/actions/actions/rust/test@actions-rust-test-v2.0.7 # tag=actions-rust-test-v2.0.7
+      - uses: TimSchoenle/actions/actions/rust/test@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-rust-test-v2.0.7
 ```
 <!-- /docs:generated usage -->
 
