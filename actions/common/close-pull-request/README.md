@@ -9,7 +9,7 @@ outside the markers.
 
 Closes a pull request
 
-[actions-common-close-pull-request-v2.0.11](https://github.com/TimSchoenle/actions/releases/tag/actions-common-close-pull-request-v2.0.11) · JavaScript action (node24)
+[actions-common-close-pull-request-v2.0.12](https://github.com/TimSchoenle/actions/releases/tag/actions-common-close-pull-request-v2.0.12) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -39,7 +39,7 @@ jobs:
       pull-requests: write # to comment on and close the pull request
     steps:
       - id: close
-        uses: TimSchoenle/actions/actions/common/close-pull-request@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-close-pull-request-v2.0.11
+        uses: TimSchoenle/actions/actions/common/close-pull-request@actions-common-close-pull-request-v2.0.12 # tag=actions-common-close-pull-request-v2.0.12
         with:
           token: ${{ github.token }}
           repository: ${{ github.repository }}

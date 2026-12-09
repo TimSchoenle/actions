@@ -9,7 +9,7 @@ outside the markers.
 
 Posts a CodeRabbit review command on a pull request as a user account, for repositories CodeRabbit no longer reviews automatically. Skips drafts, closed pull requests, forks and bot authors, and refuses a token that is not a user token. On a schedule, it can instead ask again on every open pull request CodeRabbit turned down on its review allowance once the cooldown has passed.
 
-[actions-maintenance-trigger-coderabbit-review-v3.0.0](https://github.com/TimSchoenle/actions/releases/tag/actions-maintenance-trigger-coderabbit-review-v3.0.0) · JavaScript action (node24)
+[actions-maintenance-trigger-coderabbit-review-v3.1.0](https://github.com/TimSchoenle/actions/releases/tag/actions-maintenance-trigger-coderabbit-review-v3.1.0) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 CodeRabbit does not review public repositories with fewer than 10 stars on its own. On every pull request it posts
@@ -65,7 +65,7 @@ jobs:
       deployment: false
     permissions: {}
     steps:
-      - uses: TimSchoenle/actions/actions/maintenance/trigger-coderabbit-review@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-maintenance-trigger-coderabbit-review-v3.0.0
+      - uses: TimSchoenle/actions/actions/maintenance/trigger-coderabbit-review@actions-maintenance-trigger-coderabbit-review-v3.1.0 # tag=actions-maintenance-trigger-coderabbit-review-v3.1.0
         with:
           token: ${{ secrets.CODERABBIT_TRIGGER_TOKEN }}
 ```
@@ -110,7 +110,7 @@ jobs:
       deployment: false
     permissions: {}
     steps:
-      - uses: TimSchoenle/actions/actions/maintenance/trigger-coderabbit-review@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-maintenance-trigger-coderabbit-review-v3.0.0
+      - uses: TimSchoenle/actions/actions/maintenance/trigger-coderabbit-review@actions-maintenance-trigger-coderabbit-review-v3.1.0 # tag=actions-maintenance-trigger-coderabbit-review-v3.1.0
         with:
           token: ${{ secrets.CODERABBIT_TRIGGER_TOKEN }}
 ```
@@ -146,7 +146,7 @@ jobs:
       deployment: false
     permissions: {}
     steps:
-      - uses: TimSchoenle/actions/actions/maintenance/trigger-coderabbit-review@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-maintenance-trigger-coderabbit-review-v3.0.0
+      - uses: TimSchoenle/actions/actions/maintenance/trigger-coderabbit-review@actions-maintenance-trigger-coderabbit-review-v3.1.0 # tag=actions-maintenance-trigger-coderabbit-review-v3.1.0
         with:
           token: ${{ secrets.CODERABBIT_TRIGGER_TOKEN }}
           retry_rate_limited: 'true'
