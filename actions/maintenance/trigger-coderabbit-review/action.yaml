@@ -1,5 +1,5 @@
 name: 'Maintenance Trigger-coderabbit-review'
-description: 'Posts a CodeRabbit review command on a pull request as a user account, for repositories CodeRabbit no longer reviews automatically. Skips drafts, closed pull requests, forks and bot authors, and refuses a token that is not a user token.'
+description: 'Posts a CodeRabbit review command on a pull request as a user account, for repositories CodeRabbit no longer reviews automatically. Skips drafts, closed pull requests, forks and bot authors, and refuses a token that is not a user token. On a schedule, it can instead ask again on every open pull request CodeRabbit turned down on its review allowance once the cooldown has passed.'
 
 inputs:
   token:
@@ -37,6 +37,14 @@ inputs:
     description: 'Skip when CodeRabbit already submitted a review on the head commit, or when a command this action posted for the head commit is still unanswered or was carried out. A command CodeRabbit answered with "Action not completed", such as a rate-limited one, is posted again on the next run. Only the latest 100 comments and reviews are read.'
     required: false
     default: 'true'
+  retry_rate_limited:
+    description: 'Instead of one pull request, go through every open pull request into base_branch (the default branch when empty) and post the command again on those where CodeRabbit turned a review down on its review allowance and the cooldown it named, plus one minute, has passed. Meant for a scheduled job; pr_url must be empty. Every other skip rule applies as for a single pull request. See Retrying rate-limited reviews below.'
+    required: false
+    default: 'false'
+  max_retries:
+    description: 'With retry_rate_limited, at most this many pull requests get the command per run, those whose cooldown ended first. CodeRabbit usually frees one review at a time, so a higher number mostly earns more rate-limit replies.'
+    required: false
+    default: '1'
   collapse_outdated:
     description: 'After posting, collapse as outdated the earlier commands this action posted and every CodeRabbit reply to a review command, so the pull request shows only the latest. A comment that cannot be collapsed is reported as a warning and does not fail the step.'
     required: false
@@ -44,13 +52,15 @@ inputs:
 
 outputs:
   triggered:
-    description: '"true" when the command was posted, "false" when the pull request was skipped.'
+    description: '"true" when the command was posted, "false" when the pull request was skipped. With retry_rate_limited, "true" when it was posted on at least one pull request.'
   skip_reason:
-    description: 'Why the pull request was skipped. Empty when the command was posted. In a workflow_run job the run is checked first: not-pull-request (it was not started by a pull_request event), fork (it ran on a branch of another repository), no-pull-request (it belongs to no pull request into base_branch whose head is the commit it ran on). The pull request is checked next: closed, other-base (it targets another branch than base_branch), outdated (its head moved after the triggering run), draft, fork (only with reject_forks), bot-author, skipped-author, then with skip_duplicates already-reviewed (CodeRabbit reviewed the head commit) and already-requested (a command for the head commit is pending or was carried out). The first rule that applies is reported.'
+    description: 'Why the pull request was skipped. Empty when the command was posted. In a workflow_run job the run is checked first: not-pull-request (it was not started by a pull_request event), fork (it ran on a branch of another repository), no-pull-request (it belongs to no pull request into base_branch whose head is the commit it ran on). The pull request is checked next: closed, other-base (it targets another branch than base_branch), outdated (its head moved after the triggering run), draft, fork (only with reject_forks), bot-author, skipped-author, then with skip_duplicates already-reviewed (CodeRabbit reviewed the head commit) and already-requested (a command for the head commit is pending or was carried out). The first rule that applies is reported. Empty with retry_rate_limited, which logs the reason for each pull request instead.'
   comment_url:
-    description: 'URL of the posted comment. Empty when the pull request was skipped.'
+    description: 'URL of the posted comment. Empty when the pull request was skipped. With retry_rate_limited, the URLs of every posted comment, one per line.'
   collapsed_comments:
-    description: 'How many outdated comments were collapsed. "0" when the pull request was skipped.'
+    description: 'How many outdated comments were collapsed. "0" when the pull request was skipped. With retry_rate_limited, the total over every pull request.'
+  retried_pull_requests:
+    description: 'With retry_rate_limited, JSON array of the numbers of the pull requests the command was posted on, e.g. "[12]". "[]" otherwise.'
 
 runs:
   using: 'node24'

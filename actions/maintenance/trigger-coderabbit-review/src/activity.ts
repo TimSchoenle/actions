@@ -31,6 +31,8 @@ export interface ActivityReview {
   /** The commit the review was submitted on, or empty when GitHub no longer has it. */
   commitSha: string;
   body: string;
+  /** ISO 8601 timestamp of the submission, or empty for a review that is still pending. */
+  submittedAt: string;
 }
 
 /** The most recent comments and reviews of a pull request. */
@@ -49,6 +51,18 @@ const MARKER = /<!-- trigger-coderabbit-review head=([0-9a-f]{40}|[0-9a-f]{64}) 
 const COMMAND_REPLY = '<!-- CodeRabbit review command invocation:';
 /** The summary of a reply to a command CodeRabbit did not carry out, such as a rate-limited one. */
 const NOT_COMPLETED = '<summary>Action not completed</summary>';
+/** A command reply carries this when the command failed on the review allowance. */
+const RATE_LIMITED_REPLY = /\bReview rate limited\b/i;
+/** CodeRabbit puts this in its summary comment while an automatic review is held back by the allowance. */
+const RATE_LIMITED_SUMMARY = '<!-- This is an auto-generated comment: rate limited by coderabbit.ai -->';
+/**
+ * The cooldown CodeRabbit names, in a command reply ("More included reviews will be available in 31
+ * minutes.") or in its summary comment ("Next included review available in 30 minutes.").
+ */
+const COOLDOWN = /(?:more included reviews will be available|next included review available) in ([^.]+)\./i;
+const DURATION_PART = /(\d+)\s*(second|minute|hour|day)s?/gi;
+const DURATION_SEPARATOR = /^(?:\s|,|and)*$/i;
+const UNIT_MS: Record<string, number> = { day: 86_400_000, hour: 3_600_000, minute: 60_000, second: 1000 };
 
 /**
  * The comment body for `command` on `headSha`: the command on its own line, then the marker.
@@ -78,6 +92,26 @@ function isCommandReply(comment: ActivityComment): boolean {
   return isCodeRabbit(comment) && comment.body.includes(COMMAND_REPLY);
 }
 
+/** Whether the comment is a CodeRabbit reply to a command it did not carry out. */
+function isFailedCommandReply(comment: ActivityComment): boolean {
+  return isCommandReply(comment) && comment.body.includes(NOT_COMPLETED);
+}
+
+/**
+ * Whether the comment is CodeRabbit saying the review allowance is used up: a failed command reply
+ * that names the rate limit, or the summary comment while it carries the rate-limit marker.
+ */
+function isRateLimitNotice(comment: ActivityComment): boolean {
+  if (!isCodeRabbit(comment)) {
+    return false;
+  }
+
+  return (
+    (isFailedCommandReply(comment) && RATE_LIMITED_REPLY.test(comment.body)) ||
+    comment.body.includes(RATE_LIMITED_SUMMARY)
+  );
+}
+
 /** Whether the comment is a command this action posted as `actor`. */
 function isOwnMarkedComment(comment: ActivityComment, actor: string): boolean {
   // GraphQL drops the `[bot]` suffix, so an app named like the actor must not pass as the actor.
@@ -94,8 +128,8 @@ function isOwnMarkedComment(comment: ActivityComment, actor: string): boolean {
  * - `already-reviewed`: CodeRabbit submitted a review with a body on that commit. Its replies in
  *   review threads are reviews too, but with an empty body, and do not count.
  * - `already-requested`: `actor` already posted a marked command for that commit, and CodeRabbit
- *   has not answered any command with "Action not completed" since. A rate-limited or refused
- *   request is asked again on the next run. A reply counts by its last edit, so one CodeRabbit
+ *   has not answered any command with "Action not completed", nor put a rate-limit notice in its
+ *   summary comment, since. A rate-limited or refused request is asked again on the next run. A reply counts by its last edit, so one CodeRabbit
  *   rewrote after the request counts too, and timestamps in the same second count as after,
  *   since GitHub records only whole seconds.
  */
@@ -117,7 +151,7 @@ export function duplicateReason(activity: ReviewActivity, headSha: string, actor
   }
 
   const failedSince = activity.comments.some(
-    (comment) => isCommandReply(comment) && comment.body.includes(NOT_COMPLETED) && comment.updatedAt >= latestRequest,
+    (comment) => (isFailedCommandReply(comment) || isRateLimitNotice(comment)) && comment.updatedAt >= latestRequest,
   );
 
   return failedSince ? undefined : 'already-requested';
@@ -131,4 +165,75 @@ export function outdatedComments(activity: ReviewActivity, actor: string): strin
   return activity.comments
     .filter((comment) => !comment.isMinimized && (isOwnMarkedComment(comment, actor) || isCommandReply(comment)))
     .map((comment) => comment.nodeId);
+}
+
+/**
+ * The duration in a CodeRabbit cooldown phrase such as "31 minutes", "30 seconds" or "1 hour and 5
+ * minutes", in milliseconds, or `undefined` when the phrase holds anything else.
+ */
+export function parseCooldown(phrase: string): number | undefined {
+  let total = 0;
+  let parts = 0;
+  let end = 0;
+
+  for (const match of phrase.matchAll(DURATION_PART)) {
+    if (!DURATION_SEPARATOR.test(phrase.slice(end, match.index))) {
+      return undefined;
+    }
+    total += Number(match[1]) * (UNIT_MS[(match[2] ?? '').toLowerCase()] ?? Number.NaN);
+    parts += 1;
+    end = match.index + match[0].length;
+  }
+
+  if (parts === 0 || !DURATION_SEPARATOR.test(phrase.slice(end)) || !Number.isSafeInteger(total)) {
+    return undefined;
+  }
+
+  return total;
+}
+
+/** The latest rate-limit notice of CodeRabbit that nothing it did afterwards has settled. */
+export interface RateLimitNotice {
+  /** ISO 8601 timestamp of the notice's last edit, which the cooldown counts from. */
+  noticedAt: string;
+  /** The cooldown the notice names, in milliseconds, or `undefined` when it names none this action can read. */
+  cooldownMs: number | undefined;
+}
+
+/**
+ * The rate-limit notice still standing on the pull request, or `undefined` when there is none.
+ *
+ * The latest notice by last edit counts. It is settled, and `undefined` is returned, when CodeRabbit
+ * afterwards submitted a review with a body or answered a command without "Action not completed".
+ * The cooldown counts from the notice's last edit: CodeRabbit rewrites its summary comment for other
+ * reasons too, which can only make the wait longer than the one it named, never shorter.
+ */
+export function standingRateLimit(activity: ReviewActivity): RateLimitNotice | undefined {
+  const notice = activity.comments
+    .filter((comment) => isRateLimitNotice(comment))
+    .sort((left, right) => left.updatedAt.localeCompare(right.updatedAt))
+    .at(-1);
+
+  if (notice === undefined) {
+    return undefined;
+  }
+
+  const reviewedSince = activity.reviews.some(
+    (review) =>
+      isCodeRabbit(review) &&
+      review.body.trim() !== '' &&
+      review.submittedAt !== '' &&
+      review.submittedAt > notice.updatedAt,
+  );
+  const performedSince = activity.comments.some(
+    (comment) => isCommandReply(comment) && !isFailedCommandReply(comment) && comment.createdAt > notice.updatedAt,
+  );
+
+  if (reviewedSince || performedSince) {
+    return undefined;
+  }
+
+  const phrase = COOLDOWN.exec(notice.body)?.[1];
+
+  return { cooldownMs: phrase === undefined ? undefined : parseCooldown(phrase), noticedAt: notice.updatedAt };
 }

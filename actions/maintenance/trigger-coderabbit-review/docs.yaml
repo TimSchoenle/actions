@@ -6,10 +6,12 @@ permissions:
 
 egress:
   - endpoint: api.github.com:443
-    for: the REST calls that check the token, read the pull request and post the comment
+    for: the REST and GraphQL calls that check the token, read the pull requests and their comments, and post the comment
 
 examples:
   - title: Review after the Generate workflow (.github/workflows/coderabbit-review.yaml)
     file: examples/coderabbit-review.yaml
   - title: Or review after a request workflow (.github/workflows/coderabbit-review.yaml)
     file: examples/coderabbit-review-request.yaml
+  - title: Retry rate-limited reviews on a schedule (.github/workflows/coderabbit-retry.yaml)
+    file: examples/coderabbit-retry.yaml
