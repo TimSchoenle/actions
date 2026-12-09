@@ -116,7 +116,7 @@ runs:
 
     - name: Install terrace-contract
       id: setup
-      uses: TimSchoenle/actions/actions/terrace/setup@0103074813f9108bc51142caa830d66809db4c06 # tag=actions-terrace-setup-v4.0.6
+      uses: TimSchoenle/actions/actions/terrace/setup@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-terrace-setup-v4.0.8
       with:
         version: ${{ inputs.version }}
         working_directory: ${{ inputs.working_directory }}
