@@ -9,7 +9,7 @@ outside the markers.
 
 Downloads a release/build-actions artifact by ID, verifies every file against the manifest hash the build job published, and copies the bundles into a checkout, so the actions there run on bundles built from that commit.
 
-[actions-release-install-built-actions-v1.2.2](https://github.com/TimSchoenle/actions/releases/tag/actions-release-install-built-actions-v1.2.2) · Composite action
+[actions-release-install-built-actions-v1.3.0](https://github.com/TimSchoenle/actions/releases/tag/actions-release-install-built-actions-v1.3.0) · Composite action
 <!-- /docs:generated header -->
 
 The second half of [`release/build-actions`](../build-actions): run it after the checkout and before any step that
@@ -42,7 +42,7 @@ jobs:
         with:
           persist-credentials: false
       # Before any step that runs a local action with a bundle.
-      - uses: TimSchoenle/actions/actions/release/install-built-actions@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-release-install-built-actions-v1.2.2
+      - uses: TimSchoenle/actions/actions/release/install-built-actions@actions-release-install-built-actions-v1.3.0 # tag=actions-release-install-built-actions-v1.3.0
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
@@ -77,7 +77,7 @@ jobs:
         with:
           path: tmp/actions-code
           persist-credentials: false
-      - uses: TimSchoenle/actions/actions/release/install-built-actions@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-release-install-built-actions-v1.2.2
+      - uses: TimSchoenle/actions/actions/release/install-built-actions@actions-release-install-built-actions-v1.3.0 # tag=actions-release-install-built-actions-v1.3.0
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}

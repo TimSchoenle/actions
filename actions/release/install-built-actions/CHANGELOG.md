@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/TimSchoenle/actions/compare/src-actions-release-install-built-actions-v1.2.2...src-actions-release-install-built-actions-v1.3.0) (2026-12-09)
+
+
+### Features
+
+* **common-rotate-app-token:** pick the token from whichever App has the most budget ([#2423](https://github.com/TimSchoenle/actions/issues/2423)) ([971fdb2](https://github.com/TimSchoenle/actions/commit/971fdb2b6cd93b0ec95db49dd46a420bca3630d1))
+
 ## [1.2.2](https://github.com/TimSchoenle/actions/compare/src-actions-release-install-built-actions-v1.2.1...src-actions-release-install-built-actions-v1.2.2) (2026-12-09)
 
 
