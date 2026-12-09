@@ -149,6 +149,16 @@ export class ScratchRepo {
   private readonly pullRequests = new Set<number>();
   private readonly issues = new Set<number>();
   private readonly tags = new Set<string>();
+  /**
+   * The default branch and the commit it pointed at when first read, kept for the instance's life.
+   *
+   * Every `createBranch` without a commit branches from it, and reading it each time cost two of the
+   * six requests a branch fixture takes, on a token whose hourly budget the whole Verify run shares.
+   * The scratch repository's default branch does not move during a run; `commitFile` on it drops the
+   * cached commit all the same, so a case that does move it branches from where it moved to.
+   */
+  private defaultBranchName: Promise<string> | undefined;
+  private defaultHead: Promise<string | undefined> | undefined;
 
   private constructor(
     private readonly scope: string,
@@ -401,9 +411,35 @@ export class ScratchRepo {
 
   /** The repository's default branch, which is what most actions resolve a base against. */
   async defaultBranch(): Promise<string> {
-    const { data } = await this.octokit.rest.repos.get({ owner: this.owner, repo: this.repo });
+    this.defaultBranchName ??= this.octokit.rest.repos
+      .get({ owner: this.owner, repo: this.repo })
+      .then(({ data }) => data.default_branch);
 
-    return data.default_branch;
+    try {
+      return await this.defaultBranchName;
+    } catch (error) {
+      // A failed read is not worth remembering: the next call asks again.
+      this.defaultBranchName = undefined;
+      throw error;
+    }
+  }
+
+  /** The commit the default branch points at, read once; see {@link defaultHead}. */
+  private async defaultBranchHead(): Promise<string | undefined> {
+    this.defaultHead ??= this.defaultBranch().then(async (branch) => this.refSha(branch));
+
+    try {
+      const head = await this.defaultHead;
+
+      if (head === undefined) {
+        this.defaultHead = undefined;
+      }
+
+      return head;
+    } catch (error) {
+      this.defaultHead = undefined;
+      throw error;
+    }
   }
 
   /**
@@ -463,7 +499,7 @@ export class ScratchRepo {
    * the very code it is asserting on cannot distinguish a correct result from two matching bugs.
    */
   async createBranch(branch: string, sha?: string): Promise<string> {
-    const head = sha ?? (await this.refSha(await this.defaultBranch()));
+    const head = sha ?? (await this.defaultBranchHead());
 
     if (head === undefined) {
       throw new E2eConfigurationError(`${this.repository} has no default branch to branch from.`);
@@ -538,6 +574,10 @@ export class ScratchRepo {
 
     if (sha === undefined) {
       throw new E2eConfigurationError(`GitHub returned no commit SHA for ${filePath} on ${branch}.`);
+    }
+
+    if (this.defaultBranchName !== undefined && branch === (await this.defaultBranch())) {
+      this.defaultHead = undefined;
     }
 
     await this.headOf(branch, sha);
