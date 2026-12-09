@@ -183,9 +183,21 @@ describe('e2eGroupJob', () => {
     expect(job).toContain('bun run e2e "${directories[@]}"');
   });
 
+  it('takes the token from whichever test App has the most budget, and its slug from that App', () => {
+    expect(job).toContain('rotate-app-token@');
+    expect(job).toContain(
+      '${{ secrets.ACTIONS_TEST_BOT_APP_ID }}\n            ${{ secrets.ACTIONS_TEST_BOT2_APP_ID }}',
+    );
+    expect(job).toContain(
+      '${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}\n            ${{ secrets.ACTIONS_TEST_BOT2_PRIVATE_KEY }}',
+    );
+    expect(job).toContain('E2E_APP_SLUG: ${{ steps.token.outputs.app_slug }}');
+    expect(job).not.toContain('create-github-app-token@');
+  });
+
   it('mints one explicitly scoped token, and allows no registry', () => {
     expect(job.match(/- name: Generate Token\n/g)).toHaveLength(1);
-    expect(job).toContain('permission-contents: write');
+    expect(job).toContain('permissions: |\n            contents: write\n');
     expect(job).not.toContain('registry.npmjs.org');
     expect(job).not.toContain('bun/setup-cached@');
     expect(job).toContain('fail-on-cache-miss: true');
@@ -213,6 +225,16 @@ describe('e2eGroupJob', () => {
     const [approve] = e2eGroups([APPROVE]);
     expect(job).not.toContain('Generate Secondary Token');
     expect(e2eGroupJob(approve!, [])).toContain('Generate Secondary Token');
+  });
+
+  it('keeps the first App for the primary token of a group with a second identity, so the two differ', () => {
+    const [approve] = e2eGroups([APPROVE]);
+    const approveJob = e2eGroupJob(approve!, []);
+
+    expect(approveJob).not.toContain('rotate-app-token@');
+    expect(approveJob).toContain('client-id: ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}');
+    expect(approveJob).toContain('client-id: ${{ secrets.ACTIONS_TEST_BOT2_APP_ID }}');
+    expect(approveJob).toContain('E2E_APP_SLUG: ${{ steps.token.outputs.app-slug }}');
   });
 });
 
