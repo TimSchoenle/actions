@@ -459,6 +459,19 @@
         "vitest": "5.1.1",
       },
     },
+    "actions/maintenance/rerun-rate-limited": {
+      "name": "actions-maintenance-rerun-rate-limited",
+      "version": "1.0.0",
+      "dependencies": {
+        "actions-util": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/node": "26.6.7",
+        "@typescript/native": "npm:typescript@7.0.2",
+        "actions-e2e": "workspace:*",
+        "vitest": "5.1.1",
+      },
+    },
     "actions/maintenance/timed-auto-merge": {
       "name": "actions-maintenance-timed-auto-merge",
       "version": "1.0.0",
@@ -1055,6 +1068,8 @@
     "actions-maintenance-auto-rebase": ["actions-maintenance-auto-rebase@workspace:actions/maintenance/auto-rebase"],
 
     "actions-maintenance-ensure-actions-are-executed": ["actions-maintenance-ensure-actions-are-executed@workspace:actions/maintenance/ensure-actions-are-executed"],
+
+    "actions-maintenance-rerun-rate-limited": ["actions-maintenance-rerun-rate-limited@workspace:actions/maintenance/rerun-rate-limited"],
 
     "actions-maintenance-timed-auto-merge": ["actions-maintenance-timed-auto-merge@workspace:actions/maintenance/timed-auto-merge"],
 
