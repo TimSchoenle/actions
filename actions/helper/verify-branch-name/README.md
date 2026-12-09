@@ -9,7 +9,7 @@ outside the markers.
 
 Verify the head branch of a pull request matches a pattern and check whether it comes from a fork
 
-[actions-helper-verify-branch-name-v3.0.5](https://github.com/TimSchoenle/actions/releases/tag/actions-helper-verify-branch-name-v3.0.5) · JavaScript action (node24)
+[actions-helper-verify-branch-name-v3.0.6](https://github.com/TimSchoenle/actions/releases/tag/actions-helper-verify-branch-name-v3.0.6) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -36,7 +36,7 @@ jobs:
       # Reads the branch and both repositories from the pull_request payload, so it needs no checkout.
       # A fork's branch fails the check even when its name matches.
       - id: branch
-        uses: TimSchoenle/actions/actions/helper/verify-branch-name@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-helper-verify-branch-name-v3.0.5
+        uses: TimSchoenle/actions/actions/helper/verify-branch-name@actions-helper-verify-branch-name-v3.0.6 # tag=actions-helper-verify-branch-name-v3.0.6
         with:
           branch_pattern: '^release-please--branches--.*$'
 

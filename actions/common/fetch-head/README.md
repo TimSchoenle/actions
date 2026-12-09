@@ -9,14 +9,14 @@ outside the markers.
 
 Fetches one commit into an empty repository and points HEAD at it without checking anything out, for steps that read only git objects.
 
-[actions-common-fetch-head-v2.1.2](https://github.com/TimSchoenle/actions/releases/tag/actions-common-fetch-head-v2.1.2) · JavaScript action (node24)
+[actions-common-fetch-head-v2.1.3](https://github.com/TimSchoenle/actions/releases/tag/actions-common-fetch-head-v2.1.3) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
 ## Usage
 
 ```yaml
-- uses: TimSchoenle/actions/actions/common/fetch-head@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-common-fetch-head-v2.1.2
+- uses: TimSchoenle/actions/actions/common/fetch-head@actions-common-fetch-head-v2.1.3 # tag=actions-common-fetch-head-v2.1.3
   with:
     sha: # required, see Inputs
 ```

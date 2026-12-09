@@ -9,7 +9,7 @@ outside the markers.
 
 A action to render a Handlebars template file to an output file from a JSON map of variables, deterministically
 
-[actions-common-render-template-v3.0.10](https://github.com/TimSchoenle/actions/releases/tag/actions-common-render-template-v3.0.10) · JavaScript action (node24)
+[actions-common-render-template-v3.0.11](https://github.com/TimSchoenle/actions/releases/tag/actions-common-render-template-v3.0.11) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 The template language is [Handlebars](https://handlebarsjs.com/). The action is built for generated documentation, with
@@ -26,7 +26,7 @@ on every run.
 ### Generate a file
 
 ```yaml
-- uses: TimSchoenle/actions/actions/common/render-template@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-common-render-template-v3.0.10
+- uses: TimSchoenle/actions/actions/common/render-template@actions-common-render-template-v3.0.11 # tag=actions-common-render-template-v3.0.11
   id: render
   with:
     template: docs/README.hbs
@@ -41,7 +41,7 @@ on every run.
         ]
       }
 
-- uses: TimSchoenle/actions/actions/common/commit-changes@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-common-commit-changes-v3.1.5
+- uses: TimSchoenle/actions/actions/common/commit-changes@actions-common-commit-changes-v3.1.6 # tag=actions-common-commit-changes-v3.1.6
   if: steps.render.outputs.changed == 'true'
   with:
     # A GitHub App installation token, so the commit is verified.
@@ -53,7 +53,7 @@ on every run.
 
 ```yaml
 # A CI gate: writes nothing and fails when README.md is missing or stale.
-- uses: TimSchoenle/actions/actions/common/render-template@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-common-render-template-v3.0.10
+- uses: TimSchoenle/actions/actions/common/render-template@actions-common-render-template-v3.0.11 # tag=actions-common-render-template-v3.0.11
   with:
     template: docs/README.hbs
     output: README.md
