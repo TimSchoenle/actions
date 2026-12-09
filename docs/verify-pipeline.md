@@ -90,7 +90,9 @@ A target whose only job is its suite has no shard.
 A group job with a token records the GitHub API requests its cases and the actions they spawn
 make: `packages/e2e/src/api-usage-recorder.mjs` appends one line per response from the API host (and
 `uploads.github.com`) to `GITHUB_API_USAGE_LOG`, and the `Report GitHub API Usage` step writes a
-per-route table to the step summary and one `github-api-usage job="…" total=…` line to the log. Every
+per-route table to the step summary and one `github-api-usage job="…" total=…` line to the log,
+followed by one `github-api-usage-route job="…" count=… route="…"` line per frequent route, since the
+step summary cannot be read back through the REST API. Every
 token comes from the same App installation, whose hourly budget all concurrent runs share, so usage is
 counted per request rather than read off `x-ratelimit-used` before and after. The counts are a lower
 bound: a request that fails before its response headers arrive is not recorded, a process whose log
@@ -174,11 +176,23 @@ A newer run cancels an older one only on `pull_request`. A push run on `main` or
 branch runs to completion, so a cancelled run cannot strand scratch refs or kill the install job
 that seeds the cache.
 
-A change to the planner (`scripts/lib/verify/affected.ts`, `merged-head.ts`, `plan-step.ts`,
+A change to the planner (`scripts/lib/verify/affected.ts`, `lockfile.ts`, `merged-head.ts`, `plan-step.ts`,
 `target-inputs.ts` or `scripts/verify-plan.ts`) selects every target. A diff git cannot compute, or a base plan git cannot
 read, selects every target. Changed names are read with `git diff -z`, so a name
 with a non-ASCII character or a leading space matches its inputs as committed.
 `**/CHANGELOG.md` and each action's top-level `README.md` select nothing.
+
+`bun.lock` and the root `package.json` are inputs of every target that builds or runs end-to-end
+cases, but `lockfile.ts` narrows them. A `bun.lock` change selects a target only when a package whose
+lock entry changed lies in the dependency closure of the workspaces among its inputs, on the base or
+the head side: their `dependencies`, `optionalDependencies` and `peerDependencies`, transitively, and
+also the `devDependencies` of `packages/e2e` and of the target's own action when it has cases, since
+those run the case files. A root `package.json` change that touches only its dependency maps defers to
+that analysis. `@types/*` packages count for no target: bun strips types, and Lint & Test type-checks. So a
+devDependency bump such as eslint selects no suite, while a vitest bump still
+selects every suite. A lockfile that does not parse, or a change to any of its top-level keys other
+than `workspaces` and `packages`, selects as a whole file. The root workspace's own dependencies count
+for no target: they serve the repository's scripts, which no target's jobs import.
 
 ## Limits
 

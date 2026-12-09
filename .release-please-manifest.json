@@ -62,5 +62,6 @@
   "actions/release/publish-build-commit": "2.0.5",
   "actions/rust/cargo-deny-prune": "1.3.0",
   "actions/common/prepare-generated-files": "1.1.0",
-  "actions/common/commit-prepared-files": "1.1.0"
+  "actions/common/commit-prepared-files": "1.1.0",
+  "actions/maintenance/rerun-rate-limited": "1.1.0"
 }

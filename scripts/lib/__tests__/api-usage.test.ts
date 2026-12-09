@@ -8,6 +8,7 @@ import {
   normalizeRoute,
   renderApiUsageLine,
   renderApiUsageMarkdown,
+  renderApiUsageRouteLines,
   reportApiUsage,
   summarizeApiUsage,
 } from '../api-usage.js';
@@ -144,10 +145,29 @@ describe('renderApiUsageMarkdown', () => {
   });
 });
 
+describe('renderApiUsageRouteLines', () => {
+  it('logs the most frequent routes first, capped like the summary table', () => {
+    const log = [
+      ...Array.from({ length: 17 }, (_, index) => line({ p: `/route-${String(index).padStart(2, '0')}` })),
+      line({ m: 'POST', p: '/route-16' }),
+      line({ m: 'POST', p: '/route-16' }),
+    ].join('\n');
+
+    const lines = renderApiUsageRouteLines('E2E', summarizeApiUsage(log));
+
+    expect(lines).toHaveLength(15);
+    expect(lines[0]).toBe('github-api-usage-route job="E2E" count=2 route="POST /route-16"');
+  });
+
+  it('logs nothing for a job without requests', () => {
+    expect(renderApiUsageRouteLines('E2E', summarizeApiUsage(''))).toEqual([]);
+  });
+});
+
 describe('reportApiUsage', () => {
   const scratch = (): string => fs.mkdtempSync(path.join(os.tmpdir(), 'api-usage-'));
 
-  it('reads the log, appends to the step summary and returns the log line', () => {
+  it('reads the log, appends to the step summary and returns the totals and route lines', () => {
     const directory = scratch();
     const log = path.join(directory, 'usage.jsonl');
     const stepSummary = path.join(directory, 'summary.md');
@@ -159,7 +179,12 @@ describe('reportApiUsage', () => {
       GITHUB_STEP_SUMMARY: stepSummary,
     });
 
-    expect(result).toBe('github-api-usage job="E2E" total=2 rate_limited=1 min_remaining=4999');
+    expect(result).toBe(
+      [
+        'github-api-usage job="E2E" total=2 rate_limited=1 min_remaining=4999',
+        'github-api-usage-route job="E2E" count=2 route="GET /repos/:owner/:repo"',
+      ].join('\n'),
+    );
     expect(fs.readFileSync(stepSummary, 'utf8')).toContain('### GitHub API usage: E2E');
   });
 

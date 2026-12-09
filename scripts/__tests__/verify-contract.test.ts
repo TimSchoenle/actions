@@ -94,6 +94,11 @@ const NARROWER_TOKEN_SUITES: Record<string, { missing: string[]; reason: string 
     missing: ['actions: read (input token)', 'actions: write (input token)'],
     reason: 'every case stops before the cache API, so the suite runs on metadata: read and never deletes a cache',
   },
+  'actions/maintenance/rerun-rate-limited': {
+    missing: ['actions: read (input token)', 'checks: read (input token)', 'actions: write (input token)'],
+    reason:
+      'every case stops at validation, the budget gate or the refused run listing, so the suite runs on metadata: read and never re-runs a workflow',
+  },
 };
 
 /** Parses a YAML file, naming it in the error a syntax mistake would otherwise throw anonymously. */

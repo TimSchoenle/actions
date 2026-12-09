@@ -1,7 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["github>TimSchoenle/actions//configs/renovate/default"],
-  "description": "ignorePaths replaces the list :ignoreModulesAndTests sets through config:best-practices; it is not mergeable. That list ignores **/examples/**, which holds the README example workflows, and **/test/** and **/tests/**, which hold the published actions actions/rust/test and actions/test/setup-e2e. A contract test in scripts/__tests__ fails an example this list ignores.",
+  "description": "rebaseWhen overrides the preset's behind-base-branch: with updateNotScheduled every push to main made Renovate rebase every open pull request at once, and each rebase starts a full Verify run against the one end-to-end App installation's hourly API budget, which a burst of them exhausts. The maintenance auto-rebase workflow brings only the next auto-merging pull request up to date, so Renovate needs to rebase only a branch that conflicts. ignorePaths replaces the list :ignoreModulesAndTests sets through config:best-practices; it is not mergeable. That list ignores **/examples/**, which holds the README example workflows, and **/test/** and **/tests/**, which hold the published actions actions/rust/test and actions/test/setup-e2e. A contract test in scripts/__tests__ fails an example this list ignores.",
+  "rebaseWhen": "conflicted",
   "ignorePaths": [
     "**/node_modules/**",
     "**/bower_components/**",
