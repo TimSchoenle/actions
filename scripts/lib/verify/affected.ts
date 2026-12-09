@@ -199,23 +199,28 @@ export function jobChanges(current: PlanFile, base: PlanFile | undefined): JobCh
  * A target runs when the event allows it and either a changed file, outside {@link PlanFile.ignore},
  * lies in one of its inputs or in a global input, or its jobs changed ({@link jobChanges}).
  * `schedule` runs the scheduled targets and `workflow_dispatch` every target, whatever changed; so do
- * `all` changed files and `all` job changes.
+ * `all` changed files and `all` job changes. `unaffected` drops a changed input file for one target,
+ * as `lockfile.ts` does for a `bun.lock` change that reaches none of the target's dependencies.
  */
 export function selectTargets(
   plan: PlanFile,
   event: PlanEvent,
   changed: ChangedFiles,
   changedJobs: JobChanges = new Set(),
+  unaffected: (target: PlannedTarget, file: string) => boolean = () => false,
 ): PlanResult {
   const relevant =
     changed === 'all' ? 'all' : changed.filter((file) => !plan.ignore.some((pattern) => matchesGlob(pattern, file)));
-  const touches = (inputs: readonly string[]): boolean =>
-    relevant === 'all' || relevant.some((file) => inputs.some((input) => isWithin(input, file)));
+  const touches = (inputs: readonly string[], target?: PlannedTarget): boolean =>
+    relevant === 'all' ||
+    relevant.some(
+      (file) => inputs.some((input) => isWithin(input, file)) && (target === undefined || !unaffected(target, file)),
+    );
   const jobsChanged = (id: string): boolean => changedJobs === 'all' || changedJobs.has(id);
   const everything = runsRegardlessOfChanges(event) || touches(plan.global);
 
   const selected = plan.targets.filter(
-    (target) => eventAllows(target, event) && (everything || jobsChanged(target.id) || touches(target.inputs)),
+    (target) => eventAllows(target, event) && (everything || jobsChanged(target.id) || touches(target.inputs, target)),
   );
 
   const e2e: Record<string, string[]> = {};
