@@ -1,7 +1,7 @@
 # Writes values.yaml and Chart.yaml in the workspace; the files output is what to commit.
 # To open a pull request in a separate charts repository, use helm/update-chart-version instead.
 - id: apply
-  uses: TimSchoenle/actions/actions/helm/apply-chart-updates@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-helm-apply-chart-updates-v2.0.11
+  uses: TimSchoenle/actions/actions/helm/apply-chart-updates@007ae8a761c2009c3489bad6ea20baf7df2c3906 # tag=actions-helm-apply-chart-updates-v2.0.12
   with:
     chart-path: charts/my-app
     images: |
@@ -11,7 +11,7 @@
       }
     version-bump: minor
 
-- uses: TimSchoenle/actions/actions/common/commit-changes@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-commit-changes-v3.1.6
+- uses: TimSchoenle/actions/actions/common/commit-changes@007ae8a761c2009c3489bad6ea20baf7df2c3906 # tag=actions-common-commit-changes-v3.1.7
   if: steps.apply.outputs.updated-count != '0'
   with:
     token: ${{ steps.token.outputs.token }}

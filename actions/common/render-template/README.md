@@ -26,7 +26,7 @@ on every run.
 ### Generate a file
 
 ```yaml
-- uses: TimSchoenle/actions/actions/common/render-template@actions-common-render-template-v3.0.12 # tag=actions-common-render-template-v3.0.12
+- uses: TimSchoenle/actions/actions/common/render-template@007ae8a761c2009c3489bad6ea20baf7df2c3906 # tag=actions-common-render-template-v3.0.12
   id: render
   with:
     template: docs/README.hbs
@@ -41,7 +41,7 @@ on every run.
         ]
       }
 
-- uses: TimSchoenle/actions/actions/common/commit-changes@actions-common-commit-changes-v3.1.7 # tag=actions-common-commit-changes-v3.1.7
+- uses: TimSchoenle/actions/actions/common/commit-changes@007ae8a761c2009c3489bad6ea20baf7df2c3906 # tag=actions-common-commit-changes-v3.1.7
   if: steps.render.outputs.changed == 'true'
   with:
     # A GitHub App installation token, so the commit is verified.
@@ -53,7 +53,7 @@ on every run.
 
 ```yaml
 # A CI gate: writes nothing and fails when README.md is missing or stale.
-- uses: TimSchoenle/actions/actions/common/render-template@actions-common-render-template-v3.0.12 # tag=actions-common-render-template-v3.0.12
+- uses: TimSchoenle/actions/actions/common/render-template@007ae8a761c2009c3489bad6ea20baf7df2c3906 # tag=actions-common-render-template-v3.0.12
   with:
     template: docs/README.hbs
     output: README.md
