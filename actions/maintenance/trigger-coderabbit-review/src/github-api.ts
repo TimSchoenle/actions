@@ -19,6 +19,8 @@ export interface PullRequestInfo {
   baseRepoFullName: string;
   /** Branch the pull request targets. */
   baseRef: string;
+  /** Branch the pull request is opened from; a stacked pull request targets another one's. */
+  headRef: string;
   /** The pull request's current head commit. */
   headSha: string;
 }
@@ -57,8 +59,11 @@ export interface TriggerApi {
   getPullRequest(coordinates: PullRequestCoordinates): Promise<PullRequestInfo>;
   /** The default branch of the repository. */
   getDefaultBranch(repository: Repository): Promise<string>;
-  /** Every open pull request into `baseBranch`, oldest first; an incomplete entry is returned as such, not thrown. */
-  listOpenPullRequests(repository: Repository, baseBranch: string): Promise<ListedPullRequest[]>;
+  /**
+   * Every open pull request into `baseBranch`, or into any branch when it is `undefined`, oldest
+   * first; an incomplete entry is returned as such, not thrown.
+   */
+  listOpenPullRequests(repository: Repository, baseBranch?: string): Promise<ListedPullRequest[]>;
   postComment(coordinates: PullRequestCoordinates, body: string): Promise<PostedComment>;
   /** The last {@link ACTIVITY_PAGE_SIZE} comments and reviews of the pull request. */
   getReviewActivity(coordinates: PullRequestCoordinates): Promise<ReviewActivity>;
@@ -136,7 +141,7 @@ interface ApiPullRequest {
   state: string;
   draft?: boolean;
   user: { login: string; type: string } | null;
-  head: { sha: string; repo: { full_name: string } | null };
+  head: { ref: string; sha: string; repo: { full_name: string } | null };
   base: { ref: string; repo: { full_name: string } | null };
 }
 
@@ -161,6 +166,7 @@ function readPullRequestInfo(data: ApiPullRequest): PullRequestInfo | undefined 
     baseRef: data.base.ref,
     baseRepoFullName,
     draft: data.draft === true,
+    headRef: data.head.ref,
     headSha: data.head.sha,
     headRepoFullName,
     state: data.state,
@@ -249,9 +255,9 @@ export function createTriggerApi(token: string): TriggerApi {
       return { comments, reviews };
     },
 
-    async listOpenPullRequests({ owner, repo }: Repository, baseBranch: string): Promise<ListedPullRequest[]> {
+    async listOpenPullRequests({ owner, repo }: Repository, baseBranch?: string): Promise<ListedPullRequest[]> {
       const pulls = await octokit.paginate(octokit.rest.pulls.list, {
-        base: baseBranch,
+        ...(baseBranch === undefined ? {} : { base: baseBranch }),
         direction: 'asc',
         owner,
         per_page: 100,

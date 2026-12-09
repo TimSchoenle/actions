@@ -13,6 +13,7 @@ const openPullRequest: PullRequestInfo = {
   baseRepoFullName: 'owner/repo',
   draft: false,
   headRepoFullName: 'owner/repo',
+  headRef: 'feature',
   headSha: 'a'.repeat(40),
   state: 'open',
 };
@@ -27,6 +28,7 @@ const options: TriggerOptions = {
   skipBots: true,
   skipDrafts: true,
   skipDuplicates: true,
+  stacked: true,
 };
 
 const BODY = `@coderabbitai review\n\n<!-- trigger-coderabbit-review head=${'a'.repeat(40)} -->`;
@@ -134,6 +136,7 @@ describe('skipReasonFor', () => {
       baseRepoFullName: 'owner/repo',
       draft: true,
       headRepoFullName: 'someone/repo',
+      headRef: 'feature',
       headSha: 'b'.repeat(40),
       state: 'closed',
     };
@@ -314,5 +317,98 @@ describe('triggerReview', () => {
     const api = fakeApi({ ...openPullRequest, state: 'closed' }, null);
 
     await expect(triggerReview(api, options)).rejects.toThrow('CodeRabbit ignores commands');
+  });
+});
+
+describe('triggerReview on a stacked pull request', () => {
+  const parentHead = 'c'.repeat(40);
+  const parent = {
+    ...openPullRequest,
+    headRef: 'feat-a',
+    headSha: parentHead,
+    number: 5,
+  };
+  const child: PullRequestInfo = { ...openPullRequest, baseRef: 'feat-a', headRef: 'feat-b' };
+  const parentReviewed: ReviewActivity = {
+    comments: [],
+    reviews: [
+      { authorIsBot: true, authorLogin: 'coderabbitai', body: 'Review', commitSha: parentHead, submittedAt: 'x' },
+    ],
+  };
+
+  function stackApi(activities: Record<number, ReviewActivity>, open = [parent, { ...child, number: 7 }]): TriggerApi {
+    const api = fakeApi(child);
+    vi.mocked(api.listOpenPullRequests).mockResolvedValue(open);
+    vi.mocked(api.getReviewActivity).mockImplementation(async ({ number }) => activities[number] ?? NO_ACTIVITY);
+
+    return api;
+  }
+
+  it('posts once the parent is reviewed on its head', async () => {
+    const api = stackApi({ 5: parentReviewed });
+
+    await expect(triggerReview(api, options)).resolves.toMatchObject({ triggered: true });
+    expect(api.listOpenPullRequests).toHaveBeenCalledWith({ owner: 'owner', repo: 'repo' });
+    expect(api.postComment).toHaveBeenCalledWith(options.pullRequest, BODY);
+  });
+
+  it('waits while the parent is not reviewed on its head', async () => {
+    const api = stackApi({});
+
+    await expect(triggerReview(api, options)).resolves.toEqual({
+      skipReason: 'parent-pending',
+      triggered: false,
+      waitingFor: 5,
+    });
+    expect(api.postComment).not.toHaveBeenCalled();
+  });
+
+  it('does not wait for a parent the skip rules exclude', async () => {
+    const api = stackApi({}, [
+      { ...parent, draft: true },
+      { ...child, number: 7 },
+    ]);
+
+    await expect(triggerReview(api, options)).resolves.toMatchObject({ triggered: true });
+  });
+
+  it('reports a duplicate before looking at the parent', async () => {
+    const api = stackApi({ 7: requestWithReply('a'.repeat(40), 'Action performed') });
+
+    await expect(triggerReview(api, options)).resolves.toEqual({ skipReason: 'already-requested', triggered: false });
+    expect(api.getReviewActivity).toHaveBeenCalledTimes(1);
+  });
+
+  it('skips a pull request into a branch no open pull request of the stack comes from', async () => {
+    const api = stackApi({}, []);
+
+    await expect(triggerReview(api, options)).resolves.toEqual({ skipReason: 'other-base', triggered: false });
+    expect(api.getReviewActivity).not.toHaveBeenCalled();
+  });
+
+  it('applies the cheaper skip rules before listing the open pull requests', async () => {
+    const api = stackApi({});
+    vi.mocked(api.getPullRequest).mockResolvedValue({ ...child, draft: true });
+
+    await expect(triggerReview(api, options)).resolves.toEqual({ skipReason: 'draft', triggered: false });
+    expect(api.listOpenPullRequests).not.toHaveBeenCalled();
+  });
+
+  it('keeps the base branch strict without stacked', async () => {
+    const api = stackApi({ 5: parentReviewed });
+
+    await expect(triggerReview(api, { ...options, stacked: false })).resolves.toEqual({
+      skipReason: 'other-base',
+      triggered: false,
+    });
+    expect(api.listOpenPullRequests).not.toHaveBeenCalled();
+  });
+
+  it('does not list anything for a pull request into the base branch', async () => {
+    const api = fakeApi();
+
+    await triggerReview(api, options);
+
+    expect(api.listOpenPullRequests).not.toHaveBeenCalled();
   });
 });

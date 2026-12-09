@@ -24,6 +24,7 @@ const options: SweepOptions = {
   skipBots: true,
   skipDrafts: true,
   skipDuplicates: true,
+  stacked: false,
 };
 
 function listed(number: number, overrides: Partial<ListedPullRequest> = {}): ListedPullRequest {
@@ -34,6 +35,7 @@ function listed(number: number, overrides: Partial<ListedPullRequest> = {}): Lis
     baseRepoFullName: 'owner/repo',
     draft: false,
     headRepoFullName: 'owner/repo',
+    headRef: `feature-${number}`,
     headSha: HEAD,
     number,
     state: 'open',
@@ -87,6 +89,7 @@ describe('sweepRateLimited', () => {
         collapse: { collapsed: 1, failures: [] },
         comment: { id: 7, url: 'https://github.com/owner/repo/pull/7#issuecomment-7' },
         number: 7,
+        reason: 'rate-limited',
         retried: true,
       },
     ]);
@@ -231,5 +234,136 @@ describe('sweepRateLimited', () => {
 
     await expect(sweepRateLimited(api, options)).rejects.toThrow('GraphQL down');
     expect(api.postComment).not.toHaveBeenCalled();
+  });
+});
+
+describe('sweepRateLimited with stacked pull requests', () => {
+  const stacked: SweepOptions = { ...options, stacked: true };
+  /** #1 into main, #2 on #1, #3 on #2; each on its own head. */
+  const stack = (): ListedPullRequest[] => [
+    listed(1, { headRef: 'feat-a', headSha: '1'.repeat(40) }),
+    listed(2, { baseRef: 'feat-a', headRef: 'feat-b', headSha: '2'.repeat(40) }),
+    listed(3, { baseRef: 'feat-b', headRef: 'feat-c', headSha: '3'.repeat(40) }),
+  ];
+
+  function reviewedOn(headSha: string): ReviewActivity {
+    return {
+      comments: [],
+      reviews: [
+        { authorIsBot: true, authorLogin: 'coderabbitai', body: 'Review', commitSha: headSha, submittedAt: NOTICED_AT },
+      ],
+    };
+  }
+
+  function summary(entries: Awaited<ReturnType<typeof sweepRateLimited>>['entries']) {
+    return entries.map((entry) => [
+      entry.number,
+      entry.retried ? entry.reason : entry.skipReason,
+      ...(entry.retried || entry.waitingFor === undefined ? [] : [entry.waitingFor]),
+    ]);
+  }
+
+  it('lists every open pull request and asks for the child of a reviewed parent first', async () => {
+    const api = fakeApi(stack(), { 1: reviewedOn('1'.repeat(40)) });
+
+    const result = await sweepRateLimited(api, stacked);
+
+    expect(summary(result.entries)).toEqual([
+      [1, 'already-reviewed'],
+      [2, 'stacked'],
+      [3, 'parent-pending', 2],
+    ]);
+    expect(api.listOpenPullRequests).toHaveBeenCalledWith(options.repository, undefined);
+    expect(api.postComment).toHaveBeenCalledWith(
+      { number: 2, owner: 'owner', repo: 'repo' },
+      `@coderabbitai review\n\n<!-- trigger-coderabbit-review head=${'2'.repeat(40)} -->`,
+    );
+    // The activity of #1 is read once, for its own entry and as the parent of #2.
+    expect(api.getReviewActivity).toHaveBeenCalledTimes(3);
+  });
+
+  it('asks for nothing above an unreviewed parent', async () => {
+    const api = fakeApi(stack(), {});
+
+    const result = await sweepRateLimited(api, stacked);
+
+    expect(summary(result.entries)).toEqual([
+      [1, 'not-rate-limited'],
+      [2, 'parent-pending', 1],
+      [3, 'parent-pending', 1],
+    ]);
+    expect(api.postComment).not.toHaveBeenCalled();
+  });
+
+  it('retries the lower pull request first when the budget allows one', async () => {
+    const pulls = stack();
+    const api = fakeApi(pulls, {
+      1: { comments: [rateLimited(NOTICED_AT)], reviews: [] },
+      2: { comments: [rateLimited('2026-11-09T09:00:00Z')], reviews: [] },
+    });
+
+    const result = await sweepRateLimited(api, stacked);
+
+    // #2 cooled down earlier, but its parent is not reviewed yet.
+    expect(summary(result.entries)).toEqual([
+      [1, 'rate-limited'],
+      [2, 'parent-pending', 1],
+      [3, 'parent-pending', 1],
+    ]);
+  });
+
+  it('orders by stack depth before the cooldown across stacks', async () => {
+    const api = fakeApi(
+      [
+        listed(1, { headRef: 'feat-a', headSha: '1'.repeat(40) }),
+        listed(2, { baseRef: 'feat-a', headRef: 'feat-b', headSha: '2'.repeat(40) }),
+        listed(9, { headRef: 'other', headSha: '9'.repeat(40) }),
+      ],
+      {
+        1: reviewedOn('1'.repeat(40)),
+        2: { comments: [rateLimited('2026-11-09T09:00:00Z')], reviews: [] },
+        9: { comments: [rateLimited(NOTICED_AT)], reviews: [] },
+      },
+    );
+
+    const result = await sweepRateLimited(api, stacked);
+
+    expect(summary(result.entries)).toEqual([
+      [1, 'already-reviewed'],
+      [2, 'retry-limit'],
+      [9, 'rate-limited'],
+    ]);
+  });
+
+  it('does not ask again on a stacked pull request already asked about, even without skip_duplicates', async () => {
+    const request: ActivityComment = {
+      authorIsBot: false,
+      authorLogin: 'owner-user',
+      body: `@coderabbitai review\n\n<!-- trigger-coderabbit-review head=${'2'.repeat(40)} -->`,
+      createdAt: '2026-11-09T10:40:00Z',
+      isMinimized: false,
+      nodeId: 'IC_request',
+      updatedAt: '2026-11-09T10:40:00Z',
+    };
+    const api = fakeApi(stack().slice(0, 2), {
+      1: reviewedOn('1'.repeat(40)),
+      2: { comments: [request], reviews: [] },
+    });
+
+    const result = await sweepRateLimited(api, { ...stacked, skipDuplicates: false });
+
+    expect(summary(result.entries)).toEqual([
+      [1, 'not-rate-limited'],
+      [2, 'already-requested'],
+    ]);
+    expect(api.postComment).not.toHaveBeenCalled();
+  });
+
+  it('leaves out pull requests into unrelated branches', async () => {
+    const api = fakeApi([listed(1, { headRef: 'feat-a' }), listed(4, { baseRef: 'release', headRef: 'x' })], {});
+
+    const result = await sweepRateLimited(api, stacked);
+
+    expect(result.entries.map((entry) => entry.number)).toEqual([1]);
   });
 });

@@ -42,6 +42,7 @@ const defaultInputs: Inputs = {
   skip_bots: 'true',
   skip_drafts: 'true',
   skip_duplicates: 'true',
+  stacked_pull_requests: 'true',
   token: 'github_pat_test',
 };
 
@@ -52,6 +53,7 @@ const openPullRequest: PullRequestInfo = {
   baseRepoFullName: 'owner/repo',
   draft: false,
   headRepoFullName: 'owner/repo',
+  headRef: 'feature',
   headSha: 'a'.repeat(40),
   state: 'open',
 };
@@ -355,7 +357,8 @@ describe('trigger-coderabbit-review action', () => {
       await run(api, () => Date.parse('2026-11-09T10:10:00Z'));
 
       expect(api.postComment).toHaveBeenCalledTimes(1);
-      expect(api.listOpenPullRequests).toHaveBeenCalledWith({ owner: 'owner', repo: 'repo' }, 'main');
+      // stacked_pull_requests lists every open pull request to find the stacks.
+      expect(api.listOpenPullRequests).toHaveBeenCalledWith({ owner: 'owner', repo: 'repo' }, undefined);
       expect(outputs()).toEqual({
         collapsed_comments: '1',
         comment_url: 'https://github.com/owner/repo/pull/7#issuecomment-1',

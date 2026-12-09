@@ -13,19 +13,25 @@ import type { SkipReason } from './trigger.js';
 import type { WorkflowRunSkipReason } from './workflow-run.js';
 import type { PullRequestCoordinates } from 'actions-util';
 
+/** ` (waits for #N)` for a skip that names the pull request it waits for, otherwise empty. */
+function waitingSuffix(waitingFor: number | undefined): string {
+  return waitingFor === undefined ? '' : ` (waits for #${waitingFor})`;
+}
+
 /** Human-readable explanation of each skip reason, for the run log. */
 const SKIP_MESSAGES: Record<SkipReason | WorkflowRunSkipReason, string> = {
   'bot-author': 'the pull request was opened by a bot account',
   closed: 'the pull request is not open',
   draft: 'the pull request is a draft',
   fork: 'the head branch lives in a fork',
-  'no-pull-request': 'the triggering run belongs to no pull request into the base branch',
+  'no-pull-request': 'the triggering run belongs to no pull request into the base branch or stacked on it',
   'not-pull-request': 'the triggering run was not started by a pull_request event',
-  'other-base': 'the pull request targets another base branch',
+  'other-base': 'the pull request targets another base branch and is not stacked on it',
   outdated: 'the head of the pull request moved after the triggering run; the run for the new head asks again',
   'skipped-author': 'the pull request author is listed in skip_authors',
   'already-reviewed': 'CodeRabbit already reviewed the head commit',
   'already-requested': 'a review of the head commit was already requested and has not failed',
+  'parent-pending': 'a pull request below it in its stack is not reviewed on its head yet; the retry sweep asks later',
 };
 
 /** Why the retry sweep left a pull request alone, beyond the single-pull-request reasons. */
@@ -87,7 +93,7 @@ type Target = { kind: 'pull-request'; target: ResolvedPullRequest } | { kind: 's
  *
  * @throws when `pr_url` is empty outside a `workflow_run` job, or the event cannot be read.
  */
-function resolveTarget(prUrl: string, baseBranch: string, env: NodeJS.ProcessEnv): Target {
+function resolveTarget(prUrl: string, baseBranch: string, stacked: boolean, env: NodeJS.ProcessEnv): Target {
   if (prUrl !== '') {
     return { kind: 'pull-request', target: { baseBranch, pullRequest: parsePullRequestUrl(prUrl) } };
   }
@@ -97,12 +103,12 @@ function resolveTarget(prUrl: string, baseBranch: string, env: NodeJS.ProcessEnv
     throw new Error('pr_url is required outside a workflow_run job.');
   }
 
-  return resolveWorkflowRun(readEventPayload(eventPath), env['GITHUB_REPOSITORY'] ?? '', baseBranch);
+  return resolveWorkflowRun(readEventPayload(eventPath), env['GITHUB_REPOSITORY'] ?? '', baseBranch, stacked);
 }
 
 /** Publishes a skip with its reason. */
-function reportSkip(target: string, reason: SkipReason | WorkflowRunSkipReason): void {
-  core.info(`Skipping ${target}: ${SKIP_MESSAGES[reason]}.`);
+function reportSkip(target: string, reason: SkipReason | WorkflowRunSkipReason, waitingFor?: number): void {
+  core.info(`Skipping ${target}: ${SKIP_MESSAGES[reason]}${waitingSuffix(waitingFor)}.`);
   setOutput(ActionOutput.triggered, 'false');
   setOutput(ActionOutput.skip_reason, reason);
   setOutput(ActionOutput.comment_url, '');
@@ -118,7 +124,7 @@ function reportSweepSkip(target: string, entry: Extract<SweepEntry, { retried: f
       : SKIP_MESSAGES[entry.skipReason as SkipReason];
   const until = entry.availableAt === undefined ? '' : ` (until ${entry.availableAt})`;
 
-  core.info(`Skipping ${target}: ${message}${until}.`);
+  core.info(`Skipping ${target}: ${message}${until}${waitingSuffix(entry.waitingFor)}.`);
   if (entry.skipReason === 'incomplete-data') {
     core.warning(`${target}: GitHub listed it without its author or a repository; it is not retried.`);
   }
@@ -137,7 +143,11 @@ async function runSweep(api: TriggerApi, options: SweepOptions): Promise<void> {
   const urls: string[] = [];
   let collapsed = 0;
 
-  core.info(`Checked ${entries.length} open pull request(s) into ${quoteForLog(baseBranch)} as ${quoteForLog(actor)}.`);
+  const scope = options.stacked ? 'into or stacked on' : 'into';
+
+  core.info(
+    `Checked ${entries.length} open pull request(s) ${scope} ${quoteForLog(baseBranch)} as ${quoteForLog(actor)}.`,
+  );
 
   for (const entry of entries) {
     const target = `${owner}/${repo}#${entry.number}`;
@@ -147,7 +157,9 @@ async function runSweep(api: TriggerApi, options: SweepOptions): Promise<void> {
       continue;
     }
 
-    core.info(`Posted ${quoteForLog(`@coderabbitai ${options.command}`)} on ${target} again: ${entry.comment.url}`);
+    const why = entry.reason === 'stacked' ? 'now that the pull requests below it are settled' : 'again';
+
+    core.info(`Posted ${quoteForLog(`@coderabbitai ${options.command}`)} on ${target} ${why}: ${entry.comment.url}`);
     retried.push(entry.number);
     urls.push(entry.comment.url);
     collapsed += entry.collapse.collapsed;
@@ -170,8 +182,10 @@ async function runSweep(api: TriggerApi, options: SweepOptions): Promise<void> {
  * Every input is validated before the first API call, so a typo in `command` fails the step without
  * touching the pull request.
  *
- * With `retry_rate_limited`, every open pull request into the base branch is checked instead, and
- * the command is posted again where CodeRabbit's rate-limit cooldown has passed.
+ * With `retry_rate_limited`, every open pull request into the base branch, and with
+ * `stacked_pull_requests` every one stacked on it, is checked instead, and the command is posted
+ * again where CodeRabbit's rate-limit cooldown has passed, or for the first time on a stacked pull
+ * request whose pull requests below are settled.
  *
  * @param api - injection seam for tests; defaults to the GitHub REST API bound to `token`.
  * @param now - injection seam for tests; the current time in epoch milliseconds.
@@ -182,6 +196,7 @@ export function run(api?: TriggerApi, now: () => number = Date.now): Promise<voi
     const command = parseCommand(getInput(ActionInput.command, { required: true }));
     const prUrl = getInput(ActionInput.pr_url);
     const baseBranchInput = getInput(ActionInput.base_branch);
+    const stacked = getBooleanInput(ActionInput.stacked_pull_requests);
     const skipDrafts = getBooleanInput(ActionInput.skip_drafts);
     const skipBots = getBooleanInput(ActionInput.skip_bots);
     const rejectForks = getBooleanInput(ActionInput.reject_forks);
@@ -209,11 +224,12 @@ export function run(api?: TriggerApi, now: () => number = Date.now): Promise<voi
         skipBots,
         skipDrafts,
         skipDuplicates,
+        stacked,
       });
       return;
     }
 
-    const resolved = resolveTarget(prUrl, baseBranchInput, process.env);
+    const resolved = resolveTarget(prUrl, baseBranchInput, stacked, process.env);
 
     if (resolved.kind === 'skip') {
       reportSkip('the triggering run', resolved.reason);
@@ -232,12 +248,13 @@ export function run(api?: TriggerApi, now: () => number = Date.now): Promise<voi
       skipBots,
       skipDrafts,
       skipDuplicates,
+      stacked,
     });
 
     const target = `${pullRequest.owner}/${pullRequest.repo}#${pullRequest.number}`;
 
     if (!outcome.triggered) {
-      reportSkip(target, outcome.skipReason);
+      reportSkip(target, outcome.skipReason, outcome.waitingFor);
       return;
     }
 
