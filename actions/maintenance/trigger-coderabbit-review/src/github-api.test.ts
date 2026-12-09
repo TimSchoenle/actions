@@ -41,7 +41,7 @@ function apiPullRequest(overrides: Record<string, unknown> = {}): Record<string,
   return {
     base: { ref: 'main', repo: { full_name: 'owner/repo' } },
     draft: false,
-    head: { repo: { full_name: 'owner/repo' }, sha: 'a'.repeat(40) },
+    head: { ref: 'feature', repo: { full_name: 'owner/repo' }, sha: 'a'.repeat(40) },
     state: 'open',
     user: { login: 'alice', type: 'User' },
     ...overrides,
@@ -121,6 +121,22 @@ describe('createTriggerApi', () => {
       });
     });
 
+    it('lists the open pull requests into every branch when no base branch is given', async () => {
+      octokit.paginate.mockResolvedValue([apiPullRequest({ number: 3 })]);
+
+      const pulls = await createTriggerApi('token').listOpenPullRequests({ owner: 'owner', repo: 'repo' });
+
+      expect(pulls.map((pull) => (pull.incomplete ? [] : [pull.number, pull.headRef]))).toEqual([[3, 'feature']]);
+      expect(octokit.paginate).toHaveBeenCalledWith(octokit.rest.pulls.list, {
+        direction: 'asc',
+        owner: 'owner',
+        per_page: 100,
+        repo: 'repo',
+        sort: 'created',
+        state: 'open',
+      });
+    });
+
     it('returns an entry without an author or head repository as incomplete, keeping the others', async () => {
       octokit.paginate.mockResolvedValue([
         apiPullRequest({ number: 3, user: null }),
@@ -144,7 +160,7 @@ describe('createTriggerApi', () => {
         data: apiPullRequest({
           draft: true,
           base: { ref: 'release', repo: { full_name: 'owner/repo' } },
-          head: { repo: { full_name: 'fork/repo' }, sha: 'b'.repeat(40) },
+          head: { ref: 'renovate/x', repo: { full_name: 'fork/repo' }, sha: 'b'.repeat(40) },
           user: { login: 'renovate[bot]', type: 'Bot' },
         }),
       });
@@ -155,6 +171,7 @@ describe('createTriggerApi', () => {
         baseRef: 'release',
         baseRepoFullName: 'owner/repo',
         draft: true,
+        headRef: 'renovate/x',
         headRepoFullName: 'fork/repo',
         headSha: 'b'.repeat(40),
         state: 'open',
@@ -186,6 +203,7 @@ describe('createTriggerApi', () => {
       octokit.graphql.mockResolvedValue({
         repository: {
           pullRequest: {
+            headRefOid: 'd'.repeat(40),
             comments: {
               nodes: [
                 {
@@ -223,6 +241,7 @@ describe('createTriggerApi', () => {
       });
 
       await expect(createTriggerApi('token').getReviewActivity(pullRequest)).resolves.toEqual({
+        headSha: 'd'.repeat(40),
         comments: [
           {
             authorIsBot: true,

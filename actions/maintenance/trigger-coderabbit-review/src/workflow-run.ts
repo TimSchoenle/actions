@@ -52,17 +52,23 @@ function text(value: unknown): string {
  * Only a run started by a `pull_request` event from a branch of `repository` itself is acted on. A
  * fork's run is skipped before any pull request is looked at, and `workflow_run.pull_requests` is
  * empty for a fork anyway. Of the listed pull requests, only those into `repository` whose head is
- * the commit the run ran on count; with `baseBranch` set, only those into that branch. Two pull
- * requests from the same branch into the same base cannot exist, so the lowest number is taken when
- * more than one is left.
+ * the commit the run ran on count; with `baseBranch` set and `stacked` off, only those into that
+ * branch. With `stacked` on, one into another branch counts too, since it may be stacked on the base
+ * branch; the trigger decides that. One into the base branch is preferred, then the lowest number.
  *
  * @param payload - the parsed event payload.
  * @param repository - `owner/repo` the workflow runs in.
  * @param baseBranch - base branch a pull request must target; empty means the default branch from the payload.
+ * @param stacked - also accept pull requests into other branches, which may be stacked on the base branch.
  * @throws if `repository` is not `owner/repo`.
  * @throws if the payload is not a `workflow_run` event.
  */
-export function resolveWorkflowRun(payload: unknown, repository: string, baseBranch: string): WorkflowRunResolution {
+export function resolveWorkflowRun(
+  payload: unknown,
+  repository: string,
+  baseBranch: string,
+  stacked = false,
+): WorkflowRunResolution {
   const [owner = '', repo = '', ...rest] = repository.split('/');
   if (owner === '' || repo === '' || rest.length > 0) {
     throw new Error(`GITHUB_REPOSITORY must be owner/repo, got ${JSON.stringify(repository)}.`);
@@ -85,7 +91,7 @@ export function resolveWorkflowRun(payload: unknown, repository: string, baseBra
   const payloadRepository = record(record(payload)['repository']);
   const repositoryId = payloadRepository['id'];
   const requiredBase = baseBranch === '' ? text(payloadRepository['default_branch']) : baseBranch;
-  const numbers = (Array.isArray(run['pull_requests']) ? run['pull_requests'] : [])
+  const candidates = (Array.isArray(run['pull_requests']) ? run['pull_requests'] : [])
     .map(record)
     .filter((candidate) => {
       const base = record(candidate['base']);
@@ -96,14 +102,19 @@ export function resolveWorkflowRun(payload: unknown, repository: string, baseBra
         baseRepoId === repositoryId &&
         text(record(candidate['head'])['sha']) === headSha &&
         text(record(candidate['head'])['ref']) === headBranch &&
-        (requiredBase === '' || text(base['ref']) === requiredBase)
+        (requiredBase === '' || stacked || text(base['ref']) === requiredBase)
       );
     })
-    .map((candidate) => candidate['number'])
-    .filter((value): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value > 0)
-    .sort((left, right) => left - right);
+    .flatMap((candidate) => {
+      const value = candidate['number'];
 
-  const [number] = numbers;
+      return typeof value === 'number' && Number.isSafeInteger(value) && value > 0
+        ? [{ intoBase: text(record(candidate['base'])['ref']) === requiredBase, number: value }]
+        : [];
+    })
+    .sort((left, right) => Number(right.intoBase) - Number(left.intoBase) || left.number - right.number);
+
+  const number = candidates[0]?.number;
   if (number === undefined) {
     return { kind: 'skip', reason: 'no-pull-request' };
   }

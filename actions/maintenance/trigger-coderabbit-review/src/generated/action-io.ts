@@ -17,6 +17,7 @@ export const ActionInput = {
   token: 'token',
   pr_url: 'pr_url',
   base_branch: 'base_branch',
+  stacked_pull_requests: 'stacked_pull_requests',
   command: 'command',
   skip_drafts: 'skip_drafts',
   skip_bots: 'skip_bots',

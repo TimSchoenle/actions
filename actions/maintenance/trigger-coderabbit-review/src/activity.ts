@@ -37,6 +37,11 @@ export interface ActivityReview {
 
 /** The most recent comments and reviews of a pull request. */
 export interface ReviewActivity {
+  /**
+   * The head commit of the pull request when these were read. It is fresher than a head from an
+   * earlier list of pull requests, so the stack check compares reviews with it when it is there.
+   */
+  headSha?: string;
   comments: readonly ActivityComment[];
   reviews: readonly ActivityReview[];
 }
@@ -123,6 +128,23 @@ function isOwnMarkedComment(comment: ActivityComment, actor: string): boolean {
 }
 
 /**
+ * Whether CodeRabbit submitted a review with a body on `headSha`. Its replies in review threads are
+ * reviews too, but with an empty body, and do not count.
+ */
+export function reviewedHead(activity: ReviewActivity, headSha: string): boolean {
+  return activity.reviews.some(
+    (review) => isCodeRabbit(review) && review.commitSha === headSha && review.body.trim() !== '',
+  );
+}
+
+/** Whether `actor` ever posted a marked command for `headSha`, whatever CodeRabbit answered. */
+export function requestedHead(activity: ReviewActivity, headSha: string, actor: string): boolean {
+  return activity.comments.some(
+    (comment) => isOwnMarkedComment(comment, actor) && markedHead(comment.body) === headSha,
+  );
+}
+
+/**
  * Whether asking CodeRabbit about `headSha` again would be a duplicate:
  *
  * - `already-reviewed`: CodeRabbit submitted a review with a body on that commit. Its replies in
@@ -134,10 +156,7 @@ function isOwnMarkedComment(comment: ActivityComment, actor: string): boolean {
  *   since GitHub records only whole seconds.
  */
 export function duplicateReason(activity: ReviewActivity, headSha: string, actor: string): DuplicateReason | undefined {
-  const reviewed = activity.reviews.some(
-    (review) => isCodeRabbit(review) && review.commitSha === headSha && review.body.trim() !== '',
-  );
-  if (reviewed) {
+  if (reviewedHead(activity, headSha)) {
     return 'already-reviewed';
   }
 
