@@ -438,7 +438,27 @@ function runEnvironment(settings: Pick<E2eGroup, 'tokenPermissions' | 'secondary
               : '\n          E2E_GITHUB_TOKEN_SECONDARY: ${{ steps.secondary-token.outputs.token }}' +
                 '\n          E2E_APP_SLUG_SECONDARY: ${{ steps.secondary-token.outputs.app-slug }}'
           }
-          E2E_TEST_REPOSITORY: ${TEST_OWNER}/${TEST_REPO_NAME}`;
+          E2E_TEST_REPOSITORY: ${TEST_OWNER}/${TEST_REPO_NAME}
+          GITHUB_API_USAGE_LOG: ${API_USAGE_LOG}`;
+}
+
+/**
+ * Where the cases' GitHub requests are recorded. Every group with a token draws on the one App
+ * installation's hourly budget, which all concurrent runs share, so usage is counted per request
+ * (`packages/e2e/src/api-usage-recorder.mjs`) rather than read off the budget before and after.
+ */
+const API_USAGE_LOG = '${{ runner.temp }}/github-api-usage.jsonl';
+
+/** The step that reports what {@link API_USAGE_LOG} recorded, after failed cases too. */
+function apiUsageStep(group: E2eGroup): string {
+  return `
+      - name: Report GitHub API Usage
+        if: \${{ !cancelled() && steps.token.outcome == 'success' }}
+        env:
+          GITHUB_API_USAGE_LOG: ${API_USAGE_LOG}
+          API_USAGE_JOB: ${JSON.stringify(group.title)}
+        run: bun scripts/api-usage-summary.ts
+`;
 }
 
 /**
@@ -524,7 +544,7 @@ ${runEnvironment(group)}
           set -euo pipefail
           mapfile -t directories < <(jq -r '.[] + "/"' <<< "$E2E_DIRECTORIES")
           bun run e2e "\${directories[@]}"
-`;
+${group.tokenPermissions === undefined ? '' : apiUsageStep(group)}`;
 }
 
 /**

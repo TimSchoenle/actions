@@ -16,7 +16,7 @@ Fetches one commit into an empty repository and points HEAD at it without checki
 ## Usage
 
 ```yaml
-- uses: TimSchoenle/actions/actions/common/fetch-head@actions-common-fetch-head-v2.1.1 # tag=actions-common-fetch-head-v2.1.1
+- uses: TimSchoenle/actions/actions/common/fetch-head@1fbd338a154d7296a1bf5e18fbd226d6316dce95 # tag=actions-common-fetch-head-v2.1.1
   with:
     sha: # required, see Inputs
 ```

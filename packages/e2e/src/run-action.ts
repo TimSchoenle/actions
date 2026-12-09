@@ -54,6 +54,33 @@ const INHERITED_ENV = new Set([
   'ACTIONS_STEP_DEBUG',
 ]);
 
+/**
+ * Set by the verify workflow's end-to-end jobs to the file `api-usage-recorder.mjs` appends to.
+ *
+ * Not in {@link INHERITED_ENV}: passing it on is not enough, the recorder has to be loaded into the
+ * spawned action too, which {@link apiUsageEnv} does through `NODE_OPTIONS`.
+ */
+const API_USAGE_LOG_ENV = 'GITHUB_API_USAGE_LOG';
+
+const API_USAGE_RECORDER = new URL('api-usage-recorder.mjs', import.meta.url).href;
+
+/**
+ * The variables that make a spawned node action record its GitHub requests, when this run records
+ * them; none otherwise. Only node honours `NODE_OPTIONS=--import`, and only CI runs the `dist` bundle
+ * under node with the log set, so a `source` run under bun is left alone.
+ */
+export function apiUsageEnv(
+  runtime: ActionRuntime,
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): Record<string, string> {
+  const logFile = env[API_USAGE_LOG_ENV];
+  if (!logFile || runtime !== 'node') {
+    return {};
+  }
+
+  return { [API_USAGE_LOG_ENV]: logFile, NODE_OPTIONS: `--import=${API_USAGE_RECORDER}` };
+}
+
 /** Set when the caller wants the scratch workspace left behind for inspection. */
 const KEEP_WORKSPACE_ENV = 'E2E_KEEP_WORKSPACE';
 
@@ -326,6 +353,7 @@ export async function runAction<TInput extends string, TOutput extends string>(
       RUNNER_OS: runnerOs(),
       RUNNER_TEMP: scratch,
       ...commandFiles,
+      ...apiUsageEnv(runtime),
       ...options.env,
       ...resolveInputEnv(manifest, options.inputs),
     };
