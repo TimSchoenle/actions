@@ -76,9 +76,3 @@ ignores:
   - rule: dangerous-triggers
     file: .github/workflows/renovate-auto-approve.yml
     reason: workflow_run approval job; reads the pull request through the API only, nothing from it runs
-  # The jobs that use these secrets run in the ci-e2e environment. An environment secret there takes
-  # precedence over the value a caller passes, so passing them works wherever the owner keeps the
-  # App credentials; the generator passes only the secrets each shard's jobs read.
-  - rule: secrets-outside-env
-    file: .github/workflows/verify.yaml
-    reason: the called jobs run in the ci-e2e environment, whose secrets take precedence over the passed values
