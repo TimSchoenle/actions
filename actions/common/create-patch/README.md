@@ -45,7 +45,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - run: bun install --frozen-lockfile && bun run format
       - id: patch
-        uses: TimSchoenle/actions/actions/common/create-patch@actions-common-create-patch-v2.1.5 # tag=actions-common-create-patch-v2.1.5
+        uses: TimSchoenle/actions/actions/common/create-patch@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-create-patch-v2.1.5
         with:
           artifact_name: format-patch
 

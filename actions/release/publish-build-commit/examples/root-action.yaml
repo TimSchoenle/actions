@@ -40,7 +40,7 @@ jobs:
           releases="$(jq -cn --arg tag "v${VERSION}" --arg notes "$notes" '[{consumerTag: $tag, releaseName: $tag, notesFile: $notes}]')"
           echo "releases=${releases}" >> "$GITHUB_OUTPUT"
 
-      - uses: TimSchoenle/actions/actions/release/publish-build-commit@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-release-publish-build-commit-v2.0.6
+      - uses: TimSchoenle/actions/actions/release/publish-build-commit@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-release-publish-build-commit-v2.0.7
         with:
           token: ${{ steps.token.outputs.token }}
           source-sha: ${{ github.sha }}

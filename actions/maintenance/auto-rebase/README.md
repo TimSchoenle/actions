@@ -53,7 +53,7 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
 
-      - uses: TimSchoenle/actions/actions/maintenance/auto-rebase@actions-maintenance-auto-rebase-v4.0.6 # tag=actions-maintenance-auto-rebase-v4.0.6
+      - uses: TimSchoenle/actions/actions/maintenance/auto-rebase@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-maintenance-auto-rebase-v4.0.6
         with:
           token: ${{ steps.token.outputs.token }}
           label: dependencies

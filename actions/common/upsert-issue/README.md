@@ -32,7 +32,7 @@ issue losing its identity.
 ### Keep one state card per repository
 
 ```yaml
-- uses: TimSchoenle/actions/actions/common/upsert-issue@actions-common-upsert-issue-v3.0.6 # tag=actions-common-upsert-issue-v3.0.6
+- uses: TimSchoenle/actions/actions/common/upsert-issue@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-upsert-issue-v3.0.6
   with:
     token: ${{ steps.token.outputs.token }}
     identifier: repo-state-TimSchoenle-TankoVault

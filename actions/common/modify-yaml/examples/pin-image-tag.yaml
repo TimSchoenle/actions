@@ -1,7 +1,7 @@
 # Edits the file in the workspace only. Comments and quoting elsewhere in values.yaml survive.
 # Committing the change is a separate step.
 - id: tag
-  uses: TimSchoenle/actions/actions/common/modify-yaml@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-common-modify-yaml-v3.0.5
+  uses: TimSchoenle/actions/actions/common/modify-yaml@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-modify-yaml-v3.0.6
   with:
     file: charts/api/values.yaml
     key: image.tag

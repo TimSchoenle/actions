@@ -65,7 +65,7 @@ jobs:
       deployment: false
     permissions: {}
     steps:
-      - uses: TimSchoenle/actions/actions/maintenance/trigger-coderabbit-review@actions-maintenance-trigger-coderabbit-review-v3.0.0 # tag=actions-maintenance-trigger-coderabbit-review-v3.0.0
+      - uses: TimSchoenle/actions/actions/maintenance/trigger-coderabbit-review@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-maintenance-trigger-coderabbit-review-v3.0.0
         with:
           token: ${{ secrets.CODERABBIT_TRIGGER_TOKEN }}
 ```
@@ -110,7 +110,7 @@ jobs:
       deployment: false
     permissions: {}
     steps:
-      - uses: TimSchoenle/actions/actions/maintenance/trigger-coderabbit-review@actions-maintenance-trigger-coderabbit-review-v3.0.0 # tag=actions-maintenance-trigger-coderabbit-review-v3.0.0
+      - uses: TimSchoenle/actions/actions/maintenance/trigger-coderabbit-review@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-maintenance-trigger-coderabbit-review-v3.0.0
         with:
           token: ${{ secrets.CODERABBIT_TRIGGER_TOKEN }}
 ```
@@ -146,7 +146,7 @@ jobs:
       deployment: false
     permissions: {}
     steps:
-      - uses: TimSchoenle/actions/actions/maintenance/trigger-coderabbit-review@actions-maintenance-trigger-coderabbit-review-v3.0.0 # tag=actions-maintenance-trigger-coderabbit-review-v3.0.0
+      - uses: TimSchoenle/actions/actions/maintenance/trigger-coderabbit-review@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-maintenance-trigger-coderabbit-review-v3.0.0
         with:
           token: ${{ secrets.CODERABBIT_TRIGGER_TOKEN }}
           retry_rate_limited: 'true'
