@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.2.3](https://github.com/TimSchoenle/actions/compare/src-actions-common-commit-patch-v3.2.2...src-actions-common-commit-patch-v3.2.3) (2026-12-09)
+
+
+### Dependencies
+
+* **deps:** update dependency fast-check to v4.11.0 ([#2372](https://github.com/TimSchoenle/actions/issues/2372)) ([1ca8e55](https://github.com/TimSchoenle/actions/commit/1ca8e55bf90efda3bfce9dffc6d972471fdffc3e))
+
 ## [3.2.2](https://github.com/TimSchoenle/actions/compare/src-actions-common-commit-patch-v3.2.1...src-actions-common-commit-patch-v3.2.2) (2026-12-09)
 
 

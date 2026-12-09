@@ -46,6 +46,7 @@ function fakeApi(
     listOpenPullRequests: vi.fn(async () => []),
     getReviewActivity: vi.fn(async () => activity),
     getTokenIdentity: vi.fn(async () => identity ?? undefined),
+    hasSuccessfulWorkflowRun: vi.fn(async () => true),
     minimizeComment: vi.fn(async () => undefined),
     postComment: vi.fn(async () => ({ id: 1, url: 'https://github.com/owner/repo/pull/7#issuecomment-1' })),
   };

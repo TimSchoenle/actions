@@ -9,7 +9,7 @@ outside the markers.
 
 Posts a CodeRabbit review command on a pull request as a user account, for repositories CodeRabbit no longer reviews automatically. Skips drafts, closed pull requests, forks and bot authors, and refuses a token that is not a user token. On a schedule, it can instead ask again on every open pull request CodeRabbit turned down on its review allowance once the cooldown has passed.
 
-[actions-maintenance-trigger-coderabbit-review-v3.0.0](https://github.com/TimSchoenle/actions/releases/tag/actions-maintenance-trigger-coderabbit-review-v3.0.0) · JavaScript action (node24)
+[actions-maintenance-trigger-coderabbit-review-v3.1.0](https://github.com/TimSchoenle/actions/releases/tag/actions-maintenance-trigger-coderabbit-review-v3.1.0) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 CodeRabbit does not review public repositories with fewer than 10 stars on its own. On every pull request it posts
@@ -65,7 +65,7 @@ jobs:
       deployment: false
     permissions: {}
     steps:
-      - uses: TimSchoenle/actions/actions/maintenance/trigger-coderabbit-review@actions-maintenance-trigger-coderabbit-review-v3.0.0 # tag=actions-maintenance-trigger-coderabbit-review-v3.0.0
+      - uses: TimSchoenle/actions/actions/maintenance/trigger-coderabbit-review@actions-maintenance-trigger-coderabbit-review-v3.1.0 # tag=actions-maintenance-trigger-coderabbit-review-v3.1.0
         with:
           token: ${{ secrets.CODERABBIT_TRIGGER_TOKEN }}
 ```
@@ -110,7 +110,7 @@ jobs:
       deployment: false
     permissions: {}
     steps:
-      - uses: TimSchoenle/actions/actions/maintenance/trigger-coderabbit-review@actions-maintenance-trigger-coderabbit-review-v3.0.0 # tag=actions-maintenance-trigger-coderabbit-review-v3.0.0
+      - uses: TimSchoenle/actions/actions/maintenance/trigger-coderabbit-review@actions-maintenance-trigger-coderabbit-review-v3.1.0 # tag=actions-maintenance-trigger-coderabbit-review-v3.1.0
         with:
           token: ${{ secrets.CODERABBIT_TRIGGER_TOKEN }}
 ```
@@ -146,10 +146,13 @@ jobs:
       deployment: false
     permissions: {}
     steps:
-      - uses: TimSchoenle/actions/actions/maintenance/trigger-coderabbit-review@actions-maintenance-trigger-coderabbit-review-v3.0.0 # tag=actions-maintenance-trigger-coderabbit-review-v3.0.0
+      - uses: TimSchoenle/actions/actions/maintenance/trigger-coderabbit-review@actions-maintenance-trigger-coderabbit-review-v3.1.0 # tag=actions-maintenance-trigger-coderabbit-review-v3.1.0
         with:
           token: ${{ secrets.CODERABBIT_TRIGGER_TOKEN }}
           retry_rate_limited: 'true'
+          # The workflows the review job's workflow_run trigger follows: a stacked pull request gets
+          # its first request from the sweep only after one of them succeeded on its head.
+          required_workflows: Generate
 ```
 <!-- /docs:generated usage -->
 
@@ -250,7 +253,11 @@ request it waits for. A parent counts by its head at the moment its reviews are 
 holds the child back again. The `retry_rate_limited` sweep then goes through the stacks too, bottom first: it asks
 for a stacked pull request that was never asked about on its head once the pull requests below it are settled, and
 it retries a rate-limited one only then. A request CodeRabbit refused for another reason than the allowance is not
-posted again by the sweep; the next push asks again. `max_retries` counts both, lower pull requests going first, so a sweep asks
+posted again by the sweep; the next push asks again. Set `required_workflows` to the workflows the review job's `workflow_run`
+trigger follows, `Generate` in the examples, and the sweep asks for a stacked pull request only once one of them has
+a successful `pull_request` run on its head, the same gate a push passes; until then it is left alone as
+`workflow-pending`, one REST call per such pull request. Without it the sweep may ask while a run that is about to
+commit a generated patch is still going. `max_retries` counts both, lower pull requests going first, so a sweep asks
 for at most one level of a stack. A push to a parent therefore holds its children back until CodeRabbit has
 reviewed the new head.
 
@@ -276,6 +283,7 @@ one more REST call for the list of open pull requests, and one GraphQL query per
 | `skip_duplicates`       | no       | `true`                                      | Skip when CodeRabbit already submitted a review on the head commit, or when a command this action posted for the head commit is still unanswered or was carried out. A command CodeRabbit answered with "Action not completed", such as a rate-limited one, is posted again on the next run. Only the latest 100 comments and reviews are read.                                                                                                                                                                                                                                                                                           |
 | `retry_rate_limited`    | no       | `false`                                     | Instead of one pull request, go through every open pull request into base_branch (the default branch when empty), and with stacked_pull_requests every pull request stacked on it, and post the command again on those where CodeRabbit turned a review down on its review allowance and the cooldown it named, plus one minute, has passed. A stacked pull request that was never asked about on its head gets its first command here once every pull request below it is settled. Meant for a scheduled job; pr_url must be empty. Every other skip rule applies as for a single pull request. See Retrying rate-limited reviews below. |
 | `max_retries`           | no       | `1`                                         | With retry_rate_limited, at most this many pull requests get the command per run: those lowest in their stack first, then those whose cooldown ended first. CodeRabbit usually frees one review at a time, so a higher number mostly earns more rate-limit replies.                                                                                                                                                                                                                                                                                                                                                                       |
+| `required_workflows`    | no       |                                             | With retry_rate_limited and stacked_pull_requests, workflow names, one per line, of which at least one must have a successful pull_request run on the head of a stacked pull request before the sweep asks for its first review; until then it is left alone as workflow-pending. Set it to the workflows the workflow_run trigger of the review job follows, so the sweep holds the same gate as a push. Runs are matched by the name GitHub reports, which is the run-name when the workflow sets one. Empty asks without looking at workflow runs.                                                                                     |
 | `collapse_outdated`     | no       | `true`                                      | After posting, collapse as outdated the earlier commands this action posted and every CodeRabbit reply to a review command, so the pull request shows only the latest. A comment that cannot be collapsed is reported as a warning and does not fail the step.                                                                                                                                                                                                                                                                                                                                                                            |
 <!-- /docs:generated inputs -->
 
@@ -296,9 +304,10 @@ A skipped pull request is not a failure.
 <!-- docs:generated permissions -->
 ## Permissions
 
-| Permission             | Held by              | Needed when |
-| ---------------------- | -------------------- | ----------- |
-| `pull-requests: write` | the token in `token` | always      |
+| Permission             | Held by              | Needed when                                               |
+| ---------------------- | -------------------- | --------------------------------------------------------- |
+| `pull-requests: write` | the token in `token` | always                                                    |
+| `actions: read`        | the token in `token` | `required_workflows` is set and the repository is private |
 <!-- /docs:generated permissions -->
 
 The job needs no `permissions`: the comment is posted with `token`, not `github.token`.
@@ -309,7 +318,8 @@ A fine-grained personal access token of the account that should appear as the au
 
 - **Resource owner:** the account that owns the repositories.
 - **Repository access:** only the repositories that run this workflow.
-- **Permissions:** Pull requests, read and write. Nothing else.
+- **Permissions:** Pull requests, read and write. On a private repository with `required_workflows` set, also
+  Actions, read. Nothing else.
 
 Store it as a secret of the `coderabbit` environment, `CODERABBIT_TRIGGER_TOKEN` in the example, and allow only the
 default branch to deploy to that environment. A `workflow_run` job runs with the secrets of the base repository even

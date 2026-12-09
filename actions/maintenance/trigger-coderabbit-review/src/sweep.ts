@@ -47,6 +47,11 @@ export interface SweepOptions {
   maxRetries: number;
   /** Current time in epoch milliseconds. */
   now: number;
+  /**
+   * Workflow names, one of which must have a successful `pull_request` run on the head of a stacked
+   * pull request before the sweep asks for its first review. Empty asks without looking at runs.
+   */
+  requiredWorkflows: readonly string[];
 }
 
 /** Why the sweep left a pull request alone. */
@@ -61,7 +66,9 @@ export type SweepSkipReason =
   /** The notice names no cooldown this action can read. */
   | 'unknown-cooldown'
   /** It was due, but `maxRetries` pull requests ahead of it in the order were asked first. */
-  | 'retry-limit';
+  | 'retry-limit'
+  /** It is stacked and never asked about, but none of `requiredWorkflows` succeeded on its head yet. */
+  | 'workflow-pending';
 
 /**
  * Why the sweep posted the command: CodeRabbit's rate-limit cooldown ended, or a stacked pull
@@ -303,11 +310,24 @@ export async function sweepRateLimited(api: TriggerApi, options: SweepOptions): 
 
     const waitingFor = await pendingAncestor(result.due.ancestors, isSkipped, readActivity);
 
-    if (waitingFor === undefined) {
-      due.push(result.due);
-    } else {
+    if (waitingFor !== undefined) {
       entries.push({ number: result.due.number, retried: false, skipReason: 'parent-pending', waitingFor });
+      continue;
     }
+    // The push path asks only after the workflow its job follows succeeded on the head, because a
+    // failed run usually means a generated patch is about to be committed. The sweep holds a first
+    // request to the same gate, so it does not ask for a review of a head about to be replaced. A
+    // rate-limited retry passed that gate when it was first asked for.
+    if (
+      result.due.reason === 'stacked' &&
+      options.requiredWorkflows.length > 0 &&
+      !(await api.hasSuccessfulWorkflowRun(options.repository, result.due.headSha, options.requiredWorkflows))
+    ) {
+      entries.push({ number: result.due.number, retried: false, skipReason: 'workflow-pending' });
+      continue;
+    }
+
+    due.push(result.due);
   }
 
   entries.push(...(await postDue(api, due, { ...options, actor, isSkipped })));

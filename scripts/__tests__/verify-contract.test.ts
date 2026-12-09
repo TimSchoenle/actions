@@ -90,6 +90,11 @@ const NARROWER_TOKEN_SUITES: Record<string, { missing: string[]; reason: string 
     reason:
       'the cases drive the helper in publish mode over a staged directory, without an artifact record or a pull request; the Dry Run Through The Runner extra job reads the artifact with actions: read',
   },
+  'actions/maintenance/trigger-coderabbit-review': {
+    missing: ['actions: read (input token)'],
+    reason:
+      'docs.yaml needs it only with required_workflows on a private repository; the scratch repository is public, and no case sets required_workflows',
+  },
   'actions/maintenance/wipe-cache': {
     missing: ['actions: read (input token)', 'actions: write (input token)'],
     reason: 'every case stops before the cache API, so the suite runs on metadata: read and never deletes a cache',
@@ -418,7 +423,9 @@ describe('generated Verify workflows', () => {
         expect(job, 'a tokenless suite holds no secret').not.toContain('secrets.');
         expect(job).not.toContain('api.github.com');
       } else {
-        expect(job).toMatch(/permission-[\w-]+/);
+        // The job is the parsed job as JSON: create-github-app-token takes `permission-<scope>` inputs,
+        // rotate-app-token one `permissions` input of `scope: access` lines.
+        expect(job, 'the token names its scopes').toMatch(/"permission-[\w-]+":|"permissions":"[\w-]+: (?:read|write)/);
         expect(job, 'a job that holds the App key disables sudo').toContain('"disable-sudo-and-containers":true');
       }
     }

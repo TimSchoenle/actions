@@ -1,7 +1,7 @@
 # Each check is skipped by emptying its input, so a repository with no image, or no committed
 # contract, takes only the half that applies to it.
 - name: Config contract
-  uses: TimSchoenle/actions/actions/rust/config-contract@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-rust-config-contract-v2.0.10
+  uses: TimSchoenle/actions/actions/rust/config-contract@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-rust-config-contract-v2.0.11
   with:
     source_directory: services/api
     package: api-config

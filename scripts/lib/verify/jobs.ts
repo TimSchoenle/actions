@@ -403,10 +403,28 @@ ${permissionInputs(permissions)}
 `;
 }
 
-/** The token steps and the environment of the cases' run step, for a suite that reaches GitHub. */
+/** The `permissions` input of `rotate-app-token`: one `scope: access` line per scope. */
+function rotationPermissions(permissions: TokenPermissions): string {
+  return Object.keys(permissions)
+    .sort()
+    .map((scope) => `            ${scope}: ${permissions[scope]}`)
+    .join('\n');
+}
+
+/**
+ * The token step of a group, and of its second identity when it has one.
+ *
+ * A group with one identity rotates between the test Apps: each App's installation has its own
+ * hourly REST budget, so the token comes from whichever has the most left. An App that cannot mint
+ * the scopes is skipped with a warning. A group with a second identity keeps the first App for its
+ * primary token, because the second identity must be a different App than the first.
+ */
 function tokenSteps(permissions: TokenPermissions, secondary: TokenPermissions | undefined): string {
-  return `      # The cases run \`dist/index.js\`, the bundle GitHub itself would run: the one the install step
-      # above put there, which the harness checks against BUILT_ACTIONS_MANIFEST before it runs it.
+  const comment = `      # The cases run \`dist/index.js\`, the bundle GitHub itself would run: the one the install step
+      # above put there, which the harness checks against BUILT_ACTIONS_MANIFEST before it runs it.`;
+
+  if (secondary !== undefined) {
+    return `${comment}
       - name: Generate Token
         id: token
         uses: ${PINNED.createAppToken}
@@ -416,7 +434,25 @@ function tokenSteps(permissions: TokenPermissions, secondary: TokenPermissions |
           owner: ${TEST_OWNER}
           repositories: ${TEST_REPO_NAME}
 ${permissionInputs(permissions)}
-${secondary === undefined ? '' : secondaryTokenStep(secondary)}`;
+${secondaryTokenStep(secondary)}`;
+  }
+
+  return `${comment}
+      - name: Generate Token
+        id: token
+        uses: ${PINNED.rotateAppToken}
+        with:
+          app_ids: |
+            \${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
+            \${{ secrets.ACTIONS_TEST_BOT2_APP_ID }}
+          private_keys: |
+            \${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
+            \${{ secrets.ACTIONS_TEST_BOT2_PRIVATE_KEY }}
+          owner: ${TEST_OWNER}
+          repositories: ${TEST_REPO_NAME}
+          permissions: |
+${rotationPermissions(permissions)}
+`;
 }
 
 /** The `env:` of the run step: the token and the scratch repository, or the tokenless flag. */
@@ -432,7 +468,7 @@ function runEnvironment(settings: Pick<E2eGroup, 'tokenPermissions' | 'secondary
   return `          E2E_GITHUB_TOKEN: \${{ steps.token.outputs.token }}
           # An installation token cannot call \`GET /user\`, so the suite resolves its own account by
           # app slug instead. Without this a case matching commit authors fails only in CI.
-          E2E_APP_SLUG: \${{ steps.token.outputs.app-slug }}${
+          E2E_APP_SLUG: \${{ steps.token.outputs.${secondary === undefined ? 'app_slug' : 'app-slug'} }}${
             secondary === undefined
               ? ''
               : '\n          E2E_GITHUB_TOKEN_SECONDARY: ${{ steps.secondary-token.outputs.token }}' +
@@ -443,7 +479,7 @@ function runEnvironment(settings: Pick<E2eGroup, 'tokenPermissions' | 'secondary
 }
 
 /**
- * Where the cases' GitHub requests are recorded. Every group with a token draws on the one App
+ * Where the cases' GitHub requests are recorded. Every group with a token draws on a test App
  * installation's hourly budget, which all concurrent runs share, so usage is counted per request
  * (`packages/e2e/src/api-usage-recorder.mjs`) rather than read off the budget before and after.
  */
