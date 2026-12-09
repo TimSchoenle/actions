@@ -1,0 +1,58 @@
+name: Rerun Rate-limited Jobs
+
+# Verify jobs fail fast when the e2e App's hourly REST budget runs out rather than holding a runner
+# until it resets. This sweep re-runs the failed jobs of the newest Verify run per branch once the
+# budget is back above min_remaining, and only when a failed job carries a rate-limit annotation, so
+# a real test failure is never re-run. A run already at attempt 3 is left failed.
+on:
+  schedule:
+    # Off the quarter hour to avoid the scheduling backlog GitHub builds up at :00.
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  # A sweep that is cut short only delays a re-run to the next one; two at once could re-run the
+  # same run twice.
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  rerun:
+    name: Rerun Rate-limited Jobs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # The budget token is minted from the e2e App, whose credentials live in this environment.
+    environment:
+      name: ci-e2e
+      deployment: false
+    permissions:
+      actions: write # to list runs and re-run failed jobs
+      checks: read # to read the failed jobs' annotations
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            api.github.com:443
+
+      # Only read for its rate limit: an installation token's budget is the installation's, so this
+      # token sees exactly the budget the e2e jobs spend. GET /rate_limit is not counted against it.
+      - name: Generate Budget Token
+        id: budget-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
+          private-key: ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
+          owner: TimSchoenle
+          repositories: actions-testing
+          permission-metadata: read
+
+      - name: Rerun Rate-limited Jobs
+        uses: TimSchoenle/actions/actions/maintenance/rerun-rate-limited@e80a81c54f5c21c5cf99f48c494d42967389aa90 # tag=actions-maintenance-rerun-rate-limited-v1.1.0
+        with:
+          token: ${{ github.token }}
+          workflow: verify.yaml
+          budget_token: ${{ steps.budget-token.outputs.token }}
