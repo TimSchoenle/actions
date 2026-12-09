@@ -154,7 +154,7 @@ runs:
 
     - name: Resolve Base Branch
       id: resolve-base-branch
-      uses: TimSchoenle/actions/actions/helper/resolve-base-branch@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-helper-resolve-base-branch-v2.0.11
+      uses: TimSchoenle/actions/actions/helper/resolve-base-branch@007ae8a761c2009c3489bad6ea20baf7df2c3906 # tag=actions-helper-resolve-base-branch-v2.0.12
       with:
         repository: ${{ inputs.helm-repo }}
         token: ${{ steps.generate_token.outputs.token }}
@@ -171,7 +171,7 @@ runs:
     # One step for the whole file update: a composite cannot loop, so N images cannot be N steps.
     - name: Apply Chart Updates
       id: apply
-      uses: TimSchoenle/actions/actions/helm/apply-chart-updates@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-helm-apply-chart-updates-v2.0.11
+      uses: TimSchoenle/actions/actions/helm/apply-chart-updates@007ae8a761c2009c3489bad6ea20baf7df2c3906 # tag=actions-helm-apply-chart-updates-v2.0.12
       with:
         chart-path: ${{ inputs.chart-path }}
         images: ${{ inputs.images }}
@@ -190,7 +190,7 @@ runs:
     # that writes the contract is the one that repository's gates check it with.
     - name: Install terrace-contract
       if: steps.apply.outputs.changed == 'true' && inputs.pull-contracts == 'true'
-      uses: TimSchoenle/actions/actions/terrace/setup@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-terrace-setup-v4.0.8
+      uses: TimSchoenle/actions/actions/terrace/setup@007ae8a761c2009c3489bad6ea20baf7df2c3906 # tag=actions-terrace-setup-v4.0.9
       with:
         oras: 'true'
 

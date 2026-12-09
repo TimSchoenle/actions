@@ -131,7 +131,7 @@ runs:
     - name: Commit The Generated Files
       id: commit
       if: steps.find.outputs.has_changes == 'true' && (steps.event.outputs.fork != 'true' || steps.fork.outputs.proceed == 'true')
-      uses: TimSchoenle/actions/actions/common/commit-patch@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-commit-patch-v3.2.2
+      uses: TimSchoenle/actions/actions/common/commit-patch@007ae8a761c2009c3489bad6ea20baf7df2c3906 # tag=actions-common-commit-patch-v3.2.3
       with:
         directory: ${{ steps.find.outputs.directory }}
         token: ${{ steps.token.outputs.token }}
