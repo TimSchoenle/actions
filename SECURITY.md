@@ -40,6 +40,7 @@ is not, including older versions of a component whose neighbours have since rele
 | [Common Read YAML](./actions/common/read-yaml) | [actions-common-read-yaml-v3.0.5](https://github.com/TimSchoenle/actions/releases/tag/actions-common-read-yaml-v3.0.5) | :white_check_mark: |
 | [Common Readme Variables](./actions/common/readme-variables) | [actions-common-readme-variables-v2.1.10](https://github.com/TimSchoenle/actions/releases/tag/actions-common-readme-variables-v2.1.10) | :white_check_mark: |
 | [Common Render README](./actions/common/render-readme) | [actions-common-render-readme-v1.1.7](https://github.com/TimSchoenle/actions/releases/tag/actions-common-render-readme-v1.1.7) | :white_check_mark: |
+| [Common Rotate-app-token](./actions/common/rotate-app-token) | [actions-common-rotate-app-token-v1.0.0](https://github.com/TimSchoenle/actions/releases/tag/actions-common-rotate-app-token-v1.0.0) | :white_check_mark: |
 | [Create Branch](./actions/common/create-branch) | [actions-common-create-branch-v2.0.10](https://github.com/TimSchoenle/actions/releases/tag/actions-common-create-branch-v2.0.10) | :white_check_mark: |
 | [Create Pull Request](./actions/common/create-pull-request) | [actions-common-create-pull-request-v1.0.38](https://github.com/TimSchoenle/actions/releases/tag/actions-common-create-pull-request-v1.0.38) | :white_check_mark: |
 | [Delete-Branch](./actions/common/delete-branch) | [actions-common-delete-branch-v2.0.11](https://github.com/TimSchoenle/actions/releases/tag/actions-common-delete-branch-v2.0.11) | :white_check_mark: |

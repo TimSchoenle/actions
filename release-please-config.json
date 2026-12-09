@@ -326,6 +326,11 @@
       "release-type": "simple",
       "component": "src-actions-maintenance-rerun-rate-limited",
       "include-component-in-tag": true
+    },
+    "actions/common/rotate-app-token": {
+      "release-type": "simple",
+      "component": "src-actions-common-rotate-app-token",
+      "include-component-in-tag": true
     }
   },
   "changelog-sections": [

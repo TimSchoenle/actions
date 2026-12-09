@@ -282,6 +282,19 @@
         "vitest": "5.1.1",
       },
     },
+    "actions/common/rotate-app-token": {
+      "name": "actions-common-rotate-app-token",
+      "version": "1.0.0",
+      "dependencies": {
+        "actions-util": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/node": "26.6.11",
+        "@typescript/native": "npm:typescript@7.0.2",
+        "actions-e2e": "workspace:*",
+        "vitest": "5.1.1",
+      },
+    },
     "actions/common/setup-app-git-identity": {
       "name": "actions-common-setup-app-git-identity",
       "version": "1.0.0",
@@ -1042,6 +1055,8 @@
     "actions-common-readme-variables": ["actions-common-readme-variables@workspace:actions/common/readme-variables"],
 
     "actions-common-render-template": ["actions-common-render-template@workspace:actions/common/render-template"],
+
+    "actions-common-rotate-app-token": ["actions-common-rotate-app-token@workspace:actions/common/rotate-app-token"],
 
     "actions-common-setup-app-git-identity": ["actions-common-setup-app-git-identity@workspace:actions/common/setup-app-git-identity"],
 
