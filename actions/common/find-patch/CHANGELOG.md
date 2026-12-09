@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1](https://github.com/TimSchoenle/actions/compare/src-actions-common-find-patch-v1.2.0...src-actions-common-find-patch-v1.2.1) (2026-12-09)
+
+
+### Dependencies
+
+* **deps:** update dependency @types/node to v26.6.11 ([#2373](https://github.com/TimSchoenle/actions/issues/2373)) ([18eb53c](https://github.com/TimSchoenle/actions/commit/18eb53ce8e1e4032369a8ef71f8ef2574763b848))
+
 ## [1.2.0](https://github.com/TimSchoenle/actions/compare/src-actions-common-find-patch-v1.1.7...src-actions-common-find-patch-v1.2.0) (2026-12-04)
 
 

@@ -9,7 +9,7 @@ outside the markers.
 
 Brings every file derived from the vendored configuration contracts up to date with terrace-contract sync: pulls each contract from the image its chart pins, then rewrites the value schemas and README credential references. Given a token, commits the result to the branch as a verified commit.
 
-[actions-terrace-helm-sync-v1.1.7](https://github.com/TimSchoenle/actions/releases/tag/actions-terrace-helm-sync-v1.1.7) · Composite action
+[actions-terrace-helm-sync-v1.1.8](https://github.com/TimSchoenle/actions/releases/tag/actions-terrace-helm-sync-v1.1.8) · Composite action
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -47,7 +47,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: TimSchoenle/actions/actions/terrace/helm-sync@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-terrace-helm-sync-v1.1.7
+      - uses: TimSchoenle/actions/actions/terrace/helm-sync@actions-terrace-helm-sync-v1.1.8 # tag=actions-terrace-helm-sync-v1.1.8
         with:
           token: ${{ steps.token.outputs.token }}
           file_pattern: charts
@@ -59,7 +59,7 @@ jobs:
 # Only the value schemas and README references are rewritten from the contracts already vendored,
 # and with no token nothing is committed: a later step decides what to do with changed.
 - id: sync
-  uses: TimSchoenle/actions/actions/terrace/helm-sync@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-terrace-helm-sync-v1.1.7
+  uses: TimSchoenle/actions/actions/terrace/helm-sync@actions-terrace-helm-sync-v1.1.8 # tag=actions-terrace-helm-sync-v1.1.8
   with:
     pull: 'false'
 

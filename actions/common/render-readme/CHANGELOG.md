@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.7](https://github.com/TimSchoenle/actions/compare/src-actions-common-render-readme-v1.1.6...src-actions-common-render-readme-v1.1.7) (2026-12-09)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2379](https://github.com/TimSchoenle/actions/issues/2379)) ([1636779](https://github.com/TimSchoenle/actions/commit/16367795604a9a191be4a9712ed6ece8c65eaf8e))
+
 ## [1.1.6](https://github.com/TimSchoenle/actions/compare/src-actions-common-render-readme-v1.1.5...src-actions-common-render-readme-v1.1.6) (2026-11-29)
 
 

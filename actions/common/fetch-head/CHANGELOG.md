@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.2](https://github.com/TimSchoenle/actions/compare/src-actions-common-fetch-head-v2.1.1...src-actions-common-fetch-head-v2.1.2) (2026-12-09)
+
+
+### Dependencies
+
+* **deps:** update dependency @types/node to v26.6.11 ([#2373](https://github.com/TimSchoenle/actions/issues/2373)) ([18eb53c](https://github.com/TimSchoenle/actions/commit/18eb53ce8e1e4032369a8ef71f8ef2574763b848))
+
 ## [2.1.1](https://github.com/TimSchoenle/actions/compare/src-actions-common-fetch-head-v2.1.0...src-actions-common-fetch-head-v2.1.1) (2026-12-05)
 
 

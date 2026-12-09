@@ -9,7 +9,7 @@ outside the markers.
 
 Creates or resets a git branch using GitHub API.
 
-[actions-common-create-branch-v2.0.9](https://github.com/TimSchoenle/actions/releases/tag/actions-common-create-branch-v2.0.9) · JavaScript action (node24)
+[actions-common-create-branch-v2.0.10](https://github.com/TimSchoenle/actions/releases/tag/actions-common-create-branch-v2.0.10) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -36,7 +36,7 @@ jobs:
       contents: write # to create the branch
     steps:
       - id: branch
-        uses: TimSchoenle/actions/actions/common/create-branch@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-create-branch-v2.0.9
+        uses: TimSchoenle/actions/actions/common/create-branch@actions-common-create-branch-v2.0.10 # tag=actions-common-create-branch-v2.0.10
         with:
           token: ${{ github.token }}
           repository: ${{ github.repository }}

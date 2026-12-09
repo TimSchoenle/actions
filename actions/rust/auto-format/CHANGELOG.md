@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.8](https://github.com/TimSchoenle/actions/compare/src-actions-rust-auto-format-v2.0.7...src-actions-rust-auto-format-v2.0.8) (2026-12-09)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2379](https://github.com/TimSchoenle/actions/issues/2379)) ([1636779](https://github.com/TimSchoenle/actions/commit/16367795604a9a191be4a9712ed6ece8c65eaf8e))
+
 ## [2.0.7](https://github.com/TimSchoenle/actions/compare/src-actions-rust-auto-format-v2.0.6...src-actions-rust-auto-format-v2.0.7) (2026-11-19)
 
 
