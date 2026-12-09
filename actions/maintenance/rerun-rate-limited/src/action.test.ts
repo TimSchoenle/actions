@@ -1,7 +1,7 @@
 import * as core from 'actions-util/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { parsePositiveInteger, parseWorkflow, run } from './action.js';
+import { parseMatch, parsePositiveInteger, parseWorkflow, run } from './action.js';
 import { createBudgetApi, createRunApi } from './github-api.js';
 
 import type { BudgetApi, RunApi, WorkflowRun } from './github-api.js';
@@ -169,6 +169,7 @@ describe('rerun-rate-limited action', () => {
     ['max_attempts', 'three', /max_attempts must be a positive integer/],
     ['max_reruns', '-1', /max_reruns must be a positive integer/],
     ['min_remaining', '1.5', /min_remaining must be a positive integer/],
+    ['match', '   ', /match must contain text other than whitespace/],
     ['repository', 'not-a-repo', /repository/],
   ])('rejects %s = %j before any request', async (name, value, message) => {
     setInputs({ budget_token: 'ghs_budget', [name]: value });
@@ -180,6 +181,16 @@ describe('rerun-rate-limited action', () => {
     expect(core.setFailed).toHaveBeenCalledWith(expect.stringMatching(message));
     expect(budgetApi.getCoreBudget).not.toHaveBeenCalled();
     expect(runApi.listRuns).not.toHaveBeenCalled();
+  });
+
+  it('ignores min_remaining without a budget token', async () => {
+    setInputs({ min_remaining: '0' });
+    const runApi = fakeRunApi();
+
+    await run({ now: () => NOW, runApi });
+
+    expect(core.setFailed).not.toHaveBeenCalled();
+    expect(runApi.listRuns).toHaveBeenCalled();
   });
 
   it('requires a non-empty match', async () => {
@@ -210,5 +221,15 @@ describe('parseWorkflow', () => {
 
   it.each(['', 'verify', '../verify.yaml', 'a/b.yaml', '0', 'verify.yaml?x=1'])('rejects %j', (value) => {
     expect(() => parseWorkflow(value)).toThrow('workflow must be');
+  });
+});
+
+describe('parseMatch', () => {
+  it('trims the text', () => {
+    expect(parseMatch('  API rate limit ')).toBe('API rate limit');
+  });
+
+  it.each(['', ' ', '\t\n'])('rejects %j', (value) => {
+    expect(() => parseMatch(value)).toThrow('match must contain text other than whitespace');
   });
 });

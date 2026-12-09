@@ -39,6 +39,20 @@ export function parseWorkflow(value: string): string {
   return trimmed;
 }
 
+/**
+ * Validates the match input. An empty text would be contained in every annotation and so re-run
+ * every failed run, whatever it failed on.
+ */
+export function parseMatch(value: string): string {
+  const trimmed = value.trim();
+
+  if (trimmed === '') {
+    throw new Error('match must contain text other than whitespace.');
+  }
+
+  return trimmed;
+}
+
 function publish(runIds: readonly number[], skippedReason: string): void {
   setOutput(ActionOutput.rerun_count, String(runIds.length));
   setOutput(ActionOutput.rerun_run_ids, JSON.stringify(runIds));
@@ -69,14 +83,15 @@ export function run(dependencies: Dependencies = {}): Promise<void> {
     const lookbackHours = parsePositiveInteger('lookback_hours', getInput(ActionInput.lookback_hours));
     const maxAttempts = parsePositiveInteger('max_attempts', getInput(ActionInput.max_attempts));
     const maxReruns = parsePositiveInteger('max_reruns', getInput(ActionInput.max_reruns));
-    const match = getInput(ActionInput.match, { required: true });
+    const match = parseMatch(getInput(ActionInput.match, { required: true }));
     const budgetToken = getInput(ActionInput.budget_token);
-    const minRemaining = parsePositiveInteger('min_remaining', getInput(ActionInput.min_remaining));
     const dryRun = getBooleanInput(ActionInput.dry_run);
     const now = (dependencies.now ?? (() => new Date()))();
 
     if (budgetToken !== '') {
       core.setSecret(budgetToken);
+      // Validated only here: without budget_token the input is documented as ignored.
+      const minRemaining = parsePositiveInteger('min_remaining', getInput(ActionInput.min_remaining));
       const budget = await (dependencies.budgetApi ?? createBudgetApi(budgetToken)).getCoreBudget();
 
       if (budget.remaining < minRemaining) {
