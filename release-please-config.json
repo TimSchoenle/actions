@@ -321,6 +321,11 @@
       "release-type": "simple",
       "component": "src-actions-common-commit-prepared-files",
       "include-component-in-tag": true
+    },
+    "actions/maintenance/rerun-rate-limited": {
+      "release-type": "simple",
+      "component": "src-actions-maintenance-rerun-rate-limited",
+      "include-component-in-tag": true
     }
   },
   "changelog-sections": [
