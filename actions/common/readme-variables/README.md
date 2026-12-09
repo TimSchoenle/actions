@@ -9,7 +9,7 @@ outside the markers.
 
 Collect the standard README render payload — repository facts, release, toolchain and a docs index — as strict JSON for render-template
 
-[actions-common-readme-variables-v2.1.11](https://github.com/TimSchoenle/actions/releases/tag/actions-common-readme-variables-v2.1.11) · JavaScript action (node24)
+[actions-common-readme-variables-v2.1.12](https://github.com/TimSchoenle/actions/releases/tag/actions-common-readme-variables-v2.1.12) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 It is the input half of [Common Render Template](../render-template): this action produces the `variables` map, that one
@@ -28,10 +28,10 @@ suggestion.
 ```yaml
 - name: Collect the README payload
   id: variables
-  uses: TimSchoenle/actions/actions/common/readme-variables@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-readme-variables-v2.1.11
+  uses: TimSchoenle/actions/actions/common/readme-variables@actions-common-readme-variables-v2.1.12 # tag=actions-common-readme-variables-v2.1.12
 
 - name: Render the README
-  uses: TimSchoenle/actions/actions/common/render-template@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-render-template-v3.0.11
+  uses: TimSchoenle/actions/actions/common/render-template@actions-common-render-template-v3.0.12 # tag=actions-common-render-template-v3.0.12
   with:
     template: .github/templates/README.md.hbs
     output: README.md
@@ -52,7 +52,7 @@ suggestion.
 
 - name: Collect the README payload
   id: variables
-  uses: TimSchoenle/actions/actions/common/readme-variables@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-readme-variables-v2.1.11
+  uses: TimSchoenle/actions/actions/common/readme-variables@actions-common-readme-variables-v2.1.12 # tag=actions-common-readme-variables-v2.1.12
   with:
     extra: ${{ steps.config.outputs.json }}
 ```

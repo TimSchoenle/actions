@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.1.0](https://github.com/TimSchoenle/actions/compare/src-actions-maintenance-trigger-coderabbit-review-v3.0.0...src-actions-maintenance-trigger-coderabbit-review-v3.1.0) (2026-12-09)
+
+
+### Features
+
+* **trigger-coderabbit-review:** gate stacked first requests on a workflow run ([#2435](https://github.com/TimSchoenle/actions/issues/2435)) ([6d48a9e](https://github.com/TimSchoenle/actions/commit/6d48a9e9dc4261df837cd81d4ff6dc1e0ebd4fd0))
+
 ## [3.0.0](https://github.com/TimSchoenle/actions/compare/src-actions-maintenance-trigger-coderabbit-review-v2.1.0...src-actions-maintenance-trigger-coderabbit-review-v3.0.0) (2026-12-09)
 
 

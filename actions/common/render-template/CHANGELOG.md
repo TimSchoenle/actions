@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.12](https://github.com/TimSchoenle/actions/compare/src-actions-common-render-template-v3.0.11...src-actions-common-render-template-v3.0.12) (2026-12-09)
+
+
+### Dependencies
+
+* **deps:** update dependency fast-check to v4.11.0 ([#2372](https://github.com/TimSchoenle/actions/issues/2372)) ([1ca8e55](https://github.com/TimSchoenle/actions/commit/1ca8e55bf90efda3bfce9dffc6d972471fdffc3e))
+
 ## [3.0.11](https://github.com/TimSchoenle/actions/compare/src-actions-common-render-template-v3.0.10...src-actions-common-render-template-v3.0.11) (2026-12-09)
 
 
