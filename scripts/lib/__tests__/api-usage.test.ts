@@ -9,6 +9,7 @@ import {
   renderApiUsageLine,
   renderApiUsageMarkdown,
   renderApiUsageRouteLines,
+  renderApiUsageSourceLines,
   reportApiUsage,
   summarizeApiUsage,
 } from '../api-usage.js';
@@ -26,6 +27,38 @@ const line = (overrides: Record<string, unknown> = {}): string =>
     ...overrides,
   });
 
+describe('sources', () => {
+  it('attributes requests to the harness file or the action that made them', () => {
+    const log = [
+      line({ p: '/repos/o/r/git/ref/heads/a', src: 'harness:actions/x/e2e/x.e2e.test.ts' }),
+      line({ p: '/repos/o/r/git/ref/heads/b', src: 'harness:actions/x/e2e/x.e2e.test.ts' }),
+      line({ m: 'POST', p: '/repos/o/r/git/refs', src: 'action:actions/x' }),
+      line({ p: '/repos/o/r', src: null }),
+    ].join('\n');
+
+    const summary = summarizeApiUsage(log);
+
+    expect(summary.sources).toEqual([
+      { source: 'harness:actions/x/e2e/x.e2e.test.ts', count: 2 },
+      { source: 'action:actions/x', count: 1 },
+      { source: 'unknown', count: 1 },
+    ]);
+    expect(summary.sourceRoutes[0]).toEqual({
+      source: 'harness:actions/x/e2e/x.e2e.test.ts',
+      route: 'GET /repos/:owner/:repo/git/ref/:ref',
+      count: 2,
+    });
+    expect(renderApiUsageSourceLines('E2E', summary)).toEqual([
+      'github-api-usage-source job="E2E" count=2 source="harness:actions/x/e2e/x.e2e.test.ts"',
+      'github-api-usage-source job="E2E" count=1 source="action:actions/x"',
+      'github-api-usage-source job="E2E" count=1 source="unknown"',
+      'github-api-usage-source-route job="E2E" count=2 source="harness:actions/x/e2e/x.e2e.test.ts" route="GET /repos/:owner/:repo/git/ref/:ref"',
+      'github-api-usage-source-route job="E2E" count=1 source="action:actions/x" route="POST /repos/:owner/:repo/git/refs"',
+      'github-api-usage-source-route job="E2E" count=1 source="unknown" route="GET /repos/:owner/:repo"',
+    ]);
+  });
+});
+
 describe('normalizeRoute', () => {
   it.each([
     ['GET', '/repos/o/r', 'GET /repos/:owner/:repo'],
@@ -41,6 +74,10 @@ describe('normalizeRoute', () => {
     ['DELETE', '/repos/o/r/labels/bug', 'DELETE /repos/:owner/:repo/labels/:name'],
     ['GET', '/rate_limit', 'GET /rate_limit'],
     ['POST', '/app/installations/9/access_tokens', 'POST /app/installations/:id/access_tokens'],
+    ['GET', '/users/actions-test-bot%5Bbot%5D', 'GET /users/:user'],
+    ['GET', '/users/octocat/installation', 'GET /users/:user/installation'],
+    ['GET', '/users', 'GET /users'],
+    ['GET', '/repos/o/r/git/matching-refs/tags%2Ftest%2Fx', 'GET /repos/:owner/:repo/git/matching-refs/:ref'],
   ])('%s %s', (method, path, expected) => {
     expect(normalizeRoute(method, path)).toBe(expected);
   });
@@ -55,6 +92,8 @@ describe('summarizeApiUsage', () => {
       minRemaining: null,
       spanSeconds: 0,
       routes: [],
+      sources: [],
+      sourceRoutes: [],
       malformed: 0,
     });
   });
@@ -183,6 +222,8 @@ describe('reportApiUsage', () => {
       [
         'github-api-usage job="E2E" total=2 rate_limited=1 min_remaining=4999',
         'github-api-usage-route job="E2E" count=2 route="GET /repos/:owner/:repo"',
+        'github-api-usage-source job="E2E" count=2 source="unknown"',
+        'github-api-usage-source-route job="E2E" count=2 source="unknown" route="GET /repos/:owner/:repo"',
       ].join('\n'),
     );
     expect(fs.readFileSync(stepSummary, 'utf8')).toContain('### GitHub API usage: E2E');

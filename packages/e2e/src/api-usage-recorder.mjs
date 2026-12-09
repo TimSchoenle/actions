@@ -22,7 +22,14 @@ import process from 'node:process';
 import { URL } from 'node:url';
 
 const LOG_ENV = 'GITHUB_API_USAGE_LOG';
+/** Names the spawned action whose requests this process makes; set by `run-action.ts`. */
+const SOURCE_ENV = 'GITHUB_API_USAGE_SOURCE';
 const INSTALLED = Symbol.for('actions-e2e.api-usage-recorder');
+/**
+ * Names the test file a vitest worker is running, set by `api-usage-source.ts` as each file starts.
+ * Read at every request rather than once, because a worker runs several files one after another.
+ */
+const SOURCE = Symbol.for('actions-e2e.api-usage-source');
 
 const logFile = process.env[LOG_ENV];
 
@@ -57,6 +64,7 @@ function install(file) {
         used: toInt(header('x-ratelimit-used')),
         rem: toInt(header('x-ratelimit-remaining')),
         res: header('x-ratelimit-resource') ?? null,
+        src: globalThis[SOURCE] ?? process.env[SOURCE_ENV] ?? null,
       };
       appendFileSync(file, `${JSON.stringify(entry)}\n`, 'utf8');
     } catch (error) {

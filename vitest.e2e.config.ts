@@ -14,8 +14,9 @@ export default defineConfig({
     environment: 'node',
     include: [E2E_TEST_PATTERN],
     globalSetup: ['./vitest.e2e.setup.ts'],
-    // Records each worker's GitHub requests when GITHUB_API_USAGE_LOG is set; a no-op otherwise.
-    setupFiles: ['./packages/e2e/src/api-usage-recorder.mjs'],
+    // Records each worker's GitHub requests when GITHUB_API_USAGE_LOG is set; a no-op otherwise. The
+    // second file tags each request with the test file making it.
+    setupFiles: ['./packages/e2e/src/api-usage-recorder.mjs', './packages/e2e/src/api-usage-source.ts'],
     testTimeout: CASE_TIMEOUT_MS,
     hookTimeout: CASE_TIMEOUT_MS,
     // One file per action, and the cases inside a file share a scratch namespace. Files may run in
