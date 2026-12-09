@@ -8,7 +8,7 @@ strategy:
 
 steps:
   - name: Config contract
-    uses: TimSchoenle/actions/actions/rust/config-contract@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-rust-config-contract-v2.0.9
+    uses: TimSchoenle/actions/actions/rust/config-contract@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-rust-config-contract-v2.0.10
     with:
       bin: config-contract
       extra_args: --service ${{ matrix.service }}

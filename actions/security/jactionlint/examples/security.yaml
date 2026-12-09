@@ -20,4 +20,4 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: TimSchoenle/actions/actions/security/jactionlint@f8c8329b980011aa1b81759cc921d6ea033e7370 # tag=actions-security-jactionlint-v1.1.9
+      - uses: TimSchoenle/actions/actions/security/jactionlint@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-security-jactionlint-v1.1.10

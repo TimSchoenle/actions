@@ -21,7 +21,7 @@ Applies a set of templated image updates to a Helm chart's values.yaml and bumps
 # Writes values.yaml and Chart.yaml in the workspace; the files output is what to commit.
 # To open a pull request in a separate charts repository, use helm/update-chart-version instead.
 - id: apply
-  uses: TimSchoenle/actions/actions/helm/apply-chart-updates@actions-helm-apply-chart-updates-v2.0.10 # tag=actions-helm-apply-chart-updates-v2.0.10
+  uses: TimSchoenle/actions/actions/helm/apply-chart-updates@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-helm-apply-chart-updates-v2.0.10
   with:
     chart-path: charts/my-app
     images: |
@@ -31,7 +31,7 @@ Applies a set of templated image updates to a Helm chart's values.yaml and bumps
       }
     version-bump: minor
 
-- uses: TimSchoenle/actions/actions/common/commit-changes@actions-common-commit-changes-v3.1.5 # tag=actions-common-commit-changes-v3.1.5
+- uses: TimSchoenle/actions/actions/common/commit-changes@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-common-commit-changes-v3.1.5
   if: steps.apply.outputs.updated-count != '0'
   with:
     token: ${{ steps.token.outputs.token }}

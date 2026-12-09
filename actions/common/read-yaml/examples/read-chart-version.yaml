@@ -1,6 +1,6 @@
 # Fails the step when the key is missing, so a later step never sees an empty version.
 - id: chart
-  uses: TimSchoenle/actions/actions/common/read-yaml@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-read-yaml-v3.0.4
+  uses: TimSchoenle/actions/actions/common/read-yaml@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-common-read-yaml-v3.0.5
   with:
     file: charts/api/Chart.yaml
     key: version

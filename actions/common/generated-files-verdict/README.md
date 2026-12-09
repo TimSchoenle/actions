@@ -52,7 +52,7 @@ jobs:
           persist-credentials: false
       - run: ./scripts/render-docs.sh
       - id: patch
-        uses: TimSchoenle/actions/actions/common/create-patch@actions-common-create-patch-v2.1.4 # tag=actions-common-create-patch-v2.1.4
+        uses: TimSchoenle/actions/actions/common/create-patch@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-common-create-patch-v2.1.4
         with:
           artifact_name: docs
           paths: README.md docs
@@ -68,7 +68,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: TimSchoenle/actions/actions/common/generated-files-verdict@actions-common-generated-files-verdict-v1.2.10 # tag=actions-common-generated-files-verdict-v1.2.10
+      - uses: TimSchoenle/actions/actions/common/generated-files-verdict@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-common-generated-files-verdict-v1.2.10
         with:
           needs: ${{ toJSON(needs) }}
 ```
