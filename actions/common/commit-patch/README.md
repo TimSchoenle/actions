@@ -50,7 +50,7 @@ jobs:
           client-id: ${{ secrets.APP_CLIENT_ID }}
           private-key: ${{ secrets.PRIVATE_KEY }}
           permission-contents: write
-      - uses: TimSchoenle/actions/actions/common/commit-patch@actions-common-commit-patch-v3.2.1 # tag=actions-common-commit-patch-v3.2.1
+      - uses: TimSchoenle/actions/actions/common/commit-patch@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-common-commit-patch-v3.2.1
         with:
           token: ${{ steps.token.outputs.token }}
           artifact_name: format-patch
@@ -97,7 +97,7 @@ jobs:
           client-id: ${{ secrets.APP_CLIENT_ID }}
           private-key: ${{ secrets.PRIVATE_KEY }}
           permission-contents: write
-      - uses: TimSchoenle/actions/actions/common/commit-patch@actions-common-commit-patch-v3.2.1 # tag=actions-common-commit-patch-v3.2.1
+      - uses: TimSchoenle/actions/actions/common/commit-patch@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-common-commit-patch-v3.2.1
         with:
           token: ${{ steps.token.outputs.token }}
           run_id: ${{ github.event.workflow_run.id }}

@@ -40,7 +40,7 @@ jobs:
     permissions:
       actions: write # to list and delete caches
     steps:
-      - uses: TimSchoenle/actions/actions/maintenance/wipe-cache@actions-maintenance-wipe-cache-v3.1.5 # tag=actions-maintenance-wipe-cache-v3.1.5
+      - uses: TimSchoenle/actions/actions/maintenance/wipe-cache@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-maintenance-wipe-cache-v3.1.5
         with:
           token: ${{ github.token }}
 ```
@@ -48,7 +48,7 @@ jobs:
 ### Another branch, or a dry run first
 
 ```yaml
-- uses: TimSchoenle/actions/actions/maintenance/wipe-cache@actions-maintenance-wipe-cache-v3.1.5 # tag=actions-maintenance-wipe-cache-v3.1.5
+- uses: TimSchoenle/actions/actions/maintenance/wipe-cache@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-maintenance-wipe-cache-v3.1.5
   with:
     token: ${{ github.token }}
     branch: ${{ inputs.branch }}

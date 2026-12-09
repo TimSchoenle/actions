@@ -8,6 +8,6 @@ steps:
       persist-credentials: false
 
   - id: terrace
-    uses: TimSchoenle/actions/actions/terrace/setup@0103074813f9108bc51142caa830d66809db4c06 # tag=actions-terrace-setup-v4.0.6
+    uses: TimSchoenle/actions/actions/terrace/setup@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-terrace-setup-v4.0.7
 
   - run: terrace-contract doctor

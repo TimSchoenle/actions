@@ -17,7 +17,7 @@
     } >> "$GITHUB_OUTPUT"
 
 - id: download
-  uses: TimSchoenle/actions/actions/common/download-release-asset@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-download-release-asset-v1.1.7
+  uses: TimSchoenle/actions/actions/common/download-release-asset@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-common-download-release-asset-v1.1.8
   with:
     repository: jdx/jactionlint
     tag: ${{ steps.release.outputs.tag }}

@@ -38,7 +38,7 @@ jobs:
     permissions:
       contents: write # to delete the branch
     steps:
-      - uses: TimSchoenle/actions/actions/common/delete-branch@actions-common-delete-branch-v2.0.11 # tag=actions-common-delete-branch-v2.0.11
+      - uses: TimSchoenle/actions/actions/common/delete-branch@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-common-delete-branch-v2.0.11
         with:
           token: ${{ github.token }}
           branch_name: ${{ github.event.pull_request.head.ref }}
