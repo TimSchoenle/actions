@@ -46,6 +46,10 @@ ignores:
     uses: ./actions/common/download-release-asset
     reason: dist/index.js is installed by the Install Built Actions step before this step runs
   - rule: invalid-local-action
+    file: .github/workflows/verify-common.yaml
+    uses: ./actions/common/rotate-app-token
+    reason: dist/index.js is installed by the Install Built Actions step before this step runs
+  - rule: invalid-local-action
     file: .github/workflows/verify-helper.yaml
     uses: ./actions/helper/verify-branch-name
     reason: dist/index.js is installed by the Install Built Actions step before this step runs
