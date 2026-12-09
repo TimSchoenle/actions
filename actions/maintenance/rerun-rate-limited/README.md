@@ -16,7 +16,7 @@ Re-runs the failed jobs of recent runs of one workflow when a failed job carries
 ## Usage
 
 ```yaml
-- uses: TimSchoenle/actions/actions/maintenance/rerun-rate-limited@actions-maintenance-rerun-rate-limited-v1.1.0 # tag=actions-maintenance-rerun-rate-limited-v1.1.0
+- uses: TimSchoenle/actions/actions/maintenance/rerun-rate-limited@e80a81c54f5c21c5cf99f48c494d42967389aa90 # tag=actions-maintenance-rerun-rate-limited-v1.1.0
   with:
     token: # required, see Inputs
     workflow: # required, see Inputs
@@ -75,5 +75,6 @@ A job that runs `step-security/harden-runner` with `egress-policy: block` has to
 
 - Changelog: [CHANGELOG.md](./CHANGELOG.md)
 - End-to-end tests: [`.github/verify/maintenance-rerun-rate-limited.yaml`](../../../.github/verify/maintenance-rerun-rate-limited.yaml)
-- Not called from anywhere else in this repository.
+- Called from this repository by:
+  - [`.github/workflows/rerun-rate-limited.yaml`](../../../.github/workflows/rerun-rate-limited.yaml)
 <!-- /docs:generated reference -->
