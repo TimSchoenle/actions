@@ -110,15 +110,15 @@ is not, including older versions of a component whose neighbours have since rele
 | [Rust Cargo-check](./actions/rust/cargo-check) | [actions-rust-cargo-check-v2.0.0](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-cargo-check-v2.0.0) | :white_check_mark: |
 | [Rust Clippy](./actions/rust/clippy) | [actions-rust-clippy-v2.0.1](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-clippy-v2.0.1) | :white_check_mark: |
 | [Rust Config Contract](./actions/rust/config-contract) | [actions-rust-config-contract-v2.0.9](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-config-contract-v2.0.9) | :white_check_mark: |
-| [Rust Coverage (Codecov)](./actions/rust/coverage-codecov) | [actions-rust-coverage-codecov-v2.1.5](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-coverage-codecov-v2.1.5) | :white_check_mark: |
-| [Rust Test](./actions/rust/test) | [actions-rust-test-v2.0.5](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-test-v2.0.5) | :white_check_mark: |
+| [Rust Coverage (Codecov)](./actions/rust/coverage-codecov) | [actions-rust-coverage-codecov-v2.1.6](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-coverage-codecov-v2.1.6) | :white_check_mark: |
+| [Rust Test](./actions/rust/test) | [actions-rust-test-v2.0.6](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-test-v2.0.6) | :white_check_mark: |
 
 #### Security
 
 | Component | Version | Supported |
 | --- | --- | --- |
 | [Security CodeQL](./actions/security/codeql) | [actions-security-codeql-v1.1.14](https://github.com/TimSchoenle/actions/releases/tag/actions-security-codeql-v1.1.14) | :white_check_mark: |
-| [Security Jactionlint](./actions/security/jactionlint) | [actions-security-jactionlint-v1.1.8](https://github.com/TimSchoenle/actions/releases/tag/actions-security-jactionlint-v1.1.8) | :white_check_mark: |
+| [Security Jactionlint](./actions/security/jactionlint) | [actions-security-jactionlint-v1.1.9](https://github.com/TimSchoenle/actions/releases/tag/actions-security-jactionlint-v1.1.9) | :white_check_mark: |
 | [Security Zizmor](./actions/security/zizmor) | [actions-security-zizmor-v2.0.10](https://github.com/TimSchoenle/actions/releases/tag/actions-security-zizmor-v2.0.10) | :white_check_mark: |
 
 #### Terrace
