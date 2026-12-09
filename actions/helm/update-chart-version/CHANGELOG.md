@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.7](https://github.com/TimSchoenle/actions/compare/src-actions-helm-update-chart-version-v1.8.6...src-actions-helm-update-chart-version-v1.8.7) (2026-12-09)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2432](https://github.com/TimSchoenle/actions/issues/2432)) ([92f32ae](https://github.com/TimSchoenle/actions/commit/92f32ae08bb29eadfa44eb686c32e2a8bb31ec4e))
+
 ## [1.8.6](https://github.com/TimSchoenle/actions/compare/src-actions-helm-update-chart-version-v1.8.5...src-actions-helm-update-chart-version-v1.8.6) (2026-12-09)
 
 

@@ -180,7 +180,7 @@ runs:
     - name: Create Branch
       id: branch
       if: steps.local.outputs.proceed == 'true' && (steps.local.outputs.commit != 'true' || steps.local.outputs.has_changes == 'true')
-      uses: TimSchoenle/actions/actions/common/create-branch@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-create-branch-v2.0.9
+      uses: TimSchoenle/actions/actions/common/create-branch@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-create-branch-v2.0.11
       with:
         token: ${{ steps.generate_token.outputs.token }}
         repository: ${{ inputs.repository }}
@@ -210,7 +210,7 @@ runs:
     - name: Commit Changes
       if: steps.local.outputs.has_changes == 'true'
       id: commit
-      uses: TimSchoenle/actions/actions/common/commit-changes@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-commit-changes-v3.1.4
+      uses: TimSchoenle/actions/actions/common/commit-changes@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-commit-changes-v3.1.6
       with:
         token: ${{ steps.generate_token.outputs.token }}
         repository: ${{ inputs.repository }}
@@ -256,7 +256,7 @@ runs:
 
     - name: Delete The Temporary Branch
       if: always() && steps.local.outputs.temporary != '' && steps.branch.outcome != 'skipped' && steps.generate_token.outcome == 'success'
-      uses: TimSchoenle/actions/actions/common/delete-branch@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-delete-branch-v2.0.10
+      uses: TimSchoenle/actions/actions/common/delete-branch@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-delete-branch-v2.0.12
       with:
         token: ${{ steps.generate_token.outputs.token }}
         repository: ${{ inputs.repository }}

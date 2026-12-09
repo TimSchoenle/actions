@@ -39,7 +39,7 @@ jobs:
       pull-requests: write # to comment on and close the pull request
     steps:
       - id: close
-        uses: TimSchoenle/actions/actions/common/close-pull-request@actions-common-close-pull-request-v2.0.12 # tag=actions-common-close-pull-request-v2.0.12
+        uses: TimSchoenle/actions/actions/common/close-pull-request@007ae8a761c2009c3489bad6ea20baf7df2c3906 # tag=actions-common-close-pull-request-v2.0.12
         with:
           token: ${{ github.token }}
           repository: ${{ github.repository }}

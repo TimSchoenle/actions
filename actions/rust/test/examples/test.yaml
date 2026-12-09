@@ -15,4 +15,4 @@ jobs:
     permissions:
       contents: read # to fetch code
     steps:
-      - uses: TimSchoenle/actions/actions/rust/test@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-rust-test-v2.0.7
+      - uses: TimSchoenle/actions/actions/rust/test@007ae8a761c2009c3489bad6ea20baf7df2c3906 # tag=actions-rust-test-v2.0.8

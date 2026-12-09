@@ -189,7 +189,7 @@ jobs:
 
       - name: Build Actions
         id: build
-        uses: TimSchoenle/actions/actions/release/build-actions@1fbd338a154d7296a1bf5e18fbd226d6316dce95 # tag=actions-release-build-actions-v1.1.6
+        uses: TimSchoenle/actions/actions/release/build-actions@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-release-build-actions-v1.1.8
         with:
           build-dirs: ${{ needs.plan.outputs.build-dirs }}
           build-command: bun run build
@@ -232,7 +232,7 @@ jobs:
       # selected no target with a bundle built nothing, and the suites run no bundle.
       - name: Install Built Actions
         if: ${{ needs.build.outputs.artifact-id != '' }}
-        uses: TimSchoenle/actions/actions/release/install-built-actions@1fbd338a154d7296a1bf5e18fbd226d6316dce95 # tag=actions-release-install-built-actions-v1.2.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-release-install-built-actions-v1.3.1
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
@@ -343,7 +343,7 @@ jobs:
       # selected no target with a bundle built nothing, and the suites run no bundle.
       - name: Install Built Actions
         if: ${{ needs.build.outputs.artifact-id != '' }}
-        uses: TimSchoenle/actions/actions/release/install-built-actions@1fbd338a154d7296a1bf5e18fbd226d6316dce95 # tag=actions-release-install-built-actions-v1.2.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-release-install-built-actions-v1.3.1
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
@@ -452,7 +452,7 @@ jobs:
       # selected no target with a bundle built nothing, and the suites run no bundle.
       - name: Install Built Actions
         if: ${{ needs.build.outputs.artifact-id != '' }}
-        uses: TimSchoenle/actions/actions/release/install-built-actions@1fbd338a154d7296a1bf5e18fbd226d6316dce95 # tag=actions-release-install-built-actions-v1.2.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-release-install-built-actions-v1.3.1
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
@@ -563,7 +563,7 @@ jobs:
       # selected no target with a bundle built nothing, and the suites run no bundle.
       - name: Install Built Actions
         if: ${{ needs.build.outputs.artifact-id != '' }}
-        uses: TimSchoenle/actions/actions/release/install-built-actions@1fbd338a154d7296a1bf5e18fbd226d6316dce95 # tag=actions-release-install-built-actions-v1.2.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-release-install-built-actions-v1.3.1
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
@@ -673,7 +673,7 @@ jobs:
       # selected no target with a bundle built nothing, and the suites run no bundle.
       - name: Install Built Actions
         if: ${{ needs.build.outputs.artifact-id != '' }}
-        uses: TimSchoenle/actions/actions/release/install-built-actions@1fbd338a154d7296a1bf5e18fbd226d6316dce95 # tag=actions-release-install-built-actions-v1.2.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-release-install-built-actions-v1.3.1
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
@@ -783,7 +783,7 @@ jobs:
       # selected no target with a bundle built nothing, and the suites run no bundle.
       - name: Install Built Actions
         if: ${{ needs.build.outputs.artifact-id != '' }}
-        uses: TimSchoenle/actions/actions/release/install-built-actions@1fbd338a154d7296a1bf5e18fbd226d6316dce95 # tag=actions-release-install-built-actions-v1.2.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-release-install-built-actions-v1.3.1
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
@@ -900,7 +900,7 @@ jobs:
       # selected no target with a bundle built nothing, and the suites run no bundle.
       - name: Install Built Actions
         if: ${{ needs.build.outputs.artifact-id != '' }}
-        uses: TimSchoenle/actions/actions/release/install-built-actions@1fbd338a154d7296a1bf5e18fbd226d6316dce95 # tag=actions-release-install-built-actions-v1.2.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-release-install-built-actions-v1.3.1
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
@@ -1009,7 +1009,7 @@ jobs:
       # selected no target with a bundle built nothing, and the suites run no bundle.
       - name: Install Built Actions
         if: ${{ needs.build.outputs.artifact-id != '' }}
-        uses: TimSchoenle/actions/actions/release/install-built-actions@1fbd338a154d7296a1bf5e18fbd226d6316dce95 # tag=actions-release-install-built-actions-v1.2.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-release-install-built-actions-v1.3.1
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
@@ -1113,7 +1113,7 @@ jobs:
       # selected no target with a bundle built nothing, and the suites run no bundle.
       - name: Install Built Actions
         if: ${{ needs.build.outputs.artifact-id != '' }}
-        uses: TimSchoenle/actions/actions/release/install-built-actions@1fbd338a154d7296a1bf5e18fbd226d6316dce95 # tag=actions-release-install-built-actions-v1.2.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-release-install-built-actions-v1.3.1
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
