@@ -9,7 +9,7 @@ outside the markers.
 
 Commits the merged generator patch common/prepare-generated-files prepared to the pull request branch as a GitHub App, from the same workflow_run job.
 
-[actions-common-commit-prepared-files-v1.1.1](https://github.com/TimSchoenle/actions/releases/tag/actions-common-commit-prepared-files-v1.1.1) · Composite action
+[actions-common-commit-prepared-files-v1.1.2](https://github.com/TimSchoenle/actions/releases/tag/actions-common-commit-prepared-files-v1.1.2) · Composite action
 <!-- /docs:generated header -->
 
 The second half of a repository's Generate Commit job, after [`common/prepare-generated-files`](../prepare-generated-files)
@@ -25,7 +25,7 @@ leaves it empty, and with `directory` empty this action does nothing, so it need
 ## Usage
 
 ```yaml
-- uses: TimSchoenle/actions/actions/common/commit-prepared-files@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-common-commit-prepared-files-v1.1.1
+- uses: TimSchoenle/actions/actions/common/commit-prepared-files@actions-common-commit-prepared-files-v1.1.2 # tag=actions-common-commit-prepared-files-v1.1.2
   with:
     directory: # required, see Inputs
     client_id: # required, see Inputs
