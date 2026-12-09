@@ -106,6 +106,38 @@ describe('ScratchRepo.removeBranch', () => {
 
     await expect(scratch.removeBranch(branch)).resolves.toBeUndefined();
     expect(octokit.rest.git.deleteRef).toHaveBeenCalledWith({ owner: 'owner', repo: 'repo', ref: `heads/${branch}` });
+    // The action under test reads next, so a mid-case delete waits until a read no longer sees it.
+    expect(octokit.rest.git.getRef).toHaveBeenCalledWith({ owner: 'owner', repo: 'repo', ref: `heads/${branch}` });
+  });
+
+  it('trusts a carried-out delete at teardown, without a confirming read', async () => {
+    const branch = scratch.branch('teardown');
+    octokit.rest.git.deleteRef.mockResolvedValue({});
+
+    await expect(scratch.teardown()).resolves.toBeUndefined();
+
+    expect(octokit.rest.git.deleteRef).toHaveBeenCalledWith({ owner: 'owner', repo: 'repo', ref: `heads/${branch}` });
+    expect(octokit.rest.git.getRef).not.toHaveBeenCalled();
+  });
+
+  it('still confirms at teardown when GitHub answers that the branch is already gone', async () => {
+    const branch = scratch.branch('lagging');
+    octokit.rest.git.deleteRef.mockRejectedValue(httpError(422, 'Reference does not exist'));
+    octokit.rest.git.getRef.mockRejectedValue(httpError(404, 'Not Found'));
+
+    await expect(scratch.teardown()).resolves.toBeUndefined();
+
+    expect(octokit.rest.git.getRef).toHaveBeenCalledWith({ owner: 'owner', repo: 'repo', ref: `heads/${branch}` });
+  });
+
+  it('still confirms at teardown when the delete answers not found', async () => {
+    const branch = scratch.branch('missing');
+    octokit.rest.git.deleteRef.mockRejectedValue(httpError(404, 'Not Found'));
+    octokit.rest.git.getRef.mockRejectedValue(httpError(404, 'Not Found'));
+
+    await expect(scratch.teardown()).resolves.toBeUndefined();
+
+    expect(octokit.rest.git.getRef).toHaveBeenCalledWith({ owner: 'owner', repo: 'repo', ref: `heads/${branch}` });
   });
 
   it('throws when the delete is refused, naming the branch', async () => {
@@ -201,6 +233,13 @@ describe('ScratchRepo default branch', () => {
 
     const defaultReads = octokit.rest.git.getRef.mock.calls.filter(([{ ref }]) => ref === 'heads/main');
     expect(defaultReads).toHaveLength(1);
+  });
+
+  it('reads the default head again after a failed read', async () => {
+    octokit.rest.git.getRef.mockRejectedValueOnce(httpError(502, 'Bad Gateway'));
+
+    await expect(scratch.createBranch('one')).rejects.toThrow('Bad Gateway');
+    await expect(scratch.createBranch('two')).resolves.toBe('a'.repeat(40));
   });
 
   it('refuses to branch when the default branch has no commit, and asks again next time', async () => {
@@ -315,6 +354,7 @@ describe('ScratchRepo tags', () => {
       repo: 'repo',
     });
     expect(octokit.rest.git.deleteRef).toHaveBeenCalledWith({ owner: 'owner', repo: 'repo', ref: `tags/${tag}` });
+    expect(octokit.rest.git.getRef).not.toHaveBeenCalled();
   });
 
   it('reads a tag once when no commit is expected', async () => {

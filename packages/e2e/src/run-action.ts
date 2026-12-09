@@ -62,6 +62,9 @@ const INHERITED_ENV = new Set([
  */
 const API_USAGE_LOG_ENV = 'GITHUB_API_USAGE_LOG';
 
+/** Names the spawned action in each line the recorder writes for it. */
+const API_USAGE_SOURCE_ENV = 'GITHUB_API_USAGE_SOURCE';
+
 const API_USAGE_RECORDER = new URL('api-usage-recorder.mjs', import.meta.url).href;
 
 /**
@@ -72,13 +75,21 @@ const API_USAGE_RECORDER = new URL('api-usage-recorder.mjs', import.meta.url).hr
 export function apiUsageEnv(
   runtime: ActionRuntime,
   env: Readonly<Record<string, string | undefined>> = process.env,
+  actionDirectory?: string,
 ): Record<string, string> {
   const logFile = env[API_USAGE_LOG_ENV];
   if (!logFile || runtime !== 'node') {
     return {};
   }
 
-  return { [API_USAGE_LOG_ENV]: logFile, NODE_OPTIONS: `--import=${API_USAGE_RECORDER}` };
+  return {
+    [API_USAGE_LOG_ENV]: logFile,
+    NODE_OPTIONS: `--import=${API_USAGE_RECORDER}`,
+    // Lets the job report tell the action's own requests from the harness's.
+    ...(actionDirectory === undefined
+      ? {}
+      : { [API_USAGE_SOURCE_ENV]: `action:${path.relative(process.cwd(), actionDirectory) || '.'}` }),
+  };
 }
 
 /** Set when the caller wants the scratch workspace left behind for inspection. */
@@ -353,7 +364,7 @@ export async function runAction<TInput extends string, TOutput extends string>(
       RUNNER_OS: runnerOs(),
       RUNNER_TEMP: scratch,
       ...commandFiles,
-      ...apiUsageEnv(runtime),
+      ...apiUsageEnv(runtime, process.env, options.actionDirectory),
       ...options.env,
       ...resolveInputEnv(manifest, options.inputs),
     };

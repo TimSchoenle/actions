@@ -888,7 +888,7 @@ export class ScratchRepo {
             }),
           );
         }
-        const failure = await this.deleteRef('tags', tag);
+        const failure = await this.deleteRef('tags', tag, 'deleted');
         if (failure !== undefined) {
           failures.push(failure);
         }
@@ -902,8 +902,8 @@ export class ScratchRepo {
 
   /** Deletes every reserved branch, tolerating the ones that were never created. */
   /** Deletes one branch, and confirms it is gone; see {@link deleteRef}. */
-  private deleteBranch(branch: string): Promise<string | undefined> {
-    return this.deleteRef('heads', branch);
+  private deleteBranch(branch: string, until: 'deleted' | 'unreadable' = 'unreadable'): Promise<string | undefined> {
+    return this.deleteRef('heads', branch, until);
   }
 
   /**
@@ -917,7 +917,11 @@ export class ScratchRepo {
    *
    * @returns `undefined` once the ref is gone, otherwise what went wrong, naming the ref
    */
-  private async deleteRef(kind: 'heads' | 'tags', name: string): Promise<string | undefined> {
+  private async deleteRef(
+    kind: 'heads' | 'tags',
+    name: string,
+    until: 'deleted' | 'unreadable' = 'unreadable',
+  ): Promise<string | undefined> {
     const label = `${kind === 'heads' ? 'branch' : 'tag'} ${name}`;
     let lastError: unknown;
 
@@ -926,17 +930,18 @@ export class ScratchRepo {
         await sleep(delayMs);
       }
 
-      try {
-        await resolveOptional(
-          this.octokit.rest.git.deleteRef({ owner: this.owner, repo: this.repo, ref: `${kind}/${name}` }),
-        );
-        lastError = undefined;
-      } catch (error) {
-        lastError = error;
+      const attempt = await this.attemptDelete(kind, name);
+      if (attempt.failure !== undefined) {
+        return `${label}: ${attempt.failure}`;
+      }
+      lastError = attempt.alreadyDeleted;
 
-        if (!isAlreadyDeleted(error)) {
-          return `${label}: ${errorMessage(error)}`;
-        }
+      // A delete GitHub carried out removed the ref; only "not found" and "already deleted" are
+      // answers a lagging replica can give for a ref that still exists. Teardown needs nothing more,
+      // and skipping the confirming read saves one request per ref on the shared hourly budget. A
+      // mid-case delete still waits until no read sees the ref, since the action under test reads next.
+      if (attempt.removed && until === 'deleted') {
+        return undefined;
       }
 
       // The single-ref read, not the listing: the listing keeps reporting a ref for minutes after it
@@ -949,11 +954,34 @@ export class ScratchRepo {
     return `${label}: still present after teardown${lastError === undefined ? '' : ` (${errorMessage(lastError)})`}`;
   }
 
+  /**
+   * Issues one delete. `removed` means GitHub carried it out; `alreadyDeleted` holds an "already
+   * deleted" error, which a lagging replica can give for a ref that still exists;
+   * `failure` is any other error, which ends the teardown of this ref.
+   */
+  private async attemptDelete(
+    kind: 'heads' | 'tags',
+    name: string,
+  ): Promise<{ removed: boolean; alreadyDeleted?: unknown; failure?: string }> {
+    try {
+      const deleted = await resolveOptional(
+        this.octokit.rest.git.deleteRef({ owner: this.owner, repo: this.repo, ref: `${kind}/${name}` }),
+      );
+
+      // A 404 resolves to `undefined`: no error to report, but the ref still needs a confirming read.
+      return { removed: deleted !== undefined };
+    } catch (error) {
+      return isAlreadyDeleted(error)
+        ? { removed: false, alreadyDeleted: error }
+        : { removed: false, failure: errorMessage(error) };
+    }
+  }
+
   private async deleteBranches(): Promise<string[]> {
     const failures: string[] = [];
 
     for (const branch of this.branches) {
-      const failure = await this.deleteBranch(branch);
+      const failure = await this.deleteBranch(branch, 'deleted');
 
       if (failure !== undefined) {
         failures.push(failure);
