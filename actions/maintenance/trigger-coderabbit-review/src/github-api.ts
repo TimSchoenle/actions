@@ -69,6 +69,13 @@ export interface TriggerApi {
   getReviewActivity(coordinates: PullRequestCoordinates): Promise<ReviewActivity>;
   /** Collapses a comment as outdated. */
   minimizeComment(nodeId: string): Promise<void>;
+  /**
+   * Whether a run of one of `workflowNames`, started by a `pull_request` event, concluded with
+   * success on `headSha`. Runs are matched by their name as GitHub reports it, which is the
+   * workflow's `name:` unless the workflow sets `run-name:`. Only the latest 100 successful runs on
+   * the commit are read.
+   */
+  hasSuccessfulWorkflowRun(repository: Repository, headSha: string, workflowNames: readonly string[]): Promise<boolean>;
 }
 
 /** A repository by owner and name. */
@@ -255,6 +262,31 @@ export function createTriggerApi(token: string): TriggerApi {
         }));
 
       return pullRequest.headRefOid ? { comments, headSha: pullRequest.headRefOid, reviews } : { comments, reviews };
+    },
+
+    async hasSuccessfulWorkflowRun(
+      { owner, repo }: Repository,
+      headSha: string,
+      workflowNames: readonly string[],
+    ): Promise<boolean> {
+      const { data } = await octokit.request('GET /repos/{owner}/{repo}/actions/runs', {
+        event: 'pull_request',
+        head_sha: headSha,
+        owner,
+        per_page: 100,
+        repo,
+        status: 'success',
+      });
+
+      // The status filter is applied by GitHub; the head is checked again so a run on another
+      // commit can never open the gate, should the filter be ignored.
+      return data.workflow_runs.some(
+        (workflowRun) =>
+          workflowRun.head_sha === headSha &&
+          workflowRun.conclusion === 'success' &&
+          typeof workflowRun.name === 'string' &&
+          workflowNames.includes(workflowRun.name),
+      );
     },
 
     async listOpenPullRequests({ owner, repo }: Repository, baseBranch?: string): Promise<ListedPullRequest[]> {

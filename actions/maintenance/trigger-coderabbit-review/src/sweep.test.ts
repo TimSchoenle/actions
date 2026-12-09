@@ -20,6 +20,7 @@ const options: SweepOptions = {
   now: DUE,
   rejectForks: true,
   repository: { owner: 'owner', repo: 'repo' },
+  requiredWorkflows: [],
   skipAuthors: new Set(),
   skipBots: true,
   skipDrafts: true,
@@ -70,6 +71,7 @@ function fakeApi(
     getReviewActivity: vi.fn(async ({ number }) => activities[number] ?? { comments: [], reviews: [] }),
     getTokenIdentity: vi.fn(async () => identity ?? undefined),
     listOpenPullRequests: vi.fn(async () => pullRequests),
+    hasSuccessfulWorkflowRun: vi.fn(async () => true),
     minimizeComment: vi.fn(async () => undefined),
     postComment: vi.fn(async ({ number }) => ({
       id: number,
@@ -406,6 +408,45 @@ describe('sweepRateLimited with stacked pull requests', () => {
       [2, 'already-requested'],
     ]);
     expect(api.postComment).not.toHaveBeenCalled();
+  });
+
+  it('asks for a stacked first review only once a required workflow succeeded on its head', async () => {
+    const api = fakeApi(stack().slice(0, 2), { 1: reviewedOn('1'.repeat(40)) });
+    vi.mocked(api.hasSuccessfulWorkflowRun).mockResolvedValue(false);
+
+    const pending = await sweepRateLimited(api, { ...stacked, requiredWorkflows: ['Generate'] });
+
+    expect(summary(pending.entries)).toEqual([
+      [1, 'already-reviewed'],
+      [2, 'workflow-pending'],
+    ]);
+    expect(api.hasSuccessfulWorkflowRun).toHaveBeenCalledWith(options.repository, '2'.repeat(40), ['Generate']);
+    expect(api.postComment).not.toHaveBeenCalled();
+
+    vi.mocked(api.hasSuccessfulWorkflowRun).mockResolvedValue(true);
+
+    const done = await sweepRateLimited(api, { ...stacked, requiredWorkflows: ['Generate'] });
+
+    expect(summary(done.entries)).toEqual([
+      [1, 'already-reviewed'],
+      [2, 'stacked'],
+    ]);
+  });
+
+  it('does not look at workflow runs without required workflows, nor for a rate-limited retry', async () => {
+    const api = fakeApi(stack().slice(0, 2), {
+      1: { comments: [rateLimited(NOTICED_AT)], reviews: [] },
+    });
+
+    const withoutGate = await sweepRateLimited(api, stacked);
+    const withGate = await sweepRateLimited(api, { ...stacked, requiredWorkflows: ['Generate'] });
+
+    expect(summary(withoutGate.entries)).toEqual([
+      [1, 'rate-limited'],
+      [2, 'parent-pending', 1],
+    ]);
+    expect(summary(withGate.entries)).toEqual(summary(withoutGate.entries));
+    expect(api.hasSuccessfulWorkflowRun).not.toHaveBeenCalled();
   });
 
   it('leaves out pull requests into unrelated branches', async () => {

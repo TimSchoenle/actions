@@ -3,6 +3,10 @@ permissions:
     access: write
     when: always
     token: token
+  - scope: actions
+    access: read
+    when: { all: [{ input: required_workflows, set: true }, { repository: private }] }
+    token: token
 
 egress:
   - endpoint: api.github.com:443
