@@ -1,5 +1,5 @@
 # A CI gate: writes nothing and fails when README.md is missing or stale.
-- uses: TimSchoenle/actions/actions/common/render-template@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-common-render-template-v3.0.10
+- uses: TimSchoenle/actions/actions/common/render-template@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-render-template-v3.0.11
   with:
     template: docs/README.hbs
     output: README.md

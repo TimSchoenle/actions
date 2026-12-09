@@ -16,7 +16,7 @@ Re-runs the failed jobs of recent runs of one workflow when a failed job carries
 ## Usage
 
 ```yaml
-- uses: TimSchoenle/actions/actions/maintenance/rerun-rate-limited@actions-maintenance-rerun-rate-limited-v1.1.2 # tag=actions-maintenance-rerun-rate-limited-v1.1.2
+- uses: TimSchoenle/actions/actions/maintenance/rerun-rate-limited@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-maintenance-rerun-rate-limited-v1.1.2
   with:
     token: # required, see Inputs
     workflow: # required, see Inputs
