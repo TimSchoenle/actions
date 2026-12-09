@@ -69,8 +69,11 @@ const API_USAGE_RECORDER = new URL('api-usage-recorder.mjs', import.meta.url).hr
  * them; none otherwise. Only node honours `NODE_OPTIONS=--import`, and only CI runs the `dist` bundle
  * under node with the log set, so a `source` run under bun is left alone.
  */
-function apiUsageEnv(runtime: ActionRuntime): Record<string, string> {
-  const logFile = process.env[API_USAGE_LOG_ENV];
+export function apiUsageEnv(
+  runtime: ActionRuntime,
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): Record<string, string> {
+  const logFile = env[API_USAGE_LOG_ENV];
   if (!logFile || runtime !== 'node') {
     return {};
   }

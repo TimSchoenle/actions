@@ -1,6 +1,16 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
-import { normalizeRoute, renderApiUsageLine, renderApiUsageMarkdown, summarizeApiUsage } from '../api-usage.js';
+import {
+  normalizeRoute,
+  renderApiUsageLine,
+  renderApiUsageMarkdown,
+  reportApiUsage,
+  summarizeApiUsage,
+} from '../api-usage.js';
 
 const line = (overrides: Record<string, unknown> = {}): string =>
   JSON.stringify({
@@ -86,5 +96,56 @@ describe('rendering', () => {
       'github-api-usage job="End-to-end (contents write)" total=1 rate_limited=0 min_remaining=4999',
     );
     expect(renderApiUsageMarkdown('E2E', summary)).toContain('| 1 | `GET /repos/:owner/:repo` |');
+  });
+});
+
+describe('renderApiUsageMarkdown', () => {
+  it('lists the top routes, says how many it left out and flags unreadable lines', () => {
+    const log = [
+      ...Array.from({ length: 17 }, (_, index) => line({ p: `/route-${String(index).padStart(2, '0')}` })),
+      'garbage',
+    ].join('\n');
+
+    const markdown = renderApiUsageMarkdown('E2E', summarizeApiUsage(log));
+
+    expect(markdown).toContain('| … | 2 more routes |');
+    expect(markdown).toContain('Unreadable log lines: 1');
+  });
+
+  it('says n/a when no response carried the remaining budget', () => {
+    const summary = summarizeApiUsage(line({ rem: null }));
+
+    expect(renderApiUsageMarkdown('E2E', summary)).toContain('budget seen: n/a');
+    expect(renderApiUsageLine('E2E', summary)).toContain('min_remaining=n/a');
+  });
+});
+
+describe('reportApiUsage', () => {
+  const scratch = (): string => fs.mkdtempSync(path.join(os.tmpdir(), 'api-usage-'));
+
+  it('reads the log, appends to the step summary and returns the log line', () => {
+    const directory = scratch();
+    const log = path.join(directory, 'usage.jsonl');
+    const stepSummary = path.join(directory, 'summary.md');
+    fs.writeFileSync(log, `${line()}\n${line({ s: 429 })}\n`);
+
+    const result = reportApiUsage({
+      GITHUB_API_USAGE_LOG: log,
+      API_USAGE_JOB: 'E2E',
+      GITHUB_STEP_SUMMARY: stepSummary,
+    });
+
+    expect(result).toBe('github-api-usage job="E2E" total=2 rate_limited=1 min_remaining=4999');
+    expect(fs.readFileSync(stepSummary, 'utf8')).toContain('### GitHub API usage: E2E');
+  });
+
+  it('reports a missing log as a job with no requests', () => {
+    const result = reportApiUsage({ GITHUB_API_USAGE_LOG: path.join(scratch(), 'absent.jsonl') });
+
+    expect(result).toBe('github-api-usage job="job" total=0 rate_limited=0 min_remaining=n/a');
+  });
+
+  it('refuses to run without a log path', () => {
+    expect(() => reportApiUsage({})).toThrow('GITHUB_API_USAGE_LOG is not set');
   });
 });

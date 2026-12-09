@@ -31,6 +31,8 @@ export default defineConfig({
         'packages/**/dist/**',
         // Likewise; the step it runs is ./scripts/lib/release-tags.ts.
         'scripts/wait-release-tags.ts',
+        // Likewise; the step it runs is ./scripts/lib/api-usage.ts.
+        'scripts/api-usage-summary.ts',
       ],
     },
   },

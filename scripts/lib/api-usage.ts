@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+
 /**
  * Reads the request log `packages/e2e/src/api-usage-recorder.mjs` writes and reduces it to the
  * figures that say how much of the shared GitHub App installation budget a job spent.
@@ -195,4 +197,30 @@ export function renderApiUsageLine(title: string, summary: ApiUsageSummary): str
     `github-api-usage job=${JSON.stringify(title)} total=${summary.total} rate_limited=${summary.rateLimited} ` +
     `min_remaining=${summary.minRemaining ?? 'n/a'}`
   );
+}
+
+/**
+ * Reports one job's usage from the environment the verify workflow sets: `GITHUB_API_USAGE_LOG` (the
+ * recorder's file), `API_USAGE_JOB` (the job title) and the runner's `GITHUB_STEP_SUMMARY`. Returns
+ * the log line to print.
+ *
+ * A missing log file means the job made no recorded request and is reported as zero, not as an error:
+ * the step runs after failed cases too, and must not turn a test failure into a second one.
+ *
+ * @throws Error when `GITHUB_API_USAGE_LOG` is unset, which is a workflow misconfiguration.
+ */
+export function reportApiUsage(env: Readonly<Record<string, string | undefined>>): string {
+  const logFile = env['GITHUB_API_USAGE_LOG'];
+  if (!logFile) {
+    throw new Error('GITHUB_API_USAGE_LOG is not set; nothing to report.');
+  }
+  const title = env['API_USAGE_JOB'] || 'job';
+  const summary = summarizeApiUsage(fs.existsSync(logFile) ? fs.readFileSync(logFile, 'utf8') : '');
+
+  const stepSummary = env['GITHUB_STEP_SUMMARY'];
+  if (stepSummary) {
+    fs.appendFileSync(stepSummary, renderApiUsageMarkdown(title, summary), 'utf8');
+  }
+
+  return renderApiUsageLine(title, summary);
 }
