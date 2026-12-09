@@ -18,6 +18,9 @@ export const PINNED = {
   hardenRunner: 'step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0',
   checkout: 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1',
   createAppToken: 'actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0',
+  // Mints from every test App and keeps the token whose installation has the most REST budget left.
+  rotateAppToken:
+    'TimSchoenle/actions/actions/common/rotate-app-token@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-rotate-app-token-v1.1.1',
   setupBun:
     'TimSchoenle/actions/actions/bun/setup-cached@49acdef9979f343817ec2a85ddd25e5f34befc8b # tag=actions-bun-setup-cached-v4.0.0',
   // Used only by the jobs that must not install anything. Kept at the same version `setup-cached`

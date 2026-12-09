@@ -269,14 +269,19 @@ jobs:
       # above put there, which the harness checks against BUILT_ACTIONS_MANIFEST before it runs it.
       - name: Generate Token
         id: token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: TimSchoenle/actions/actions/common/rotate-app-token@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-rotate-app-token-v1.1.1
         with:
-          client-id: ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
-          private-key: ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
+          app_ids: |
+            ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
+            ${{ secrets.ACTIONS_TEST_BOT2_APP_ID }}
+          private_keys: |
+            ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
+            ${{ secrets.ACTIONS_TEST_BOT2_PRIVATE_KEY }}
           owner: TimSchoenle
           repositories: actions-testing
-          permission-checks: write
-          permission-contents: write
+          permissions: |
+            checks: write
+            contents: write
 
       # One directory per selected suite. The trailing slash keeps actions/a/b from also matching
       # actions/a/b-c, since vitest filters by substring.
@@ -286,7 +291,7 @@ jobs:
           E2E_GITHUB_TOKEN: ${{ steps.token.outputs.token }}
           # An installation token cannot call `GET /user`, so the suite resolves its own account by
           # app slug instead. Without this a case matching commit authors fails only in CI.
-          E2E_APP_SLUG: ${{ steps.token.outputs.app-slug }}
+          E2E_APP_SLUG: ${{ steps.token.outputs.app_slug }}
           E2E_TEST_REPOSITORY: TimSchoenle/actions-testing
           GITHUB_API_USAGE_LOG: ${{ runner.temp }}/github-api-usage.jsonl
         run: |
@@ -375,13 +380,18 @@ jobs:
       # above put there, which the harness checks against BUILT_ACTIONS_MANIFEST before it runs it.
       - name: Generate Token
         id: token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: TimSchoenle/actions/actions/common/rotate-app-token@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-rotate-app-token-v1.1.1
         with:
-          client-id: ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
-          private-key: ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
+          app_ids: |
+            ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
+            ${{ secrets.ACTIONS_TEST_BOT2_APP_ID }}
+          private_keys: |
+            ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
+            ${{ secrets.ACTIONS_TEST_BOT2_PRIVATE_KEY }}
           owner: TimSchoenle
           repositories: actions-testing
-          permission-contents: write
+          permissions: |
+            contents: write
 
       # One directory per selected suite. The trailing slash keeps actions/a/b from also matching
       # actions/a/b-c, since vitest filters by substring.
@@ -391,7 +401,7 @@ jobs:
           E2E_GITHUB_TOKEN: ${{ steps.token.outputs.token }}
           # An installation token cannot call `GET /user`, so the suite resolves its own account by
           # app slug instead. Without this a case matching commit authors fails only in CI.
-          E2E_APP_SLUG: ${{ steps.token.outputs.app-slug }}
+          E2E_APP_SLUG: ${{ steps.token.outputs.app_slug }}
           E2E_TEST_REPOSITORY: TimSchoenle/actions-testing
           GITHUB_API_USAGE_LOG: ${{ runner.temp }}/github-api-usage.jsonl
         run: |
@@ -479,15 +489,20 @@ jobs:
       # above put there, which the harness checks against BUILT_ACTIONS_MANIFEST before it runs it.
       - name: Generate Token
         id: token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: TimSchoenle/actions/actions/common/rotate-app-token@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-rotate-app-token-v1.1.1
         with:
-          client-id: ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
-          private-key: ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
+          app_ids: |
+            ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
+            ${{ secrets.ACTIONS_TEST_BOT2_APP_ID }}
+          private_keys: |
+            ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
+            ${{ secrets.ACTIONS_TEST_BOT2_PRIVATE_KEY }}
           owner: TimSchoenle
           repositories: actions-testing
-          permission-contents: write
-          permission-issues: write
-          permission-pull-requests: write
+          permissions: |
+            contents: write
+            issues: write
+            pull-requests: write
 
       # One directory per selected suite. The trailing slash keeps actions/a/b from also matching
       # actions/a/b-c, since vitest filters by substring.
@@ -497,7 +512,7 @@ jobs:
           E2E_GITHUB_TOKEN: ${{ steps.token.outputs.token }}
           # An installation token cannot call `GET /user`, so the suite resolves its own account by
           # app slug instead. Without this a case matching commit authors fails only in CI.
-          E2E_APP_SLUG: ${{ steps.token.outputs.app-slug }}
+          E2E_APP_SLUG: ${{ steps.token.outputs.app_slug }}
           E2E_TEST_REPOSITORY: TimSchoenle/actions-testing
           GITHUB_API_USAGE_LOG: ${{ runner.temp }}/github-api-usage.jsonl
         run: |
@@ -585,14 +600,19 @@ jobs:
       # above put there, which the harness checks against BUILT_ACTIONS_MANIFEST before it runs it.
       - name: Generate Token
         id: token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: TimSchoenle/actions/actions/common/rotate-app-token@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-rotate-app-token-v1.1.1
         with:
-          client-id: ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
-          private-key: ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
+          app_ids: |
+            ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
+            ${{ secrets.ACTIONS_TEST_BOT2_APP_ID }}
+          private_keys: |
+            ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
+            ${{ secrets.ACTIONS_TEST_BOT2_PRIVATE_KEY }}
           owner: TimSchoenle
           repositories: actions-testing
-          permission-contents: write
-          permission-pull-requests: read
+          permissions: |
+            contents: write
+            pull-requests: read
 
       # One directory per selected suite. The trailing slash keeps actions/a/b from also matching
       # actions/a/b-c, since vitest filters by substring.
@@ -602,7 +622,7 @@ jobs:
           E2E_GITHUB_TOKEN: ${{ steps.token.outputs.token }}
           # An installation token cannot call `GET /user`, so the suite resolves its own account by
           # app slug instead. Without this a case matching commit authors fails only in CI.
-          E2E_APP_SLUG: ${{ steps.token.outputs.app-slug }}
+          E2E_APP_SLUG: ${{ steps.token.outputs.app_slug }}
           E2E_TEST_REPOSITORY: TimSchoenle/actions-testing
           GITHUB_API_USAGE_LOG: ${{ runner.temp }}/github-api-usage.jsonl
         run: |
@@ -690,14 +710,19 @@ jobs:
       # above put there, which the harness checks against BUILT_ACTIONS_MANIFEST before it runs it.
       - name: Generate Token
         id: token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: TimSchoenle/actions/actions/common/rotate-app-token@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-rotate-app-token-v1.1.1
         with:
-          client-id: ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
-          private-key: ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
+          app_ids: |
+            ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
+            ${{ secrets.ACTIONS_TEST_BOT2_APP_ID }}
+          private_keys: |
+            ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
+            ${{ secrets.ACTIONS_TEST_BOT2_PRIVATE_KEY }}
           owner: TimSchoenle
           repositories: actions-testing
-          permission-contents: write
-          permission-pull-requests: write
+          permissions: |
+            contents: write
+            pull-requests: write
 
       # One directory per selected suite. The trailing slash keeps actions/a/b from also matching
       # actions/a/b-c, since vitest filters by substring.
@@ -707,7 +732,7 @@ jobs:
           E2E_GITHUB_TOKEN: ${{ steps.token.outputs.token }}
           # An installation token cannot call `GET /user`, so the suite resolves its own account by
           # app slug instead. Without this a case matching commit authors fails only in CI.
-          E2E_APP_SLUG: ${{ steps.token.outputs.app-slug }}
+          E2E_APP_SLUG: ${{ steps.token.outputs.app_slug }}
           E2E_TEST_REPOSITORY: TimSchoenle/actions-testing
           GITHUB_API_USAGE_LOG: ${{ runner.temp }}/github-api-usage.jsonl
         run: |
@@ -912,13 +937,18 @@ jobs:
       # above put there, which the harness checks against BUILT_ACTIONS_MANIFEST before it runs it.
       - name: Generate Token
         id: token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: TimSchoenle/actions/actions/common/rotate-app-token@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-rotate-app-token-v1.1.1
         with:
-          client-id: ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
-          private-key: ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
+          app_ids: |
+            ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
+            ${{ secrets.ACTIONS_TEST_BOT2_APP_ID }}
+          private_keys: |
+            ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
+            ${{ secrets.ACTIONS_TEST_BOT2_PRIVATE_KEY }}
           owner: TimSchoenle
           repositories: actions-testing
-          permission-issues: write
+          permissions: |
+            issues: write
 
       # One directory per selected suite. The trailing slash keeps actions/a/b from also matching
       # actions/a/b-c, since vitest filters by substring.
@@ -928,7 +958,7 @@ jobs:
           E2E_GITHUB_TOKEN: ${{ steps.token.outputs.token }}
           # An installation token cannot call `GET /user`, so the suite resolves its own account by
           # app slug instead. Without this a case matching commit authors fails only in CI.
-          E2E_APP_SLUG: ${{ steps.token.outputs.app-slug }}
+          E2E_APP_SLUG: ${{ steps.token.outputs.app_slug }}
           E2E_TEST_REPOSITORY: TimSchoenle/actions-testing
           GITHUB_API_USAGE_LOG: ${{ runner.temp }}/github-api-usage.jsonl
         run: |
@@ -1016,13 +1046,18 @@ jobs:
       # above put there, which the harness checks against BUILT_ACTIONS_MANIFEST before it runs it.
       - name: Generate Token
         id: token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: TimSchoenle/actions/actions/common/rotate-app-token@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-rotate-app-token-v1.1.1
         with:
-          client-id: ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
-          private-key: ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
+          app_ids: |
+            ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
+            ${{ secrets.ACTIONS_TEST_BOT2_APP_ID }}
+          private_keys: |
+            ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
+            ${{ secrets.ACTIONS_TEST_BOT2_PRIVATE_KEY }}
           owner: TimSchoenle
           repositories: actions-testing
-          permission-metadata: read
+          permissions: |
+            metadata: read
 
       # One directory per selected suite. The trailing slash keeps actions/a/b from also matching
       # actions/a/b-c, since vitest filters by substring.
@@ -1032,7 +1067,7 @@ jobs:
           E2E_GITHUB_TOKEN: ${{ steps.token.outputs.token }}
           # An installation token cannot call `GET /user`, so the suite resolves its own account by
           # app slug instead. Without this a case matching commit authors fails only in CI.
-          E2E_APP_SLUG: ${{ steps.token.outputs.app-slug }}
+          E2E_APP_SLUG: ${{ steps.token.outputs.app_slug }}
           E2E_TEST_REPOSITORY: TimSchoenle/actions-testing
           GITHUB_API_USAGE_LOG: ${{ runner.temp }}/github-api-usage.jsonl
         run: |

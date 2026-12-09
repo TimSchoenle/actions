@@ -205,20 +205,20 @@ jobs:
 
       - name: Collect the README payload
         id: variables
-        uses: TimSchoenle/actions/actions/common/readme-variables@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-readme-variables-v2.1.9
+        uses: TimSchoenle/actions/actions/common/readme-variables@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-common-readme-variables-v2.1.10
         with:
           branch: ${{ github.event.repository.default_branch }}
           extra: ${{ steps.config.outputs.json }}
 
       - name: Render README.md
-        uses: TimSchoenle/actions/actions/common/render-template@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-render-template-v3.0.9
+        uses: TimSchoenle/actions/actions/common/render-template@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-common-render-template-v3.0.10
         with:
           template: .github/templates/README.md.hbs
           output: README.md
           variables: ${{ steps.variables.outputs.variables }}
 
       - name: Create Patch
-        uses: TimSchoenle/actions/actions/common/create-patch@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-create-patch-v2.1.3
+        uses: TimSchoenle/actions/actions/common/create-patch@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-common-create-patch-v2.1.4
         with:
           artifact_name: readme
           paths: README.md
@@ -262,7 +262,7 @@ jobs:
           permission-contents: write
 
       - name: Commit README.md
-        uses: TimSchoenle/actions/actions/common/commit-patch@77cf5435d9a0ff5b96866d06fc6344783b67c725 # tag=actions-common-commit-patch-v3.2.0
+        uses: TimSchoenle/actions/actions/common/commit-patch@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-common-commit-patch-v3.2.1
         with:
           token: ${{ steps.generate_token.outputs.token }}
           artifact_name: readme
@@ -295,13 +295,13 @@ jobs:
 
       - name: Collect the README payload
         id: variables
-        uses: TimSchoenle/actions/actions/common/readme-variables@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-readme-variables-v2.1.9
+        uses: TimSchoenle/actions/actions/common/readme-variables@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-common-readme-variables-v2.1.10
         with:
           branch: ${{ github.event.repository.default_branch }}
           extra: ${{ steps.config.outputs.json }}
 
       - name: Verify README.md is current
-        uses: TimSchoenle/actions/actions/common/render-template@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-render-template-v3.0.9
+        uses: TimSchoenle/actions/actions/common/render-template@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-common-render-template-v3.0.10
         with:
           template: .github/templates/README.md.hbs
           output: README.md
