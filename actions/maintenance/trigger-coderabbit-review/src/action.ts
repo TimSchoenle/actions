@@ -41,6 +41,7 @@ const SWEEP_SKIP_MESSAGES: Record<Exclude<SweepSkipReason, SkipReason>, string> 
   'not-rate-limited': 'CodeRabbit has no rate-limit notice standing on it',
   'retry-limit': 'max_retries pull requests whose cooldown ended earlier were asked first',
   'unknown-cooldown': 'the CodeRabbit rate-limit notice names no cooldown this action can read',
+  'workflow-pending': 'none of required_workflows has succeeded on its head yet',
 };
 
 const POSITIVE_INTEGER = /^[1-9]\d{0,5}$/;
@@ -58,6 +59,14 @@ function parseMaxRetries(value: string): number {
   }
 
   return Number(trimmed);
+}
+
+/** Parses `required_workflows`: one workflow name per line, since a name may contain a comma. */
+function parseWorkflowNames(value: string): string[] {
+  return value
+    .split('\n')
+    .map((name) => name.trim())
+    .filter((name) => name !== '');
 }
 
 /**
@@ -205,6 +214,7 @@ export function run(api?: TriggerApi, now: () => number = Date.now): Promise<voi
     const collapseOutdated = getBooleanInput(ActionInput.collapse_outdated);
     const retryRateLimited = getBooleanInput(ActionInput.retry_rate_limited);
     const maxRetries = parseMaxRetries(getInput(ActionInput.max_retries, { required: true }));
+    const requiredWorkflows = parseWorkflowNames(getInput(ActionInput.required_workflows));
 
     if (retryRateLimited) {
       // Silently sweeping every pull request when one was named would post where nobody asked.
@@ -220,6 +230,7 @@ export function run(api?: TriggerApi, now: () => number = Date.now): Promise<voi
         now: now(),
         rejectForks,
         repository: currentRepository(process.env),
+        requiredWorkflows,
         skipAuthors,
         skipBots,
         skipDrafts,

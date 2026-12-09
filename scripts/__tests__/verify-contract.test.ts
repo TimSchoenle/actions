@@ -90,6 +90,11 @@ const NARROWER_TOKEN_SUITES: Record<string, { missing: string[]; reason: string 
     reason:
       'the cases drive the helper in publish mode over a staged directory, without an artifact record or a pull request; the Dry Run Through The Runner extra job reads the artifact with actions: read',
   },
+  'actions/maintenance/trigger-coderabbit-review': {
+    missing: ['actions: read (input token)'],
+    reason:
+      'docs.yaml needs it only with required_workflows on a private repository; the scratch repository is public, and no case sets required_workflows',
+  },
   'actions/maintenance/wipe-cache': {
     missing: ['actions: read (input token)', 'actions: write (input token)'],
     reason: 'every case stops before the cache API, so the suite runs on metadata: read and never deletes a cache',

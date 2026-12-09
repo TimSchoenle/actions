@@ -26,6 +26,7 @@ export const ActionInput = {
   skip_duplicates: 'skip_duplicates',
   retry_rate_limited: 'retry_rate_limited',
   max_retries: 'max_retries',
+  required_workflows: 'required_workflows',
   collapse_outdated: 'collapse_outdated',
 } as const;
 
