@@ -9,7 +9,7 @@ outside the markers.
 
 Resolves which actions of a checkout have to be built for a set of actions or workflows to run, or which a set of changed files affects: the build directories, the bundle paths and the source paths to filter triggers on.
 
-[actions-release-resolve-actions-v1.1.6](https://github.com/TimSchoenle/actions/releases/tag/actions-release-resolve-actions-v1.1.6) · JavaScript action (node24)
+[actions-release-resolve-actions-v1.1.7](https://github.com/TimSchoenle/actions/releases/tag/actions-release-resolve-actions-v1.1.7) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 A JavaScript action ships a bundle, and a composite action can run another action's bundle without naming it in a
@@ -62,7 +62,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - id: resolve
-        uses: TimSchoenle/actions/actions/release/resolve-actions@1fbd338a154d7296a1bf5e18fbd226d6316dce95 # tag=actions-release-resolve-actions-v1.1.6
+        uses: TimSchoenle/actions/actions/release/resolve-actions@actions-release-resolve-actions-v1.1.7 # tag=actions-release-resolve-actions-v1.1.7
         with:
           mode: affected
           changed-files: ${{ steps.changed.outputs.files }}
@@ -79,7 +79,7 @@ jobs:
         with:
           persist-credentials: false
       # set up the toolchain and install dependencies here
-      - uses: TimSchoenle/actions/actions/release/build-actions@1fbd338a154d7296a1bf5e18fbd226d6316dce95 # tag=actions-release-build-actions-v1.1.6
+      - uses: TimSchoenle/actions/actions/release/build-actions@actions-release-build-actions-v1.1.7 # tag=actions-release-build-actions-v1.1.7
         with:
           build-dirs: ${{ needs.resolve.outputs.build-dirs }}
           build-command: npm run build

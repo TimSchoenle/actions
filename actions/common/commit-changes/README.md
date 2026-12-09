@@ -9,7 +9,7 @@ outside the markers.
 
 Commits changes using the GitHub API to ensure verified bot commits.
 
-[actions-common-commit-changes-v3.1.4](https://github.com/TimSchoenle/actions/releases/tag/actions-common-commit-changes-v3.1.4) · JavaScript action (node24)
+[actions-common-commit-changes-v3.1.5](https://github.com/TimSchoenle/actions/releases/tag/actions-common-commit-changes-v3.1.5) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -50,7 +50,7 @@ jobs:
           permission-contents: write
 
       - id: commit
-        uses: TimSchoenle/actions/actions/common/commit-changes@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-commit-changes-v3.1.4
+        uses: TimSchoenle/actions/actions/common/commit-changes@actions-common-commit-changes-v3.1.5 # tag=actions-common-commit-changes-v3.1.5
         with:
           token: ${{ steps.token.outputs.token }}
           commit_message: 'chore: regenerate files'

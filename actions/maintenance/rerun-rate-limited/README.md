@@ -9,14 +9,14 @@ outside the markers.
 
 Re-runs the failed jobs of recent runs of one workflow when a failed job carries a GitHub API rate limit annotation, optionally only once a token's REST budget has reset.
 
-[actions-maintenance-rerun-rate-limited-v1.1.0](https://github.com/TimSchoenle/actions/releases/tag/actions-maintenance-rerun-rate-limited-v1.1.0) · JavaScript action (node24)
+[actions-maintenance-rerun-rate-limited-v1.1.1](https://github.com/TimSchoenle/actions/releases/tag/actions-maintenance-rerun-rate-limited-v1.1.1) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
 ## Usage
 
 ```yaml
-- uses: TimSchoenle/actions/actions/maintenance/rerun-rate-limited@e80a81c54f5c21c5cf99f48c494d42967389aa90 # tag=actions-maintenance-rerun-rate-limited-v1.1.0
+- uses: TimSchoenle/actions/actions/maintenance/rerun-rate-limited@actions-maintenance-rerun-rate-limited-v1.1.1 # tag=actions-maintenance-rerun-rate-limited-v1.1.1
   with:
     token: # required, see Inputs
     workflow: # required, see Inputs
