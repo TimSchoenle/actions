@@ -242,9 +242,23 @@ export function renderApiUsageLine(title: string, summary: ApiUsageSummary): str
 }
 
 /**
+ * The most frequent routes as greppable log lines, `github-api-usage-route job="…" count=… route="…"`,
+ * capped like the summary table. The step summary is not readable through the REST API, so the log
+ * is the only place a run's routes can be collected from afterwards.
+ */
+export function renderApiUsageRouteLines(title: string, summary: ApiUsageSummary): string[] {
+  return summary.routes
+    .slice(0, SUMMARY_ROUTE_LIMIT)
+    .map(
+      ({ route, count }) =>
+        `github-api-usage-route job=${JSON.stringify(title)} count=${count} route=${JSON.stringify(route)}`,
+    );
+}
+
+/**
  * Reports one job's usage from the environment the verify workflow sets: `GITHUB_API_USAGE_LOG` (the
  * recorder's file), `API_USAGE_JOB` (the job title) and the runner's `GITHUB_STEP_SUMMARY`. Returns
- * the log line to print.
+ * the log lines to print: the totals line, then one line per frequent route.
  *
  * A missing log file means the job made no recorded request and is reported as zero, not as an error:
  * the step runs after failed cases too, and must not turn a test failure into a second one.
@@ -264,5 +278,5 @@ export function reportApiUsage(env: Readonly<Record<string, string | undefined>>
     fs.appendFileSync(stepSummary, renderApiUsageMarkdown(title, summary), 'utf8');
   }
 
-  return renderApiUsageLine(title, summary);
+  return [renderApiUsageLine(title, summary), ...renderApiUsageRouteLines(title, summary)].join('\n');
 }
