@@ -73,7 +73,7 @@ runs:
 
     - name: Create Patch
       id: patch
-      uses: TimSchoenle/actions/actions/common/create-patch@54a4dc05fd351a9bf9e9638fa3ebbc572b5f2d7f # tag=actions-common-create-patch-v2.1.2
+      uses: TimSchoenle/actions/actions/common/create-patch@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-create-patch-v2.1.3
       with:
         artifact_name: ${{ inputs.artifact_name }}
         paths: ${{ inputs.paths }}

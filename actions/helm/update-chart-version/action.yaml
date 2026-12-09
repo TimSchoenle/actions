@@ -154,7 +154,7 @@ runs:
 
     - name: Resolve Base Branch
       id: resolve-base-branch
-      uses: TimSchoenle/actions/actions/helper/resolve-base-branch@7594d1c64de290a99195e47fc6d7b5699243b951 # tag=actions-helper-resolve-base-branch-v2.0.8
+      uses: TimSchoenle/actions/actions/helper/resolve-base-branch@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-helper-resolve-base-branch-v2.0.9
       with:
         repository: ${{ inputs.helm-repo }}
         token: ${{ steps.generate_token.outputs.token }}
@@ -171,7 +171,7 @@ runs:
     # One step for the whole file update: a composite cannot loop, so N images cannot be N steps.
     - name: Apply Chart Updates
       id: apply
-      uses: TimSchoenle/actions/actions/helm/apply-chart-updates@7594d1c64de290a99195e47fc6d7b5699243b951 # tag=actions-helm-apply-chart-updates-v2.0.8
+      uses: TimSchoenle/actions/actions/helm/apply-chart-updates@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-helm-apply-chart-updates-v2.0.9
       with:
         chart-path: ${{ inputs.chart-path }}
         images: ${{ inputs.images }}
@@ -190,7 +190,7 @@ runs:
     # that writes the contract is the one that repository's gates check it with.
     - name: Install terrace-contract
       if: steps.apply.outputs.changed == 'true' && inputs.pull-contracts == 'true'
-      uses: TimSchoenle/actions/actions/terrace/setup@7594d1c64de290a99195e47fc6d7b5699243b951 # tag=actions-terrace-setup-v4.0.4
+      uses: TimSchoenle/actions/actions/terrace/setup@0103074813f9108bc51142caa830d66809db4c06 # tag=actions-terrace-setup-v4.0.6
       with:
         oras: 'true'
 
@@ -218,7 +218,7 @@ runs:
     - name: Create Pull Request
       id: create-pr
       if: steps.apply.outputs.changed == 'true'
-      uses: TimSchoenle/actions/actions/common/create-pull-request@7594d1c64de290a99195e47fc6d7b5699243b951 # tag=actions-common-create-pull-request-v1.0.35
+      uses: TimSchoenle/actions/actions/common/create-pull-request@1fbd338a154d7296a1bf5e18fbd226d6316dce95 # tag=actions-common-create-pull-request-v1.0.37
       with:
         app-id: ${{ inputs.app-id }}
         private-key: ${{ inputs.private-key }}
