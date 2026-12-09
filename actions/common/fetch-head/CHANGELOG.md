@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.3](https://github.com/TimSchoenle/actions/compare/src-actions-common-fetch-head-v2.1.2...src-actions-common-fetch-head-v2.1.3) (2026-12-09)
+
+
+### Dependencies
+
+* **deps:** update vitest monorepo to v5.1.2 ([#2375](https://github.com/TimSchoenle/actions/issues/2375)) ([71c54af](https://github.com/TimSchoenle/actions/commit/71c54af61f5c1f5e8f755d2a4db929ceee9f7cc6))
+
 ## [2.1.2](https://github.com/TimSchoenle/actions/compare/src-actions-common-fetch-head-v2.1.1...src-actions-common-fetch-head-v2.1.2) (2026-12-09)
 
 

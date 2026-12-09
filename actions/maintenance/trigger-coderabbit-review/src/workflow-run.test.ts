@@ -40,6 +40,24 @@ function payload(run: Record<string, unknown> = {}) {
 }
 
 describe('resolveWorkflowRun', () => {
+  it('accepts a pull request into another branch when stacked, keeping the base branch to stack on', () => {
+    const run = payload({ pull_requests: [pullRequest(9, { ref: 'feat-a' })] });
+
+    expect(resolveWorkflowRun(run, 'owner/repo', '', true)).toEqual({
+      kind: 'pull-request',
+      target: { baseBranch: 'main', headSha: HEAD, pullRequest: { number: 9, owner: 'owner', repo: 'repo' } },
+    });
+    expect(resolveWorkflowRun(run, 'owner/repo', '')).toEqual({ kind: 'skip', reason: 'no-pull-request' });
+  });
+
+  it('prefers the pull request into the base branch when stacked', () => {
+    const run = payload({ pull_requests: [pullRequest(3, { ref: 'feat-a' }), pullRequest(8)] });
+
+    expect(resolveWorkflowRun(run, 'owner/repo', 'main', true)).toMatchObject({
+      target: { pullRequest: { number: 8 } },
+    });
+  });
+
   it('resolves the pull request whose head the run ran on', () => {
     expect(resolveWorkflowRun(payload(), 'owner/repo', 'main')).toEqual({
       kind: 'pull-request',

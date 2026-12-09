@@ -12,6 +12,7 @@
 import { errorMessage, quoteForLog } from 'actions-util';
 
 import { commandBody, duplicateReason, outdatedComments } from './activity.js';
+import { pendingAncestor, stackPosition } from './stack.js';
 
 import type { DuplicateReason, ReviewActivity } from './activity.js';
 import type { PostedComment, PullRequestInfo, TriggerApi } from './github-api.js';
@@ -31,7 +32,9 @@ export type SkipReason =
   | 'fork'
   | 'bot-author'
   | 'skipped-author'
-  | DuplicateReason;
+  | DuplicateReason
+  /** A pull request below it in its stack has not been reviewed on its current head yet. */
+  | 'parent-pending';
 
 export interface TriggerOptions {
   pullRequest: PullRequestCoordinates;
@@ -43,6 +46,13 @@ export interface TriggerOptions {
   rejectForks: boolean;
   /** Branch the pull request must target, or empty for any. */
   baseBranch: string;
+  /**
+   * Also accept a pull request stacked on `baseBranch`: one that targets the head branch of another
+   * open pull request whose stack reaches `baseBranch`. It is asked for only once every pull
+   * request below it is reviewed on its head or excluded by the skip rules. Ignored while
+   * `baseBranch` is empty.
+   */
+  stacked: boolean;
   /**
    * The head commit the review was asked for, when it is known. A pull request whose head has moved
    * since is skipped: the push that moved it starts a run of its own, which asks again.
@@ -63,7 +73,8 @@ export interface CollapseResult {
 
 export type TriggerOutcome =
   | { triggered: true; comment: PostedComment; actor: string; collapse: CollapseResult }
-  | { triggered: false; skipReason: SkipReason };
+  /** `waitingFor` is the pull request a `parent-pending` skip waits for. */
+  | { triggered: false; skipReason: SkipReason; waitingFor?: number };
 
 /**
  * Checks `value` against the commands CodeRabbit accepts here.
@@ -157,10 +168,22 @@ export async function requireUserLogin(api: TriggerApi): Promise<string> {
 export async function triggerReview(api: TriggerApi, options: TriggerOptions): Promise<TriggerOutcome> {
   const actor = await requireUserLogin(api);
   const pullRequest = await api.getPullRequest(options.pullRequest);
-  const skipReason = skipReasonFor(pullRequest, options);
+  const mayBeStacked = options.stacked && options.baseBranch !== '' && pullRequest.baseRef !== options.baseBranch;
+  // A pull request into another branch may still be stacked on the base branch, which takes a list
+  // of the open pull requests to tell, so every cheaper rule runs first.
+  const skipReason = skipReasonFor(pullRequest, mayBeStacked ? { ...options, baseBranch: '' } : options);
 
   if (skipReason !== undefined) {
     return { skipReason, triggered: false };
+  }
+
+  const { owner, repo } = options.pullRequest;
+  const position = mayBeStacked
+    ? stackPosition(pullRequest, options.baseBranch, await api.listOpenPullRequests({ owner, repo }), { owner, repo })
+    : ({ kind: 'root' } as const);
+
+  if (position.kind === 'unrooted') {
+    return { skipReason: 'other-base', triggered: false };
   }
 
   const activity = await readActivity(api, options);
@@ -170,6 +193,18 @@ export async function triggerReview(api: TriggerApi, options: TriggerOptions): P
 
     if (duplicate !== undefined) {
       return { skipReason: duplicate, triggered: false };
+    }
+  }
+
+  if (position.kind === 'stacked') {
+    const pending = await pendingAncestor(
+      position.ancestors,
+      (ancestor) => skipReasonFor(ancestor, { ...options, baseBranch: '', expectedHeadSha: undefined }) !== undefined,
+      (number) => api.getReviewActivity({ number, owner, repo }),
+    );
+
+    if (pending !== undefined) {
+      return { skipReason: 'parent-pending', triggered: false, waitingFor: pending };
     }
   }
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.2](https://github.com/TimSchoenle/actions/compare/src-actions-rust-cargo-deny-prune-v1.3.1...src-actions-rust-cargo-deny-prune-v1.3.2) (2026-12-09)
+
+
+### Dependencies
+
+* **deps:** update dependency @fast-check/vitest to v0.6.0 ([#2376](https://github.com/TimSchoenle/actions/issues/2376)) ([3f461fb](https://github.com/TimSchoenle/actions/commit/3f461fbd3e7bfeceeeadee7afa458568297debb2))
+* **deps:** update vitest monorepo to v5.1.2 ([#2375](https://github.com/TimSchoenle/actions/issues/2375)) ([71c54af](https://github.com/TimSchoenle/actions/commit/71c54af61f5c1f5e8f755d2a4db929ceee9f7cc6))
+
 ## [1.3.1](https://github.com/TimSchoenle/actions/compare/src-actions-rust-cargo-deny-prune-v1.3.0...src-actions-rust-cargo-deny-prune-v1.3.1) (2026-12-09)
 
 

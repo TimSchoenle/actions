@@ -9,7 +9,7 @@ outside the markers.
 
 Verifies that every commit in a PR is authored by a specific set of users and is either signed by GitHub or committed and signed by one of those users.
 
-[actions-helper-verify-commit-authors-v4.0.5](https://github.com/TimSchoenle/actions/releases/tag/actions-helper-verify-commit-authors-v4.0.5) · JavaScript action (node24)
+[actions-helper-verify-commit-authors-v4.0.6](https://github.com/TimSchoenle/actions/releases/tag/actions-helper-verify-commit-authors-v4.0.6) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -40,7 +40,7 @@ jobs:
       # 29139614 is renovate[bot]. A commit pushed on top by anyone else, one without a valid
       # signature, or a pull request from a fork makes verified false.
       - id: authors
-        uses: TimSchoenle/actions/actions/helper/verify-commit-authors@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-helper-verify-commit-authors-v4.0.5
+        uses: TimSchoenle/actions/actions/helper/verify-commit-authors@actions-helper-verify-commit-authors-v4.0.6 # tag=actions-helper-verify-commit-authors-v4.0.6
         with:
           pr_url: ${{ github.event.pull_request.html_url }}
           github_token: ${{ github.token }}

@@ -13,6 +13,10 @@ inputs:
     description: 'Base branch a pull request must target to be reviewed. When empty, a workflow_run job reviews only pull requests into the default branch of the repository, and a job with pr_url set reviews pull requests into any branch.'
     required: false
     default: ''
+  stacked_pull_requests:
+    description: 'Also review pull requests stacked on base_branch (the default branch when empty): a pull request into the head branch of another open pull request of this repository, whose own chain of base branches reaches base_branch. A stacked pull request is asked for only once every pull request below it is reviewed by CodeRabbit on its current head, or excluded by the skip rules; until then it is skipped as parent-pending, and the retry_rate_limited sweep asks for it later, bottom of the stack first. Has no effect when base_branch is empty and pr_url is set. See Stacked pull requests below.'
+    required: false
+    default: 'true'
   command:
     description: 'CodeRabbit command to post: "review" for an incremental review of the commits it has not reviewed yet, or "full review" to review every file again.'
     required: false
@@ -38,11 +42,11 @@ inputs:
     required: false
     default: 'true'
   retry_rate_limited:
-    description: 'Instead of one pull request, go through every open pull request into base_branch (the default branch when empty) and post the command again on those where CodeRabbit turned a review down on its review allowance and the cooldown it named, plus one minute, has passed. Meant for a scheduled job; pr_url must be empty. Every other skip rule applies as for a single pull request. See Retrying rate-limited reviews below.'
+    description: 'Instead of one pull request, go through every open pull request into base_branch (the default branch when empty), and with stacked_pull_requests every pull request stacked on it, and post the command again on those where CodeRabbit turned a review down on its review allowance and the cooldown it named, plus one minute, has passed. A stacked pull request that was never asked about on its head gets its first command here once every pull request below it is settled. Meant for a scheduled job; pr_url must be empty. Every other skip rule applies as for a single pull request. See Retrying rate-limited reviews below.'
     required: false
     default: 'false'
   max_retries:
-    description: 'With retry_rate_limited, at most this many pull requests get the command per run, those whose cooldown ended first. CodeRabbit usually frees one review at a time, so a higher number mostly earns more rate-limit replies.'
+    description: 'With retry_rate_limited, at most this many pull requests get the command per run: those lowest in their stack first, then those whose cooldown ended first. CodeRabbit usually frees one review at a time, so a higher number mostly earns more rate-limit replies.'
     required: false
     default: '1'
   collapse_outdated:
@@ -54,13 +58,13 @@ outputs:
   triggered:
     description: '"true" when the command was posted, "false" when the pull request was skipped. With retry_rate_limited, "true" when it was posted on at least one pull request.'
   skip_reason:
-    description: 'Why the pull request was skipped. Empty when the command was posted. In a workflow_run job the run is checked first: not-pull-request (it was not started by a pull_request event), fork (it ran on a branch of another repository), no-pull-request (it belongs to no pull request into base_branch whose head is the commit it ran on). The pull request is checked next: closed, other-base (it targets another branch than base_branch), outdated (its head moved after the triggering run), draft, fork (only with reject_forks), bot-author, skipped-author, then with skip_duplicates already-reviewed (CodeRabbit reviewed the head commit) and already-requested (a command for the head commit is pending or was carried out). The first rule that applies is reported. Empty with retry_rate_limited, which logs the reason for each pull request instead.'
+    description: 'Why the pull request was skipped. Empty when the command was posted. In a workflow_run job the run is checked first: not-pull-request (it was not started by a pull_request event), fork (it ran on a branch of another repository), no-pull-request (it belongs to no pull request into base_branch, or with stacked_pull_requests into any branch, whose head is the commit it ran on). The pull request is checked next: closed, other-base (it targets another branch than base_branch and, with stacked_pull_requests, is not stacked on it), outdated (its head moved after the triggering run), draft, fork (only with reject_forks), bot-author, skipped-author, then with skip_duplicates already-reviewed (CodeRabbit reviewed the head commit) and already-requested (a command for the head commit is pending or was carried out), then parent-pending (it is stacked and a pull request below it is not reviewed on its head yet). The first rule that applies is reported; for a pull request into another branch with stacked_pull_requests, other-base comes after skipped-author. Empty with retry_rate_limited, which logs the reason for each pull request instead.'
   comment_url:
     description: 'URL of the posted comment. Empty when the pull request was skipped. With retry_rate_limited, the URLs of every posted comment, one per line.'
   collapsed_comments:
     description: 'How many outdated comments were collapsed. "0" when the pull request was skipped. With retry_rate_limited, the total over every pull request.'
   retried_pull_requests:
-    description: 'With retry_rate_limited, JSON array of the numbers of the pull requests the command was posted on, e.g. "[12]". "[]" otherwise.'
+    description: 'With retry_rate_limited, JSON array of the numbers of the pull requests the command was posted on, e.g. "[12]", including stacked pull requests asked for the first time. "[]" otherwise.'
 
 runs:
   using: 'node24'
