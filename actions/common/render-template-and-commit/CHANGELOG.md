@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.27](https://github.com/TimSchoenle/actions/compare/src-actions-common-render-template-and-commit-v1.1.26...src-actions-common-render-template-and-commit-v1.1.27) (2026-12-09)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2379](https://github.com/TimSchoenle/actions/issues/2379)) ([1636779](https://github.com/TimSchoenle/actions/commit/16367795604a9a191be4a9712ed6ece8c65eaf8e))
+
 ## [1.1.26](https://github.com/TimSchoenle/actions/compare/src-actions-common-render-template-and-commit-v1.1.25...src-actions-common-render-template-and-commit-v1.1.26) (2026-11-29)
 
 
