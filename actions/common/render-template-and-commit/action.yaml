@@ -70,7 +70,7 @@ runs:
   steps:
     - name: Render Template
       id: render
-      uses: TimSchoenle/actions/actions/common/render-template@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-render-template-v3.0.9
+      uses: TimSchoenle/actions/actions/common/render-template@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-render-template-v3.0.11
       with:
         template: ${{ inputs.template }}
         output: ${{ inputs.output }}
@@ -82,7 +82,7 @@ runs:
     - name: Commit Rendered File
       id: commit
       if: steps.render.outputs.changed == 'true'
-      uses: TimSchoenle/actions/actions/common/commit-changes@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-commit-changes-v3.1.4
+      uses: TimSchoenle/actions/actions/common/commit-changes@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-commit-changes-v3.1.6
       with:
         token: ${{ inputs.token }}
         commit_message: ${{ inputs.commit_message }}
