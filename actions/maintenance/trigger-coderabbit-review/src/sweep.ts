@@ -216,6 +216,57 @@ function cachedActivityReader(api: TriggerApi, repository: Repository): (number:
 }
 
 /**
+ * Posts the command on the due pull requests, lowest in their stack first, then those whose cooldown
+ * ended first, up to `maxRetries`, and reports the rest.
+ *
+ * @throws if a comment cannot be posted, or the pull requests below a candidate cannot be read again.
+ */
+async function postDue(
+  api: TriggerApi,
+  due: DuePullRequest[],
+  options: SweepOptions & { actor: string; isSkipped: (pullRequest: CompletePullRequest) => boolean },
+): Promise<SweepEntry[]> {
+  const { actor, isSkipped } = options;
+  const results: SweepEntry[] = [];
+
+  due.sort(
+    (left, right) => left.depth - right.depth || left.availableAt - right.availableAt || left.number - right.number,
+  );
+
+  for (const [index, candidate] of due.entries()) {
+    const { number, reason } = candidate;
+
+    if (index >= options.maxRetries) {
+      results.push({ number, retried: false, skipReason: 'retry-limit' });
+      continue;
+    }
+
+    // The activity read above may be a while old by now, so the pull requests below are read again
+    // right before posting: a parent pushed meanwhile holds the child back until its new head is reviewed.
+    const stillWaitingFor = await pendingAncestor(candidate.ancestors, isSkipped, (ancestor) =>
+      api.getReviewActivity({ ...options.repository, number: ancestor }),
+    );
+
+    if (stillWaitingFor !== undefined) {
+      results.push({ number, retried: false, skipReason: 'parent-pending', waitingFor: stillWaitingFor });
+      continue;
+    }
+
+    const outcome = await postCommand(api, {
+      activity: { activity: candidate.activity, kind: 'read' },
+      actor,
+      collapseOutdated: options.collapseOutdated,
+      command: options.command,
+      headSha: candidate.headSha,
+      pullRequest: { ...options.repository, number },
+    });
+    results.push({ collapse: outcome.collapse, comment: outcome.comment, number, reason, retried: true });
+  }
+
+  return results;
+}
+
+/**
  * Asks CodeRabbit again on the open pull requests into the base branch whose rate-limit notice has
  * expired, applying the same skip rules as a single pull request. With `stacked`, pull requests
  * stacked on the base branch are gone through too: each waits until every pull request below it is
@@ -259,28 +310,7 @@ export async function sweepRateLimited(api: TriggerApi, options: SweepOptions): 
     }
   }
 
-  due.sort(
-    (left, right) => left.depth - right.depth || left.availableAt - right.availableAt || left.number - right.number,
-  );
-
-  for (const [index, candidate] of due.entries()) {
-    const { number, reason } = candidate;
-
-    if (index >= options.maxRetries) {
-      entries.push({ number, retried: false, skipReason: 'retry-limit' });
-      continue;
-    }
-
-    const outcome = await postCommand(api, {
-      activity: { activity: candidate.activity, kind: 'read' },
-      actor,
-      collapseOutdated: options.collapseOutdated,
-      command: options.command,
-      headSha: candidate.headSha,
-      pullRequest: { ...options.repository, number },
-    });
-    entries.push({ collapse: outcome.collapse, comment: outcome.comment, number, reason, retried: true });
-  }
+  entries.push(...(await postDue(api, due, { ...options, actor, isSkipped })));
 
   entries.sort((left, right) => left.number - right.number);
 

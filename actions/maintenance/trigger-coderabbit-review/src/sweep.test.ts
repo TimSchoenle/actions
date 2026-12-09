@@ -278,8 +278,24 @@ describe('sweepRateLimited with stacked pull requests', () => {
       { number: 2, owner: 'owner', repo: 'repo' },
       `@coderabbitai review\n\n<!-- trigger-coderabbit-review head=${'2'.repeat(40)} -->`,
     );
-    // The activity of #1 is read once, for its own entry and as the parent of #2.
-    expect(api.getReviewActivity).toHaveBeenCalledTimes(3);
+    // #1 is read once for its own entry and as the parent of #2, then again right before posting on #2.
+    expect(api.getReviewActivity).toHaveBeenCalledTimes(4);
+  });
+
+  it('reads the parent again right before posting and holds back when it moved', async () => {
+    const api = fakeApi(stack().slice(0, 2), { 1: reviewedOn('1'.repeat(40)) });
+    vi.mocked(api.getReviewActivity)
+      .mockResolvedValueOnce(reviewedOn('1'.repeat(40)))
+      .mockResolvedValueOnce({ comments: [], reviews: [] })
+      .mockResolvedValueOnce({ ...reviewedOn('1'.repeat(40)), headSha: 'f'.repeat(40) });
+
+    const result = await sweepRateLimited(api, stacked);
+
+    expect(summary(result.entries)).toEqual([
+      [1, 'already-reviewed'],
+      [2, 'parent-pending', 1],
+    ]);
+    expect(api.postComment).not.toHaveBeenCalled();
   });
 
   it('asks for nothing above an unreviewed parent', async () => {
