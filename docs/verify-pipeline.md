@@ -174,11 +174,23 @@ A newer run cancels an older one only on `pull_request`. A push run on `main` or
 branch runs to completion, so a cancelled run cannot strand scratch refs or kill the install job
 that seeds the cache.
 
-A change to the planner (`scripts/lib/verify/affected.ts`, `merged-head.ts`, `plan-step.ts`,
+A change to the planner (`scripts/lib/verify/affected.ts`, `lockfile.ts`, `merged-head.ts`, `plan-step.ts`,
 `target-inputs.ts` or `scripts/verify-plan.ts`) selects every target. A diff git cannot compute, or a base plan git cannot
 read, selects every target. Changed names are read with `git diff -z`, so a name
 with a non-ASCII character or a leading space matches its inputs as committed.
 `**/CHANGELOG.md` and each action's top-level `README.md` select nothing.
+
+`bun.lock` and the root `package.json` are inputs of every target that builds or runs end-to-end
+cases, but `lockfile.ts` narrows them. A `bun.lock` change selects a target only when a package whose
+lock entry changed lies in the dependency closure of the workspaces among its inputs, on the base or
+the head side: their `dependencies`, `optionalDependencies` and `peerDependencies`, transitively, and
+also the `devDependencies` of `packages/e2e` and of the target's own action when it has cases, since
+those run the case files. A root `package.json` change that touches only its dependency maps defers to
+that analysis. `@types/*` packages count for no target: bun strips types, and Lint & Test type-checks. So a
+devDependency bump such as eslint selects no suite, while a vitest bump still
+selects every suite. A lockfile that does not parse, or a change to any of its top-level keys other
+than `workspaces` and `packages`, selects as a whole file. The root workspace's own dependencies count
+for no target: they serve the repository's scripts, which no target's jobs import.
 
 ## Limits
 
