@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.0.6](https://github.com/TimSchoenle/actions/compare/src-actions-maintenance-auto-rebase-v4.0.5...src-actions-maintenance-auto-rebase-v4.0.6) (2026-12-09)
+
+
+### Dependencies
+
+* **deps:** update dependency @fast-check/vitest to v0.6.0 ([#2376](https://github.com/TimSchoenle/actions/issues/2376)) ([3f461fb](https://github.com/TimSchoenle/actions/commit/3f461fbd3e7bfeceeeadee7afa458568297debb2))
+* **deps:** update vitest monorepo to v5.1.2 ([#2375](https://github.com/TimSchoenle/actions/issues/2375)) ([71c54af](https://github.com/TimSchoenle/actions/commit/71c54af61f5c1f5e8f755d2a4db929ceee9f7cc6))
+
 ## [4.0.5](https://github.com/TimSchoenle/actions/compare/src-actions-maintenance-auto-rebase-v4.0.4...src-actions-maintenance-auto-rebase-v4.0.5) (2026-12-09)
 
 

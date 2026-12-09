@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.22](https://github.com/TimSchoenle/actions/compare/src-actions-docker-image-check-v1.1.21...src-actions-docker-image-check-v1.1.22) (2026-12-09)
+
+
+### Dependencies
+
+* **deps:** update vitest monorepo to v5.1.2 ([#2375](https://github.com/TimSchoenle/actions/issues/2375)) ([71c54af](https://github.com/TimSchoenle/actions/commit/71c54af61f5c1f5e8f755d2a4db929ceee9f7cc6))
+
 ## [1.1.21](https://github.com/TimSchoenle/actions/compare/src-actions-docker-image-check-v1.1.20...src-actions-docker-image-check-v1.1.21) (2026-12-09)
 
 

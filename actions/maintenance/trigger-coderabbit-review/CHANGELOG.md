@@ -1,5 +1,21 @@
 # Changelog
 
+## [3.0.0](https://github.com/TimSchoenle/actions/compare/src-actions-maintenance-trigger-coderabbit-review-v2.1.0...src-actions-maintenance-trigger-coderabbit-review-v3.0.0) (2026-12-09)
+
+
+### ⚠ BREAKING CHANGES
+
+* **trigger-coderabbit-review:** `stacked_pull_requests` defaults to `true`. Pull requests stacked on `base_branch`, which were skipped as `other-base` until now, are reviewed once the PRs below them are, and the retry sweep lists every open PR. Set `stacked_pull_requests: 'false'` to keep the old behaviour.
+
+### Features
+
+* **trigger-coderabbit-review:** review stacked pull requests in stack order ([#2426](https://github.com/TimSchoenle/actions/issues/2426)) ([f5d049e](https://github.com/TimSchoenle/actions/commit/f5d049e64d25ea954df62ccb2abc996b415dc80e))
+
+
+### Dependencies
+
+* **deps:** update vitest monorepo to v5.1.2 ([#2375](https://github.com/TimSchoenle/actions/issues/2375)) ([71c54af](https://github.com/TimSchoenle/actions/commit/71c54af61f5c1f5e8f755d2a4db929ceee9f7cc6))
+
 ## [2.1.0](https://github.com/TimSchoenle/actions/compare/src-actions-maintenance-trigger-coderabbit-review-v2.0.5...src-actions-maintenance-trigger-coderabbit-review-v2.1.0) (2026-12-09)
 
 

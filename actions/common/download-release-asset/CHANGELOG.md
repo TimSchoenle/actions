@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.9](https://github.com/TimSchoenle/actions/compare/src-actions-common-download-release-asset-v1.1.8...src-actions-common-download-release-asset-v1.1.9) (2026-12-09)
+
+
+### Dependencies
+
+* **deps:** update vitest monorepo to v5.1.2 ([#2375](https://github.com/TimSchoenle/actions/issues/2375)) ([71c54af](https://github.com/TimSchoenle/actions/commit/71c54af61f5c1f5e8f755d2a4db929ceee9f7cc6))
+
 ## [1.1.8](https://github.com/TimSchoenle/actions/compare/src-actions-common-download-release-asset-v1.1.7...src-actions-common-download-release-asset-v1.1.8) (2026-12-09)
 
 
