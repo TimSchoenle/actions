@@ -51,7 +51,7 @@
     "eslint-plugin-unicorn": "80.0.0",
     "husky": "9.1.7",
     "iconv-lite": "0.7.3",
-    "lint-staged": "17.6.1",
+    "lint-staged": "17.6.3",
     "mute-stream": "4.0.0",
     "oxfmt": "0.80.0",
     "run-async": "4.0.6",
@@ -68,8 +68,8 @@
     "action-graph": "workspace:*",
     "actions-util": "workspace:*",
     "chalk": "6",
-    "inquirer": "14.3.0",
-    "openpgp": "6.3.2"
+    "inquirer": "14.3.2",
+    "openpgp": "6.3.3"
   },
   "workspaces": [
     "actions/**/*",

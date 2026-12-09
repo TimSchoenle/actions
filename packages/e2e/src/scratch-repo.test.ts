@@ -8,11 +8,13 @@ vi.mock('actions-util/client');
 interface OctokitMock {
   rest: {
     git: {
+      createRef: ReturnType<typeof vi.fn>;
       deleteRef: ReturnType<typeof vi.fn>;
       getRef: ReturnType<typeof vi.fn>;
     };
     repos: {
       createOrUpdateFileContents: ReturnType<typeof vi.fn>;
+      get: ReturnType<typeof vi.fn>;
       getContent: ReturnType<typeof vi.fn>;
     };
   };
@@ -26,8 +28,8 @@ function httpError(status: number, message: string): Error & { status: number } 
 function mockOctokit(): OctokitMock {
   const octokit: OctokitMock = {
     rest: {
-      git: { deleteRef: vi.fn(), getRef: vi.fn() },
-      repos: { createOrUpdateFileContents: vi.fn(), getContent: vi.fn() },
+      git: { createRef: vi.fn(), deleteRef: vi.fn(), getRef: vi.fn() },
+      repos: { createOrUpdateFileContents: vi.fn(), get: vi.fn(), getContent: vi.fn() },
     },
   };
 
@@ -113,6 +115,101 @@ describe('ScratchRepo.removeBranch', () => {
     await expect(scratch.removeBranch(branch)).rejects.toThrow(
       `Failed to delete branch ${branch}: Resource not accessible by integration`,
     );
+  });
+});
+
+describe('ScratchRepo default branch', () => {
+  let octokit: OctokitMock;
+  let scratch: ScratchRepo;
+  /** What each branch points at, as the fake API answers `getRef`. */
+  let refs: Map<string, string>;
+
+  beforeEach(() => {
+    octokit = mockOctokit();
+    vi.stubEnv('E2E_GITHUB_TOKEN', 'ghs_test_token');
+    vi.stubEnv('E2E_TEST_REPOSITORY', 'owner/repo');
+    refs = new Map([['heads/main', 'a'.repeat(40)]]);
+    octokit.rest.repos.get.mockResolvedValue({ data: { default_branch: 'main' } });
+    octokit.rest.git.getRef.mockImplementation(async ({ ref }: { ref: string }) => {
+      const sha = refs.get(ref);
+
+      if (sha === undefined) {
+        throw httpError(404, 'Not Found');
+      }
+
+      return { data: { object: { sha } } };
+    });
+    octokit.rest.git.createRef.mockImplementation(async ({ ref, sha }: { ref: string; sha: string }) => {
+      refs.set(ref.replace(/^refs\//, ''), sha);
+    });
+    scratch = ScratchRepo.fromEnvironment('suite');
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('reads the default branch name once', async () => {
+    await expect(scratch.defaultBranch()).resolves.toBe('main');
+    await expect(scratch.defaultBranch()).resolves.toBe('main');
+
+    expect(octokit.rest.repos.get).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads the name again after a failed read', async () => {
+    octokit.rest.repos.get.mockRejectedValueOnce(httpError(502, 'Bad Gateway'));
+
+    await expect(scratch.defaultBranch()).rejects.toThrow('Bad Gateway');
+    await expect(scratch.defaultBranch()).resolves.toBe('main');
+    expect(octokit.rest.repos.get).toHaveBeenCalledTimes(2);
+  });
+
+  it('branches from the default head read once, however many branches are created', async () => {
+    await expect(scratch.createBranch('one')).resolves.toBe('a'.repeat(40));
+    await expect(scratch.createBranch('two')).resolves.toBe('a'.repeat(40));
+
+    const defaultReads = octokit.rest.git.getRef.mock.calls.filter(([{ ref }]) => ref === 'heads/main');
+    expect(defaultReads).toHaveLength(1);
+    expect(octokit.rest.repos.get).toHaveBeenCalledTimes(1);
+  });
+
+  it('branches from where a commit moved the default branch to', async () => {
+    await scratch.createBranch('before');
+    octokit.rest.repos.getContent.mockRejectedValue(httpError(404, 'Not Found'));
+    octokit.rest.repos.createOrUpdateFileContents.mockImplementation(async () => {
+      refs.set('heads/main', 'b'.repeat(40));
+
+      return { data: { commit: { sha: 'b'.repeat(40) } } };
+    });
+
+    await scratch.commitFile('main', 'file.txt', 'x', 'test: move main');
+
+    await expect(scratch.createBranch('after')).resolves.toBe('b'.repeat(40));
+  });
+
+  it('keeps the cached head when a commit lands on another branch', async () => {
+    await scratch.createBranch('feature');
+    octokit.rest.repos.getContent.mockRejectedValue(httpError(404, 'Not Found'));
+    octokit.rest.repos.createOrUpdateFileContents.mockImplementation(async () => {
+      refs.set('heads/feature', 'c'.repeat(40));
+
+      return { data: { commit: { sha: 'c'.repeat(40) } } };
+    });
+
+    await scratch.commitFile('feature', 'file.txt', 'x', 'test: move feature');
+    await scratch.createBranch('next');
+
+    const defaultReads = octokit.rest.git.getRef.mock.calls.filter(([{ ref }]) => ref === 'heads/main');
+    expect(defaultReads).toHaveLength(1);
+  });
+
+  it('refuses to branch when the default branch has no commit, and asks again next time', async () => {
+    refs.delete('heads/main');
+
+    await expect(scratch.createBranch('one')).rejects.toThrow('has no default branch');
+
+    refs.set('heads/main', 'd'.repeat(40));
+    await expect(scratch.createBranch('two')).resolves.toBe('d'.repeat(40));
   });
 });
 

@@ -1,0 +1,21 @@
+{
+  "name": "actions-maintenance-rerun-rate-limited",
+  "version": "1.0.0",
+  "description": "Re-run the failed jobs of workflow runs that failed on the GitHub API rate limit",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "bun run ../../../scripts/build-action.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "actions-util": "workspace:*"
+  },
+  "devDependencies": {
+    "actions-e2e": "workspace:*",
+    "@types/node": "26.6.7",
+    "@typescript/native": "npm:typescript@7.0.2",
+    "vitest": "5.1.1"
+  }
+}

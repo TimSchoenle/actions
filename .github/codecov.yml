@@ -155,6 +155,9 @@ component_management:
     - component_id: maintenance-ensure-actions-are-executed
       name: maintenance/ensure-actions-are-executed
       paths: ['actions/maintenance/ensure-actions-are-executed/**']
+    - component_id: maintenance-rerun-rate-limited
+      name: maintenance/rerun-rate-limited
+      paths: ['actions/maintenance/rerun-rate-limited/**']
     - component_id: maintenance-timed-auto-merge
       name: maintenance/timed-auto-merge
       paths: ['actions/maintenance/timed-auto-merge/**']
