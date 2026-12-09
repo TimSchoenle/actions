@@ -31,7 +31,7 @@ jobs:
     permissions: {}
     steps:
       - id: bot
-        uses: TimSchoenle/actions/actions/common/get-app-git-identity@actions-common-get-app-git-identity-v2.0.11 # tag=actions-common-get-app-git-identity-v2.0.11
+        uses: TimSchoenle/actions/actions/common/get-app-git-identity@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-get-app-git-identity-v2.0.11
         with:
           app-slug: my-app
           token: ${{ github.token }}

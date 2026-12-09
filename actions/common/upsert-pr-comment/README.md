@@ -38,7 +38,7 @@ from the body alone.
     set -euo pipefail
     echo "bytes=$(docker image inspect api:${{ github.sha }} --format '{{ .Size }}')" >> "$GITHUB_OUTPUT"
 
-- uses: TimSchoenle/actions/actions/common/upsert-pr-comment@actions-common-upsert-pr-comment-v3.0.6 # tag=actions-common-upsert-pr-comment-v3.0.6
+- uses: TimSchoenle/actions/actions/common/upsert-pr-comment@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-upsert-pr-comment-v3.0.6
   with:
     token: ${{ steps.token.outputs.token }}
     identifier: docker-image-size
@@ -53,7 +53,7 @@ from the body alone.
 # no comment is posted.
 - name: Comment on PR
   if: github.event_name == 'pull_request'
-  uses: TimSchoenle/actions/actions/common/upsert-pr-comment@actions-common-upsert-pr-comment-v3.0.6 # tag=actions-common-upsert-pr-comment-v3.0.6
+  uses: TimSchoenle/actions/actions/common/upsert-pr-comment@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-upsert-pr-comment-v3.0.6
   with:
     token: ${{ steps.token.outputs.token }}
     identifier: render-generated-files

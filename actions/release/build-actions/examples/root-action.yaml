@@ -19,7 +19,7 @@ jobs:
           node-version-file: '.nvmrc'
       - run: npm ci
       # action.yml at the root runs dist/index.js; the build writes it.
-      - uses: TimSchoenle/actions/actions/release/build-actions@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-release-build-actions-v1.1.7
+      - uses: TimSchoenle/actions/actions/release/build-actions@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-release-build-actions-v1.1.8
         with:
           build-dirs: .
           build-command: npm run build
