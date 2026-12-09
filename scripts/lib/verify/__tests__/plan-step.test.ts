@@ -397,4 +397,85 @@ describe('plan against a real repository', () => {
     expect(gitIn(root)(['rev-parse', '--is-inside-work-tree']).trim()).toBe('true');
     expect(execFileSync('git', ['--version'], { encoding: 'utf8' })).toMatch(/git version/);
   });
+
+  describe('a lockfile change', () => {
+    /** Writes a bun.lock whose `lib` and `eslint` entries carry the given versions. */
+    function lock(lib: string, eslint: string): string {
+      return `${JSON.stringify(
+        {
+          lockfileVersion: 1,
+          workspaces: {
+            '': { name: 'root', devDependencies: { eslint } },
+            'actions/common/a': { name: 'a', dependencies: { lib } },
+            'actions/common/b': { name: 'b' },
+          },
+          packages: { lib: [`lib@${lib}`, '', {}, 'sha'], eslint: [`eslint@${eslint}`, '', {}, 'sha'] },
+        },
+        null,
+        2,
+      )}\n`;
+    }
+
+    function lockRepository(): { root: string; commit: (lib: string, eslint: string) => string } {
+      const root = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-lock-'));
+      directories.push(root);
+      const git = gitIn(root);
+      const target = (id: string): PlanFile['targets'][number] => ({
+        id: `common/${id}`,
+        shard: 'verify-common',
+        e2eGroup: null,
+        inputs: [`actions/common/${id}`, 'bun.lock', 'package.json'],
+        buildDirs: [],
+        install: true,
+        pullRequestBranches: null,
+        pushBranches: [],
+        schedule: false,
+        jobsSha256: id,
+      });
+      const planFile: PlanFile = {
+        global: [],
+        ignore: [],
+        sharedJobsSha256: 'shared',
+        targets: [target('a'), target('b')],
+      };
+      fs.mkdirSync(path.join(root, '.github', 'verify'), { recursive: true });
+      fs.writeFileSync(path.join(root, PLAN_FILE), JSON.stringify(planFile));
+      git(['init', '-q', '-b', 'main']);
+      const commit = (lib: string, eslint: string): string => {
+        fs.writeFileSync(path.join(root, 'bun.lock'), lock(lib, eslint));
+        fs.writeFileSync(
+          path.join(root, 'package.json'),
+          JSON.stringify({ name: 'root', devDependencies: { eslint } }),
+        );
+        git([...COMMITTER, 'add', '.']);
+        git([...COMMITTER, 'commit', '-qm', `${lib} ${eslint}`]);
+        return git(['rev-parse', 'HEAD']).trim();
+      };
+
+      return { root, commit };
+    }
+
+    it('selects no target for a devDependency bump of the root, and says why', async () => {
+      const { root, commit } = lockRepository();
+      const before = commit('1.0.0', '1.0.0');
+      const after = commit('1.0.0', '1.1.0');
+      const { result, note } = await plan(
+        { EVENT_NAME: 'push', REF: 'refs/heads/main', BEFORE: before, AFTER: after },
+        root,
+      );
+
+      expect(result.targets).toEqual([]);
+      expect(note).toMatch(/bun\.lock changed 1 package/);
+    });
+
+    it('selects only the target whose dependencies changed', async () => {
+      const { root, commit } = lockRepository();
+      const before = commit('1.0.0', '1.0.0');
+      const after = commit('1.1.0', '1.1.0');
+
+      expect(
+        (await plan({ EVENT_NAME: 'push', REF: 'refs/heads/main', BEFORE: before, AFTER: after }, root)).result.targets,
+      ).toEqual(['common/a']);
+    });
+  });
 });

@@ -11,6 +11,7 @@ import {
   readEvent,
   selectTargets,
 } from './affected.js';
+import { dependencyFilter, LOCKFILE, ROOT_MANIFEST } from './lockfile.js';
 import { checkRunsLookup, verifiedMergedHead } from './merged-head.js';
 
 import type { ChangedFiles, DiffRequest, PlanEnvironment, PlanEvent, PlanFile, PlanResult } from './affected.js';
@@ -109,8 +110,23 @@ export function basePlan(git: Git, base: string): { plan?: PlanFile; note?: stri
   }
 }
 
-/** The lockfile whose hash keys the dependency cache the install job saves. */
-const LOCKFILE = 'bun.lock';
+/** A file's text at a commit, or `undefined` when the commit lacks it or git cannot read it. */
+function showFile(git: Git, commit: string, file: string): string | undefined {
+  try {
+    return git(['show', `${commit}:${file}`]);
+  } catch {
+    // Absent on that side (added or deleted) or unreadable: the filter then leaves the file whole.
+    return undefined;
+  }
+}
+
+/** The commit a diff request ends at, the side the changed files are read from. */
+function headOf(diff: DiffRequest): string | undefined {
+  if ('to' in diff) {
+    return diff.to;
+  }
+  return 'head' in diff ? diff.head : undefined;
+}
 
 /** A push to `main` that can only land a tree a pull request verified, as the `from..to` it pushed. */
 function mergeToMain(event: PlanEvent, diff: DiffRequest): { from: string; to: string } | undefined {
@@ -158,12 +174,28 @@ export async function plan(
     mergeNote = `Targets are selected as usual: ${merged.reason}.`;
   }
 
-  const { plan: previous, note: baseNote } =
-    changed === 'all' || base === undefined ? { plan: planFile } : basePlan(git, base);
+  // An aliased condition: TypeScript narrows `changed` and `base` wherever it holds.
+  const diffed = changed !== 'all' && base !== undefined;
+  const { plan: previous, note: baseNote } = diffed ? basePlan(git, base) : { plan: planFile };
   const notes = [mergeNote, diffNote ?? baseNote].filter((text) => text !== undefined);
 
+  const head = headOf(diff);
+  const dependencyChange =
+    diffed &&
+    head !== undefined &&
+    changed.some((file) => file === LOCKFILE || file === ROOT_MANIFEST || file.endsWith(`/${ROOT_MANIFEST}`));
+  const { filter, note: dependencyNote } = dependencyChange
+    ? dependencyFilter({ base: showFile(git, base, LOCKFILE), head: showFile(git, head, LOCKFILE) }, (file) => ({
+        base: showFile(git, base, file),
+        head: showFile(git, head, file),
+      }))
+    : { filter: undefined, note: undefined };
+  if (dependencyNote !== undefined) {
+    notes.push(dependencyNote);
+  }
+
   return {
-    result: selectTargets(planFile, event, changed, jobChanges(planFile, previous)),
+    result: selectTargets(planFile, event, changed, jobChanges(planFile, previous), filter),
     changed,
     ...(notes.length === 0 ? {} : { note: notes.join(' ') }),
   };
