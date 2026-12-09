@@ -87,6 +87,14 @@ allows the union of its members' endpoints, including any `extra-endpoints`, and
 5 per further member, at most 60. One suite's failure fails its group job; the log names the file.
 A target whose only job is its suite has no shard.
 
+Before it mints the token its cases use, a group job with a token waits for that budget: the `Wait for
+GitHub API Budget` step reads `GET /rate_limit` (which the budget does not charge) with a separate
+metadata-only token and, while fewer than 1,000 requests are left, sleeps until the hourly window
+resets and reads again. It waits at most 60 minutes, then starts anyway with a warning. The job's
+timeout grows by those 60 minutes, and the cases' token is minted only after the wait, so it cannot
+expire during one. Concurrent jobs read the budget independently, so a burst can still overdraw it;
+the wait turns the common case, a job starting on a spent budget, into a delay instead of a failure.
+
 A group job with a token records the GitHub API requests its cases and the actions they spawn
 make: `packages/e2e/src/api-usage-recorder.mjs` appends one line per response from the API host (and
 `uploads.github.com`) to `GITHUB_API_USAGE_LOG`, and the `Report GitHub API Usage` step writes a

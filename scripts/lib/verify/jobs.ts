@@ -403,9 +403,42 @@ ${permissionInputs(permissions)}
 `;
 }
 
+/**
+ * The longest a group job waits for the App installation's hourly budget before it starts anyway:
+ * one full window. The job's timeout grows by the same amount, so waiting never times it out.
+ */
+const BUDGET_WAIT_MINUTES = 60;
+
+/**
+ * The steps that hold a group job until the shared App installation has REST budget left
+ * (`scripts/lib/api-budget.ts`). Their token only reads the budget and is minted apart from the one
+ * the cases use, which would otherwise expire during a wait of up to an hour.
+ */
+function budgetSteps(): string {
+  return `      - name: Generate Budget Token
+        id: budget-token
+        uses: ${PINNED.createAppToken}
+        with:
+          client-id: \${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
+          private-key: \${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
+          owner: ${TEST_OWNER}
+          repositories: ${TEST_REPO_NAME}
+          permission-metadata: read
+
+      # Waits for the hourly window to reset while too little budget is left, rather than letting
+      # the cases fail part-way on the rate limit. GET /rate_limit is not charged against the budget.
+      - name: Wait for GitHub API Budget
+        env:
+          GITHUB_TOKEN: \${{ steps.budget-token.outputs.token }}
+          MAX_WAIT_MINUTES: ${BUDGET_WAIT_MINUTES}
+        run: bun scripts/wait-api-budget.ts
+
+`;
+}
+
 /** The token steps and the environment of the cases' run step, for a suite that reaches GitHub. */
 function tokenSteps(permissions: TokenPermissions, secondary: TokenPermissions | undefined): string {
-  return `      # The cases run \`dist/index.js\`, the bundle GitHub itself would run: the one the install step
+  return `${budgetSteps()}      # The cases run \`dist/index.js\`, the bundle GitHub itself would run: the one the install step
       # above put there, which the harness checks against BUILT_ACTIONS_MANIFEST before it runs it.
       - name: Generate Token
         id: token
@@ -481,7 +514,9 @@ export function e2eGroupJob(group: E2eGroup, modulePaths: readonly string[]): st
       name: ci-e2e
       deployment: false
 `;
-  const timeout = Math.min(MAX_GROUP_TIMEOUT_MINUTES, 15 + 5 * (group.targets.length - 1));
+  const timeout =
+    Math.min(MAX_GROUP_TIMEOUT_MINUTES, 15 + 5 * (group.targets.length - 1)) +
+    (permissions === undefined ? 0 : BUDGET_WAIT_MINUTES);
 
   return `  ${group.id}:
     name: ${group.title}

@@ -206,7 +206,7 @@ jobs:
       name: ci-e2e
       deployment: false
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 75
     permissions:
       contents: read # to fetch code
     steps:
@@ -265,6 +265,24 @@ jobs:
           key: ${{ needs.install.outputs.cache-key }}
           fail-on-cache-miss: true
 
+      - name: Generate Budget Token
+        id: budget-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
+          private-key: ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
+          owner: TimSchoenle
+          repositories: actions-testing
+          permission-metadata: read
+
+      # Waits for the hourly window to reset while too little budget is left, rather than letting
+      # the cases fail part-way on the rate limit. GET /rate_limit is not charged against the budget.
+      - name: Wait for GitHub API Budget
+        env:
+          GITHUB_TOKEN: ${{ steps.budget-token.outputs.token }}
+          MAX_WAIT_MINUTES: 60
+        run: bun scripts/wait-api-budget.ts
+
       # The cases run `dist/index.js`, the bundle GitHub itself would run: the one the install step
       # above put there, which the harness checks against BUILT_ACTIONS_MANIFEST before it runs it.
       - name: Generate Token
@@ -311,7 +329,7 @@ jobs:
       name: ci-e2e
       deployment: false
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 100
     permissions:
       contents: read # to fetch code
     steps:
@@ -371,6 +389,24 @@ jobs:
           key: ${{ needs.install.outputs.cache-key }}
           fail-on-cache-miss: true
 
+      - name: Generate Budget Token
+        id: budget-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
+          private-key: ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
+          owner: TimSchoenle
+          repositories: actions-testing
+          permission-metadata: read
+
+      # Waits for the hourly window to reset while too little budget is left, rather than letting
+      # the cases fail part-way on the rate limit. GET /rate_limit is not charged against the budget.
+      - name: Wait for GitHub API Budget
+        env:
+          GITHUB_TOKEN: ${{ steps.budget-token.outputs.token }}
+          MAX_WAIT_MINUTES: 60
+        run: bun scripts/wait-api-budget.ts
+
       # The cases run `dist/index.js`, the bundle GitHub itself would run: the one the install step
       # above put there, which the harness checks against BUILT_ACTIONS_MANIFEST before it runs it.
       - name: Generate Token
@@ -416,7 +452,7 @@ jobs:
       name: ci-e2e
       deployment: false
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 75
     permissions:
       contents: read # to fetch code
     steps:
@@ -474,6 +510,24 @@ jobs:
             packages/*/node_modules
           key: ${{ needs.install.outputs.cache-key }}
           fail-on-cache-miss: true
+
+      - name: Generate Budget Token
+        id: budget-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
+          private-key: ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
+          owner: TimSchoenle
+          repositories: actions-testing
+          permission-metadata: read
+
+      # Waits for the hourly window to reset while too little budget is left, rather than letting
+      # the cases fail part-way on the rate limit. GET /rate_limit is not charged against the budget.
+      - name: Wait for GitHub API Budget
+        env:
+          GITHUB_TOKEN: ${{ steps.budget-token.outputs.token }}
+          MAX_WAIT_MINUTES: 60
+        run: bun scripts/wait-api-budget.ts
 
       # The cases run `dist/index.js`, the bundle GitHub itself would run: the one the install step
       # above put there, which the harness checks against BUILT_ACTIONS_MANIFEST before it runs it.
@@ -522,7 +576,7 @@ jobs:
       name: ci-e2e
       deployment: false
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 75
     permissions:
       contents: read # to fetch code
     steps:
@@ -580,6 +634,24 @@ jobs:
             packages/*/node_modules
           key: ${{ needs.install.outputs.cache-key }}
           fail-on-cache-miss: true
+
+      - name: Generate Budget Token
+        id: budget-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
+          private-key: ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
+          owner: TimSchoenle
+          repositories: actions-testing
+          permission-metadata: read
+
+      # Waits for the hourly window to reset while too little budget is left, rather than letting
+      # the cases fail part-way on the rate limit. GET /rate_limit is not charged against the budget.
+      - name: Wait for GitHub API Budget
+        env:
+          GITHUB_TOKEN: ${{ steps.budget-token.outputs.token }}
+          MAX_WAIT_MINUTES: 60
+        run: bun scripts/wait-api-budget.ts
 
       # The cases run `dist/index.js`, the bundle GitHub itself would run: the one the install step
       # above put there, which the harness checks against BUILT_ACTIONS_MANIFEST before it runs it.
@@ -627,7 +699,7 @@ jobs:
       name: ci-e2e
       deployment: false
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 95
     permissions:
       contents: read # to fetch code
     steps:
@@ -685,6 +757,24 @@ jobs:
             packages/*/node_modules
           key: ${{ needs.install.outputs.cache-key }}
           fail-on-cache-miss: true
+
+      - name: Generate Budget Token
+        id: budget-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
+          private-key: ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
+          owner: TimSchoenle
+          repositories: actions-testing
+          permission-metadata: read
+
+      # Waits for the hourly window to reset while too little budget is left, rather than letting
+      # the cases fail part-way on the rate limit. GET /rate_limit is not charged against the budget.
+      - name: Wait for GitHub API Budget
+        env:
+          GITHUB_TOKEN: ${{ steps.budget-token.outputs.token }}
+          MAX_WAIT_MINUTES: 60
+        run: bun scripts/wait-api-budget.ts
 
       # The cases run `dist/index.js`, the bundle GitHub itself would run: the one the install step
       # above put there, which the harness checks against BUILT_ACTIONS_MANIFEST before it runs it.
@@ -732,7 +822,7 @@ jobs:
       name: ci-e2e
       deployment: false
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 75
     permissions:
       contents: read # to fetch code
     steps:
@@ -790,6 +880,24 @@ jobs:
             packages/*/node_modules
           key: ${{ needs.install.outputs.cache-key }}
           fail-on-cache-miss: true
+
+      - name: Generate Budget Token
+        id: budget-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
+          private-key: ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
+          owner: TimSchoenle
+          repositories: actions-testing
+          permission-metadata: read
+
+      # Waits for the hourly window to reset while too little budget is left, rather than letting
+      # the cases fail part-way on the rate limit. GET /rate_limit is not charged against the budget.
+      - name: Wait for GitHub API Budget
+        env:
+          GITHUB_TOKEN: ${{ steps.budget-token.outputs.token }}
+          MAX_WAIT_MINUTES: 60
+        run: bun scripts/wait-api-budget.ts
 
       # The cases run `dist/index.js`, the bundle GitHub itself would run: the one the install step
       # above put there, which the harness checks against BUILT_ACTIONS_MANIFEST before it runs it.
@@ -849,7 +957,7 @@ jobs:
       name: ci-e2e
       deployment: false
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 75
     permissions:
       contents: read # to fetch code
     steps:
@@ -907,6 +1015,24 @@ jobs:
             packages/*/node_modules
           key: ${{ needs.install.outputs.cache-key }}
           fail-on-cache-miss: true
+
+      - name: Generate Budget Token
+        id: budget-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
+          private-key: ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
+          owner: TimSchoenle
+          repositories: actions-testing
+          permission-metadata: read
+
+      # Waits for the hourly window to reset while too little budget is left, rather than letting
+      # the cases fail part-way on the rate limit. GET /rate_limit is not charged against the budget.
+      - name: Wait for GitHub API Budget
+        env:
+          GITHUB_TOKEN: ${{ steps.budget-token.outputs.token }}
+          MAX_WAIT_MINUTES: 60
+        run: bun scripts/wait-api-budget.ts
 
       # The cases run `dist/index.js`, the bundle GitHub itself would run: the one the install step
       # above put there, which the harness checks against BUILT_ACTIONS_MANIFEST before it runs it.
@@ -953,7 +1079,7 @@ jobs:
       name: ci-e2e
       deployment: false
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 85
     permissions:
       contents: read # to fetch code
     steps:
@@ -1011,6 +1137,24 @@ jobs:
             packages/*/node_modules
           key: ${{ needs.install.outputs.cache-key }}
           fail-on-cache-miss: true
+
+      - name: Generate Budget Token
+        id: budget-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
+          private-key: ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
+          owner: TimSchoenle
+          repositories: actions-testing
+          permission-metadata: read
+
+      # Waits for the hourly window to reset while too little budget is left, rather than letting
+      # the cases fail part-way on the rate limit. GET /rate_limit is not charged against the budget.
+      - name: Wait for GitHub API Budget
+        env:
+          GITHUB_TOKEN: ${{ steps.budget-token.outputs.token }}
+          MAX_WAIT_MINUTES: 60
+        run: bun scripts/wait-api-budget.ts
 
       # The cases run `dist/index.js`, the bundle GitHub itself would run: the one the install step
       # above put there, which the harness checks against BUILT_ACTIONS_MANIFEST before it runs it.

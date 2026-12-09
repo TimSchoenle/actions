@@ -203,10 +203,18 @@ describe('e2eGroupJob', () => {
     expect(job).toContain('artifact-id: ${{ needs.build.outputs.artifact-id }}');
   });
 
-  it('gives a larger group more time, up to an hour', () => {
-    expect(job).toContain('timeout-minutes: 20');
+  it('gives a larger group more time, up to an hour, plus the hour it may wait for API budget', () => {
+    expect(job).toContain('timeout-minutes: 80');
     const many = { ...group!, targets: Array.from({ length: 20 }, (_, index) => `common/t${index}`) };
-    expect(e2eGroupJob(many, [])).toContain('timeout-minutes: 60');
+    expect(e2eGroupJob(many, [])).toContain('timeout-minutes: 120');
+  });
+
+  it('waits for API budget with its own token before minting the one the cases use', () => {
+    const wait = job.indexOf('Wait for GitHub API Budget');
+    expect(job.indexOf('Generate Budget Token')).toBeLessThan(wait);
+    expect(wait).toBeLessThan(job.indexOf('Generate Token\n'));
+    expect(job).toContain('GITHUB_TOKEN: ${{ steps.budget-token.outputs.token }}');
+    expect(job).toContain('run: bun scripts/wait-api-budget.ts');
   });
 
   it('mints the second identity only in its own group', () => {
@@ -223,6 +231,7 @@ describe('e2eGroupJob without a token', () => {
   it('holds no key, no environment and no route to the GitHub API', () => {
     expect(job).not.toContain('secrets.');
     expect(job).not.toContain('Generate Token');
+    expect(job).not.toContain('Wait for GitHub API Budget');
     expect(job).not.toContain('environment:');
     expect(job).not.toContain('api.github.com');
     expect(job).not.toContain('E2E_GITHUB_TOKEN');

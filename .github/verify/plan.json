@@ -55,7 +55,7 @@
       "pullRequestBranches": null,
       "pushBranches": ["feature/common/close-pull-request"],
       "schedule": false,
-      "jobsSha256": "006f6476458ecfdb65d64cc7c832f82460f2d7a5fced1471b1c629100b86f32a"
+      "jobsSha256": "d737d15f2f1c64f4301fe8bcf09e6de7230ee05f0cababc66f6b752268d6db9f"
     },
     {
       "id": "common/commit-changes",
@@ -85,7 +85,7 @@
       "pullRequestBranches": null,
       "pushBranches": ["feature/common/commit-changes"],
       "schedule": false,
-      "jobsSha256": "4c5ccb659b577fef3874585a852eb12e1044f8c0b39bbd7bb46eac79d3d14400"
+      "jobsSha256": "24468ff8345f4ed0dd112834b7b7d4f25bd00256430de3d012d28860b53accc3"
     },
     {
       "id": "common/commit-generated-files",
@@ -129,7 +129,7 @@
       "pullRequestBranches": null,
       "pushBranches": ["feature/common/commit-patch"],
       "schedule": false,
-      "jobsSha256": "74473ac9c833c59cb0c5e6ed1c503f2551a631c7cc421950309d01a6ee0ea01d"
+      "jobsSha256": "4753b7ed243d9d462e7ab81862946964ccf449224cf7907be0c1448046cb7754"
     },
     {
       "id": "common/commit-prepared-files",
@@ -171,7 +171,7 @@
       "pullRequestBranches": null,
       "pushBranches": ["feature/common/create-branch"],
       "schedule": false,
-      "jobsSha256": "4c5ccb659b577fef3874585a852eb12e1044f8c0b39bbd7bb46eac79d3d14400"
+      "jobsSha256": "24468ff8345f4ed0dd112834b7b7d4f25bd00256430de3d012d28860b53accc3"
     },
     {
       "id": "common/create-patch",
@@ -243,7 +243,7 @@
       "pullRequestBranches": null,
       "pushBranches": ["feature/common/delete-branch"],
       "schedule": false,
-      "jobsSha256": "4c5ccb659b577fef3874585a852eb12e1044f8c0b39bbd7bb46eac79d3d14400"
+      "jobsSha256": "24468ff8345f4ed0dd112834b7b7d4f25bd00256430de3d012d28860b53accc3"
     },
     {
       "id": "common/download-release-asset",
@@ -400,7 +400,7 @@
       "pullRequestBranches": null,
       "pushBranches": ["feature/common/get-app-git-identity"],
       "schedule": false,
-      "jobsSha256": "0faba4c5bf7c2c590b68bb4f4a05d0cd715ff26d8aa78a52d2325336e0b7c4ce"
+      "jobsSha256": "975e2ef61e4831c2a328530695371d381167821ebe39d82085058197e4732bf9"
     },
     {
       "id": "common/modify-yaml",
@@ -600,7 +600,7 @@
       "pullRequestBranches": null,
       "pushBranches": ["feature/common/setup-app-git-identity"],
       "schedule": false,
-      "jobsSha256": "0faba4c5bf7c2c590b68bb4f4a05d0cd715ff26d8aa78a52d2325336e0b7c4ce"
+      "jobsSha256": "975e2ef61e4831c2a328530695371d381167821ebe39d82085058197e4732bf9"
     },
     {
       "id": "common/upsert-issue",
@@ -630,7 +630,7 @@
       "pullRequestBranches": null,
       "pushBranches": ["feature/common/upsert-issue"],
       "schedule": false,
-      "jobsSha256": "7d105a30016a4009889b90e4fc7a93a2445fbfaa676cc68f3d839218170a4c66"
+      "jobsSha256": "e0d2af07476da32b5492b37d8b1a3f479263b4f750973f7b05c50fc043c4ee10"
     },
     {
       "id": "common/upsert-pr-comment",
@@ -660,7 +660,7 @@
       "pullRequestBranches": null,
       "pushBranches": ["feature/common/upsert-pr-comment"],
       "schedule": false,
-      "jobsSha256": "006f6476458ecfdb65d64cc7c832f82460f2d7a5fced1471b1c629100b86f32a"
+      "jobsSha256": "d737d15f2f1c64f4301fe8bcf09e6de7230ee05f0cababc66f6b752268d6db9f"
     },
     {
       "id": "configs/checkstyle",
@@ -831,7 +831,7 @@
       "pullRequestBranches": null,
       "pushBranches": ["feature/helper/resolve-base-branch"],
       "schedule": false,
-      "jobsSha256": "4c5ccb659b577fef3874585a852eb12e1044f8c0b39bbd7bb46eac79d3d14400"
+      "jobsSha256": "24468ff8345f4ed0dd112834b7b7d4f25bd00256430de3d012d28860b53accc3"
     },
     {
       "id": "helper/verify-branch-name",
@@ -891,7 +891,7 @@
       "pullRequestBranches": null,
       "pushBranches": ["feature/helper/verify-commit-authors"],
       "schedule": false,
-      "jobsSha256": "006f6476458ecfdb65d64cc7c832f82460f2d7a5fced1471b1c629100b86f32a"
+      "jobsSha256": "d737d15f2f1c64f4301fe8bcf09e6de7230ee05f0cababc66f6b752268d6db9f"
     },
     {
       "id": "java-gradle/auto-spotless",
@@ -976,7 +976,7 @@
       "pullRequestBranches": null,
       "pushBranches": ["feature/maintenance/auto-approve-pr"],
       "schedule": false,
-      "jobsSha256": "f2c2543cd2bc913db4de657806fa3ba4925f46d5b60971961bab2e8243b4264f"
+      "jobsSha256": "2bced11f910ba73734f265fbc80e738a6b3c03049764db769ca6eca448f16745"
     },
     {
       "id": "maintenance/auto-rebase",
@@ -1006,7 +1006,7 @@
       "pullRequestBranches": null,
       "pushBranches": ["feature/maintenance/auto-rebase"],
       "schedule": false,
-      "jobsSha256": "d7505c7b17cdffcc58e60f91017b352a49c56d6663b5b176e174222541552194"
+      "jobsSha256": "a8662e84f719d2a948934ce6a5bce8478580347b249523269629fca8ed14d4c1"
     },
     {
       "id": "maintenance/ensure-actions-are-executed",
@@ -1036,7 +1036,7 @@
       "pullRequestBranches": null,
       "pushBranches": ["feature/maintenance/ensure-actions-are-executed"],
       "schedule": false,
-      "jobsSha256": "8a4cfff2774c1da9e76667b9d009cb9e0d9120d040818e7b424177baed5e8163"
+      "jobsSha256": "7e8568fe83c871ae28df65c68fb1d421aac75b96169390f0b2bb8b3a020e48f4"
     },
     {
       "id": "maintenance/timed-auto-merge",
@@ -1066,7 +1066,7 @@
       "pullRequestBranches": null,
       "pushBranches": ["feature/maintenance/timed-auto-merge"],
       "schedule": false,
-      "jobsSha256": "006f6476458ecfdb65d64cc7c832f82460f2d7a5fced1471b1c629100b86f32a"
+      "jobsSha256": "d737d15f2f1c64f4301fe8bcf09e6de7230ee05f0cababc66f6b752268d6db9f"
     },
     {
       "id": "maintenance/trigger-coderabbit-review",
@@ -1096,7 +1096,7 @@
       "pullRequestBranches": null,
       "pushBranches": ["feature/maintenance/trigger-coderabbit-review"],
       "schedule": false,
-      "jobsSha256": "006f6476458ecfdb65d64cc7c832f82460f2d7a5fced1471b1c629100b86f32a"
+      "jobsSha256": "d737d15f2f1c64f4301fe8bcf09e6de7230ee05f0cababc66f6b752268d6db9f"
     },
     {
       "id": "maintenance/wipe-cache",
@@ -1126,7 +1126,7 @@
       "pullRequestBranches": null,
       "pushBranches": ["feature/maintenance/wipe-cache"],
       "schedule": false,
-      "jobsSha256": "0faba4c5bf7c2c590b68bb4f4a05d0cd715ff26d8aa78a52d2325336e0b7c4ce"
+      "jobsSha256": "975e2ef61e4831c2a328530695371d381167821ebe39d82085058197e4732bf9"
     },
     {
       "id": "release/build-actions",
@@ -1218,7 +1218,7 @@
       "pullRequestBranches": null,
       "pushBranches": ["feature/release/plan-release-please"],
       "schedule": false,
-      "jobsSha256": "033fcfa886e7ae5f50a07d7785e4bd0bd2813b6d82930330aa6ec53d9c9c2f59"
+      "jobsSha256": "c1cfbd072092e1d4d83e7164c63998f2fb1e9818105234e77430f42a990ccab7"
     },
     {
       "id": "release/publish-build-commit",
@@ -1249,7 +1249,7 @@
       "pullRequestBranches": null,
       "pushBranches": ["feature/release/publish-build-commit"],
       "schedule": false,
-      "jobsSha256": "4d65c18b4746d8798da28f7ef1333bb5f9d97568018b1d451a3f226f0431c3e1"
+      "jobsSha256": "f8b565c0c2aa39b5fd05f5bed6d82b0faa386ea618ab74b79b27155d56663c50"
     },
     {
       "id": "release/resolve-actions",

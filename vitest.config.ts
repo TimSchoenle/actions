@@ -33,6 +33,8 @@ export default defineConfig({
         'scripts/wait-release-tags.ts',
         // Likewise; the step it runs is ./scripts/lib/api-usage.ts.
         'scripts/api-usage-summary.ts',
+        // Likewise; the step it runs is ./scripts/lib/api-budget.ts.
+        'scripts/wait-api-budget.ts',
       ],
     },
   },
