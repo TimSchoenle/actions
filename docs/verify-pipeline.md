@@ -90,7 +90,9 @@ A target whose only job is its suite has no shard.
 A group job with a token records the GitHub API requests its cases and the actions they spawn
 make: `packages/e2e/src/api-usage-recorder.mjs` appends one line per response from the API host (and
 `uploads.github.com`) to `GITHUB_API_USAGE_LOG`, and the `Report GitHub API Usage` step writes a
-per-route table to the step summary and one `github-api-usage job="…" total=…` line to the log. Every
+per-route table to the step summary and one `github-api-usage job="…" total=…` line to the log,
+followed by one `github-api-usage-route job="…" count=… route="…"` line per frequent route, since the
+step summary cannot be read back through the REST API. Every
 token comes from the same App installation, whose hourly budget all concurrent runs share, so usage is
 counted per request rather than read off `x-ratelimit-used` before and after. The counts are a lower
 bound: a request that fails before its response headers arrive is not recorded, a process whose log
