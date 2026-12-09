@@ -46,7 +46,7 @@ jobs:
       has_changes: ${{ steps.patch.outputs.has_changes }}
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: block
           allowed-endpoints: >
@@ -58,7 +58,7 @@ jobs:
       # checked out, and reports whether it holds anything to commit. Nothing in it is executed.
       - name: Find The Patch
         id: patch
-        uses: TimSchoenle/actions/actions/common/find-patch@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-find-patch-v1.1.7
+        uses: TimSchoenle/actions/actions/common/find-patch@77cf5435d9a0ff5b96866d06fc6344783b67c725 # tag=actions-common-find-patch-v1.2.0
         with:
           run_id: ${{ github.event.workflow_run.id }}
           artifact_name: auto-format
@@ -81,7 +81,7 @@ jobs:
       contents: read # to fetch the commit the patch applies to
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: block
           allowed-endpoints: >
@@ -95,7 +95,7 @@ jobs:
       # commit-patch reads only git objects, so the head is fetched without a checkout and none of
       # the pull request's files reach the runner.
       - name: Fetch The Pull Request Head
-        uses: TimSchoenle/actions/actions/common/fetch-head@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-fetch-head-v2.0.5
+        uses: TimSchoenle/actions/actions/common/fetch-head@1fbd338a154d7296a1bf5e18fbd226d6316dce95 # tag=actions-common-fetch-head-v2.1.1
         with:
           sha: ${{ github.event.workflow_run.head_sha }}
 
@@ -110,7 +110,7 @@ jobs:
 
       - name: Commit Patch
         id: commit
-        uses: TimSchoenle/actions/actions/common/commit-patch@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-commit-patch-v3.1.4
+        uses: TimSchoenle/actions/actions/common/commit-patch@77cf5435d9a0ff5b96866d06fc6344783b67c725 # tag=actions-common-commit-patch-v3.2.0
         with:
           token: ${{ steps.generate_token.outputs.token }}
           run_id: ${{ github.event.workflow_run.id }}
