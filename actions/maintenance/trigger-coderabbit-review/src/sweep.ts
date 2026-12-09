@@ -41,6 +41,8 @@ export interface SweepOptions {
 /** Why the sweep left a pull request alone. */
 export type SweepSkipReason =
   | SkipReason
+  /** GitHub listed it without its author or a repository, so the skip rules cannot be applied. */
+  | 'incomplete-data'
   /** CodeRabbit has no rate-limit notice standing on it. */
   | 'not-rate-limited'
   /** The cooldown has not ended yet. */
@@ -87,6 +89,10 @@ async function classify(
         ? { number, retried: false, skipReason }
         : { availableAt, number, retried: false, skipReason },
   });
+  if (pullRequest.incomplete) {
+    return skip('incomplete-data');
+  }
+
   const skipReason = skipReasonFor(pullRequest, options);
 
   if (skipReason !== undefined) {

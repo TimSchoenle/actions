@@ -226,7 +226,8 @@ settled, and the pull request left alone, once CodeRabbit submitted a review or 
 other rule applies as for a single pull request, so a pending retry is not posted twice and drafts, forks and bots
 are skipped before their comments are read. `max_retries`, 1 by default, caps the posts per run, those whose cooldown
 ended first going first: CodeRabbit usually frees one review at a time, and every extra post earns another
-rate-limit reply. A notice whose cooldown the action cannot read is reported as a warning and not retried.
+rate-limit reply. A notice whose cooldown the action cannot read is reported as a warning and not retried, and so is
+a pull request GitHub lists without its author or head repository; neither stops the rest of the sweep.
 
 Each run costs one REST call for the token check, one for the list of pull requests (and one for the default branch
 when `base_branch` is empty), and one GraphQL query per pull request that passes the skip rules.

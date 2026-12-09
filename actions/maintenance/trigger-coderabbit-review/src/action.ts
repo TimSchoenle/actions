@@ -8,7 +8,7 @@ import { parseCommand, parseLogins, triggerReview } from './trigger.js';
 import { readEventPayload, resolveWorkflowRun } from './workflow-run.js';
 
 import type { TriggerApi } from './github-api.js';
-import type { SweepOptions, SweepSkipReason } from './sweep.js';
+import type { SweepEntry, SweepOptions, SweepSkipReason } from './sweep.js';
 import type { SkipReason } from './trigger.js';
 import type { WorkflowRunSkipReason } from './workflow-run.js';
 import type { PullRequestCoordinates } from 'actions-util';
@@ -31,6 +31,7 @@ const SKIP_MESSAGES: Record<SkipReason | WorkflowRunSkipReason, string> = {
 /** Why the retry sweep left a pull request alone, beyond the single-pull-request reasons. */
 const SWEEP_SKIP_MESSAGES: Record<Exclude<SweepSkipReason, SkipReason>, string> = {
   'cooling-down': 'the CodeRabbit cooldown has not ended',
+  'incomplete-data': 'GitHub listed it without its author or a repository, so the skip rules cannot be applied',
   'not-rate-limited': 'CodeRabbit has no rate-limit notice standing on it',
   'retry-limit': 'max_retries pull requests whose cooldown ended earlier were asked first',
   'unknown-cooldown': 'the CodeRabbit rate-limit notice names no cooldown this action can read',
@@ -109,6 +110,25 @@ function reportSkip(target: string, reason: SkipReason | WorkflowRunSkipReason):
   setOutput(ActionOutput.retried_pull_requests, '[]');
 }
 
+/** Logs why the sweep left a pull request alone, as a warning where someone has to look. */
+function reportSweepSkip(target: string, entry: Extract<SweepEntry, { retried: false }>): void {
+  const message =
+    entry.skipReason in SWEEP_SKIP_MESSAGES
+      ? SWEEP_SKIP_MESSAGES[entry.skipReason as keyof typeof SWEEP_SKIP_MESSAGES]
+      : SKIP_MESSAGES[entry.skipReason as SkipReason];
+  const until = entry.availableAt === undefined ? '' : ` (until ${entry.availableAt})`;
+
+  core.info(`Skipping ${target}: ${message}${until}.`);
+  if (entry.skipReason === 'incomplete-data') {
+    core.warning(`${target}: GitHub listed it without its author or a repository; it is not retried.`);
+  }
+  if (entry.skipReason === 'unknown-cooldown') {
+    core.warning(
+      `${target}: CodeRabbit's rate-limit notice names no cooldown this action can read; it is not retried.`,
+    );
+  }
+}
+
 /** Runs the retry sweep and publishes its outcome. */
 async function runSweep(api: TriggerApi, options: SweepOptions): Promise<void> {
   const { actor, baseBranch, entries } = await sweepRateLimited(api, options);
@@ -123,18 +143,7 @@ async function runSweep(api: TriggerApi, options: SweepOptions): Promise<void> {
     const target = `${owner}/${repo}#${entry.number}`;
 
     if (!entry.retried) {
-      const message =
-        entry.skipReason in SWEEP_SKIP_MESSAGES
-          ? SWEEP_SKIP_MESSAGES[entry.skipReason as keyof typeof SWEEP_SKIP_MESSAGES]
-          : SKIP_MESSAGES[entry.skipReason as SkipReason];
-      const until = entry.availableAt === undefined ? '' : ` (until ${entry.availableAt})`;
-
-      core.info(`Skipping ${target}: ${message}${until}.`);
-      if (entry.skipReason === 'unknown-cooldown') {
-        core.warning(
-          `${target}: CodeRabbit's rate-limit notice names no cooldown this action can read; it is not retried.`,
-        );
-      }
+      reportSweepSkip(target, entry);
       continue;
     }
 

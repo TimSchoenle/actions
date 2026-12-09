@@ -161,6 +161,20 @@ describe('sweepRateLimited', () => {
     expect(api.getReviewActivity).not.toHaveBeenCalled();
   });
 
+  it('skips an incomplete entry and still retries the others', async () => {
+    const api = fakeApi([{ incomplete: true, number: 6 }, listed(7)], {
+      7: { comments: [rateLimited(NOTICED_AT)], reviews: [] },
+    });
+
+    const result = await sweepRateLimited(api, options);
+
+    expect(result.entries.map((entry) => [entry.number, entry.retried ? 'retried' : entry.skipReason])).toEqual([
+      [6, 'incomplete-data'],
+      [7, 'retried'],
+    ]);
+    expect(api.getReviewActivity).toHaveBeenCalledTimes(1);
+  });
+
   it('skips a pull request whose retry is still pending', async () => {
     const request: ActivityComment = {
       authorIsBot: false,

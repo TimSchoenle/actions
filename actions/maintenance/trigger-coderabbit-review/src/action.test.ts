@@ -369,6 +369,18 @@ describe('trigger-coderabbit-review action', () => {
       expect(core.setFailed).not.toHaveBeenCalled();
     });
 
+    it('warns about a pull request GitHub listed without its author', async () => {
+      const api = sweepApi();
+      vi.mocked(api.listOpenPullRequests).mockResolvedValue([{ incomplete: true, number: 9 }]);
+
+      await run(api);
+
+      expect(core.warning).toHaveBeenCalledWith(
+        'owner/repo#9: GitHub listed it without its author or a repository; it is not retried.',
+      );
+      expect(core.setFailed).not.toHaveBeenCalled();
+    });
+
     it('posts nothing while the cooldown runs', async () => {
       const api = sweepApi();
 

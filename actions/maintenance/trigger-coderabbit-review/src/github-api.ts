@@ -23,10 +23,14 @@ export interface PullRequestInfo {
   headSha: string;
 }
 
-/** An open pull request as the pull request list reports it. */
-export interface ListedPullRequest extends PullRequestInfo {
-  number: number;
-}
+/**
+ * An open pull request as the pull request list reports it, or only its number when GitHub left out
+ * its author or a repository. Such an entry must never be acted on: the fork and bot checks would
+ * pass by default.
+ */
+export type ListedPullRequest =
+  | (PullRequestInfo & { number: number; incomplete?: never })
+  | { number: number; incomplete: true };
 
 /** The account a token authenticates as. */
 export interface TokenIdentity {
@@ -53,7 +57,7 @@ export interface TriggerApi {
   getPullRequest(coordinates: PullRequestCoordinates): Promise<PullRequestInfo>;
   /** The default branch of the repository. */
   getDefaultBranch(repository: Repository): Promise<string>;
-  /** Every open pull request into `baseBranch`, oldest first. */
+  /** Every open pull request into `baseBranch`, oldest first; an incomplete entry is returned as such, not thrown. */
   listOpenPullRequests(repository: Repository, baseBranch: string): Promise<ListedPullRequest[]>;
   postComment(coordinates: PullRequestCoordinates, body: string): Promise<PostedComment>;
   /** The last {@link ACTIVITY_PAGE_SIZE} comments and reviews of the pull request. */
@@ -137,19 +141,18 @@ interface ApiPullRequest {
 }
 
 /**
- * The trigger fields of a pull request.
- *
- * @throws if GitHub left out the author or a repository.
+ * The trigger fields of a pull request, or `undefined` when GitHub left out the author or a
+ * repository.
  */
-function pullRequestInfo(data: ApiPullRequest, number: number): PullRequestInfo {
+function readPullRequestInfo(data: ApiPullRequest): PullRequestInfo | undefined {
   const headRepoFullName = data.head.repo?.full_name;
   const baseRepoFullName = data.base.repo?.full_name;
 
   // A missing author or head repository must never read as "same repository, human author": the
   // fork and bot checks would pass by default. The head repository is absent only when the fork
-  // was deleted.
+  // was deleted, the author when the account was.
   if (!data.user || !headRepoFullName || !baseRepoFullName) {
-    throw new Error(`Incomplete data for pull request #${number}; refusing to evaluate it.`);
+    return undefined;
   }
 
   return {
@@ -179,8 +182,13 @@ export function createTriggerApi(token: string): TriggerApi {
 
     async getPullRequest({ number, owner, repo }: PullRequestCoordinates): Promise<PullRequestInfo> {
       const { data } = await octokit.rest.pulls.get({ owner, pull_number: number, repo });
+      const info = readPullRequestInfo(data);
 
-      return pullRequestInfo(data, number);
+      if (info === undefined) {
+        throw new Error(`Incomplete data for pull request #${number}; refusing to evaluate it.`);
+      }
+
+      return info;
     },
 
     async getTokenIdentity(): Promise<TokenIdentity | undefined> {
@@ -252,7 +260,13 @@ export function createTriggerApi(token: string): TriggerApi {
         state: 'open',
       });
 
-      return pulls.map((data) => ({ ...pullRequestInfo(data, data.number), number: data.number }));
+      // One incomplete entry is reported on its own rather than failing the list, so it cannot block
+      // the retries of every other pull request.
+      return pulls.map((data): ListedPullRequest => {
+        const info = readPullRequestInfo(data);
+
+        return info === undefined ? { incomplete: true, number: data.number } : { ...info, number: data.number };
+      });
     },
 
     async minimizeComment(nodeId: string): Promise<void> {

@@ -106,7 +106,7 @@ describe('createTriggerApi', () => {
 
       const pulls = await createTriggerApi('token').listOpenPullRequests({ owner: 'owner', repo: 'repo' }, 'main');
 
-      expect(pulls.map((pull) => [pull.number, pull.draft, pull.headSha])).toEqual([
+      expect(pulls.map((pull) => (pull.incomplete ? [] : [pull.number, pull.draft, pull.headSha]))).toEqual([
         [3, false, 'a'.repeat(40)],
         [9, true, 'a'.repeat(40)],
       ]);
@@ -121,12 +121,20 @@ describe('createTriggerApi', () => {
       });
     });
 
-    it('refuses a listed pull request without an author', async () => {
-      octokit.paginate.mockResolvedValue([apiPullRequest({ number: 3, user: null })]);
+    it('returns an entry without an author or head repository as incomplete, keeping the others', async () => {
+      octokit.paginate.mockResolvedValue([
+        apiPullRequest({ number: 3, user: null }),
+        apiPullRequest({ head: { repo: null, sha: 'a'.repeat(40) }, number: 4 }),
+        apiPullRequest({ number: 5 }),
+      ]);
 
-      await expect(
-        createTriggerApi('token').listOpenPullRequests({ owner: 'owner', repo: 'repo' }, 'main'),
-      ).rejects.toThrow('Incomplete data for pull request #3');
+      const pulls = await createTriggerApi('token').listOpenPullRequests({ owner: 'owner', repo: 'repo' }, 'main');
+
+      expect(pulls.map((pull) => [pull.number, pull.incomplete === true])).toEqual([
+        [3, true],
+        [4, true],
+        [5, false],
+      ]);
     });
   });
 
