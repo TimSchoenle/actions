@@ -1,0 +1,4 @@
+target: maintenance/rerun-rate-limited
+e2e:
+  token-permissions:
+    metadata: read
