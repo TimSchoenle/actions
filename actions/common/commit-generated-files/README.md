@@ -48,7 +48,7 @@ jobs:
       actions: read # to list and download the pull_request run's artifacts
       contents: read
     steps:
-      - uses: TimSchoenle/actions/actions/common/commit-generated-files@actions-common-commit-generated-files-v1.4.2 # tag=actions-common-commit-generated-files-v1.4.2
+      - uses: TimSchoenle/actions/actions/common/commit-generated-files@29c5a7ffacf228e45dd0320c9d83ce776fc08123 # tag=actions-common-commit-generated-files-v1.4.2
         with:
           client_id: ${{ vars.BOT_CLIENT_ID }}
           private_key: ${{ secrets.BOT_PRIVATE_KEY }}

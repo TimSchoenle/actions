@@ -56,7 +56,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
 
       - id: format
-        uses: TimSchoenle/actions/actions/rust/auto-format@actions-rust-auto-format-v2.0.9 # tag=actions-rust-auto-format-v2.0.9
+        uses: TimSchoenle/actions/actions/rust/auto-format@29c5a7ffacf228e45dd0320c9d83ce776fc08123 # tag=actions-rust-auto-format-v2.0.9
         with:
           artifact_name: rust-auto-format
 
@@ -83,7 +83,7 @@ jobs:
           private-key: ${{ secrets.BOT_PRIVATE_KEY }}
           permission-contents: write
 
-      - uses: TimSchoenle/actions/actions/common/commit-patch@actions-common-commit-patch-v3.2.4 # tag=actions-common-commit-patch-v3.2.4
+      - uses: TimSchoenle/actions/actions/common/commit-patch@29c5a7ffacf228e45dd0320c9d83ce776fc08123 # tag=actions-common-commit-patch-v3.2.4
         with:
           token: ${{ steps.token.outputs.token }}
           artifact_name: rust-auto-format
