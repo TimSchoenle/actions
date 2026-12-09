@@ -64,7 +64,7 @@ jobs:
       has_changes: ${{ steps.patch.outputs.has_changes }}
     steps:
       - id: patch
-        uses: TimSchoenle/actions/actions/common/find-patch@actions-common-find-patch-v1.2.1 # tag=actions-common-find-patch-v1.2.1
+        uses: TimSchoenle/actions/actions/common/find-patch@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-common-find-patch-v1.2.1
         with:
           run_id: ${{ github.event.workflow_run.id }}
           artifact_name: format-patch

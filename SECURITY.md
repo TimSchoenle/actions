@@ -40,6 +40,7 @@ is not, including older versions of a component whose neighbours have since rele
 | [Common Read YAML](./actions/common/read-yaml) | [actions-common-read-yaml-v3.0.5](https://github.com/TimSchoenle/actions/releases/tag/actions-common-read-yaml-v3.0.5) | :white_check_mark: |
 | [Common Readme Variables](./actions/common/readme-variables) | [actions-common-readme-variables-v2.1.10](https://github.com/TimSchoenle/actions/releases/tag/actions-common-readme-variables-v2.1.10) | :white_check_mark: |
 | [Common Render README](./actions/common/render-readme) | [actions-common-render-readme-v1.1.7](https://github.com/TimSchoenle/actions/releases/tag/actions-common-render-readme-v1.1.7) | :white_check_mark: |
+| [Common Rotate-app-token](./actions/common/rotate-app-token) | [actions-common-rotate-app-token-v1.1.0](https://github.com/TimSchoenle/actions/releases/tag/actions-common-rotate-app-token-v1.1.0) | :white_check_mark: |
 | [Create Branch](./actions/common/create-branch) | [actions-common-create-branch-v2.0.10](https://github.com/TimSchoenle/actions/releases/tag/actions-common-create-branch-v2.0.10) | :white_check_mark: |
 | [Create Pull Request](./actions/common/create-pull-request) | [actions-common-create-pull-request-v1.0.38](https://github.com/TimSchoenle/actions/releases/tag/actions-common-create-pull-request-v1.0.38) | :white_check_mark: |
 | [Delete-Branch](./actions/common/delete-branch) | [actions-common-delete-branch-v2.0.11](https://github.com/TimSchoenle/actions/releases/tag/actions-common-delete-branch-v2.0.11) | :white_check_mark: |
@@ -97,7 +98,7 @@ is not, including older versions of a component whose neighbours have since rele
 | Component | Version | Supported |
 | --- | --- | --- |
 | [Release Build Actions](./actions/release/build-actions) | [actions-release-build-actions-v1.1.7](https://github.com/TimSchoenle/actions/releases/tag/actions-release-build-actions-v1.1.7) | :white_check_mark: |
-| [Release Install Built Actions](./actions/release/install-built-actions) | [actions-release-install-built-actions-v1.2.2](https://github.com/TimSchoenle/actions/releases/tag/actions-release-install-built-actions-v1.2.2) | :white_check_mark: |
+| [Release Install Built Actions](./actions/release/install-built-actions) | [actions-release-install-built-actions-v1.3.0](https://github.com/TimSchoenle/actions/releases/tag/actions-release-install-built-actions-v1.3.0) | :white_check_mark: |
 | [Release Plan Release Please](./actions/release/plan-release-please) | [actions-release-plan-release-please-v1.1.7](https://github.com/TimSchoenle/actions/releases/tag/actions-release-plan-release-please-v1.1.7) | :white_check_mark: |
 | [Release Publish Build Commit](./actions/release/publish-build-commit) | [actions-release-publish-build-commit-v2.0.6](https://github.com/TimSchoenle/actions/releases/tag/actions-release-publish-build-commit-v2.0.6) | :white_check_mark: |
 | [Release Resolve Actions](./actions/release/resolve-actions) | [actions-release-resolve-actions-v1.1.7](https://github.com/TimSchoenle/actions/releases/tag/actions-release-resolve-actions-v1.1.7) | :white_check_mark: |

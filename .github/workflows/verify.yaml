@@ -1155,6 +1155,8 @@ jobs:
       artifact-id: ${{ needs.build.outputs.artifact-id }}
       manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
     secrets:
+      ACTIONS_TEST_BOT2_APP_ID: ${{ secrets.ACTIONS_TEST_BOT2_APP_ID }}
+      ACTIONS_TEST_BOT2_PRIVATE_KEY: ${{ secrets.ACTIONS_TEST_BOT2_PRIVATE_KEY }}
       ACTIONS_TEST_BOT_APP_ID: ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
       ACTIONS_TEST_BOT_PRIVATE_KEY: ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
 

@@ -21,7 +21,7 @@ A action to modify a value in a YAML file while strictly preserving comments and
 # Edits the file in the workspace only. Comments and quoting elsewhere in values.yaml survive.
 # Committing the change is a separate step.
 - id: tag
-  uses: TimSchoenle/actions/actions/common/modify-yaml@actions-common-modify-yaml-v3.0.5 # tag=actions-common-modify-yaml-v3.0.5
+  uses: TimSchoenle/actions/actions/common/modify-yaml@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-common-modify-yaml-v3.0.5
   with:
     file: charts/api/values.yaml
     key: image.tag

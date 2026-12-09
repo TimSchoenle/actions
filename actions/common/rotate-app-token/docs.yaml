@@ -1,0 +1,7 @@
+# What the README cannot learn from action.yaml. `bun run generate-docs` renders it into README.md.
+# The schema and the rules are in scripts/lib/action-docs/docs-file.ts.
+permissions: []
+
+egress:
+  - endpoint: api.github.com:443
+    for: the REST calls that find each installation, mint and revoke its tokens and read their budget

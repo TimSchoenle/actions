@@ -119,6 +119,9 @@ component_management:
     - component_id: common-render-template
       name: common/render-template
       paths: ['actions/common/render-template/**']
+    - component_id: common-rotate-app-token
+      name: common/rotate-app-token
+      paths: ['actions/common/rotate-app-token/**']
     - component_id: common-setup-app-git-identity
       name: common/setup-app-git-identity
       paths: ['actions/common/setup-app-git-identity/**']

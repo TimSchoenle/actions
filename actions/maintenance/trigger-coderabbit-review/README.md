@@ -65,7 +65,7 @@ jobs:
       deployment: false
     permissions: {}
     steps:
-      - uses: TimSchoenle/actions/actions/maintenance/trigger-coderabbit-review@actions-maintenance-trigger-coderabbit-review-v2.1.0 # tag=actions-maintenance-trigger-coderabbit-review-v2.1.0
+      - uses: TimSchoenle/actions/actions/maintenance/trigger-coderabbit-review@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-maintenance-trigger-coderabbit-review-v2.1.0
         with:
           token: ${{ secrets.CODERABBIT_TRIGGER_TOKEN }}
 ```
@@ -110,7 +110,7 @@ jobs:
       deployment: false
     permissions: {}
     steps:
-      - uses: TimSchoenle/actions/actions/maintenance/trigger-coderabbit-review@actions-maintenance-trigger-coderabbit-review-v2.1.0 # tag=actions-maintenance-trigger-coderabbit-review-v2.1.0
+      - uses: TimSchoenle/actions/actions/maintenance/trigger-coderabbit-review@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-maintenance-trigger-coderabbit-review-v2.1.0
         with:
           token: ${{ secrets.CODERABBIT_TRIGGER_TOKEN }}
 ```
@@ -146,7 +146,7 @@ jobs:
       deployment: false
     permissions: {}
     steps:
-      - uses: TimSchoenle/actions/actions/maintenance/trigger-coderabbit-review@actions-maintenance-trigger-coderabbit-review-v2.1.0 # tag=actions-maintenance-trigger-coderabbit-review-v2.1.0
+      - uses: TimSchoenle/actions/actions/maintenance/trigger-coderabbit-review@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-maintenance-trigger-coderabbit-review-v2.1.0
         with:
           token: ${{ secrets.CODERABBIT_TRIGGER_TOKEN }}
           retry_rate_limited: 'true'
@@ -324,5 +324,6 @@ The step fails without posting anything when:
 - Changelog: [CHANGELOG.md](./CHANGELOG.md)
 - End-to-end tests: [`.github/verify/maintenance-trigger-coderabbit-review.yaml`](../../../.github/verify/maintenance-trigger-coderabbit-review.yaml)
 - Called from this repository by:
+  - [`.github/workflows/coderabbit-retry.yml`](../../../.github/workflows/coderabbit-retry.yml)
   - [`.github/workflows/coderabbit-review.yml`](../../../.github/workflows/coderabbit-review.yml)
 <!-- /docs:generated reference -->

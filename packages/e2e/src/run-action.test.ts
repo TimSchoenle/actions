@@ -10,6 +10,18 @@ describe('apiUsageEnv', () => {
     expect(env['NODE_OPTIONS']).toMatch(/^--import=file:\/\/.*\/api-usage-recorder\.mjs$/);
   });
 
+  it('names the action as the source of its requests', () => {
+    const env = apiUsageEnv('node', { GITHUB_API_USAGE_LOG: '/tmp/usage.jsonl' }, `${process.cwd()}/actions/common/x`);
+
+    expect(env['GITHUB_API_USAGE_SOURCE']).toBe('action:actions/common/x');
+  });
+
+  it('names no source when no action directory is given', () => {
+    expect(apiUsageEnv('node', { GITHUB_API_USAGE_LOG: '/tmp/usage.jsonl' })).not.toHaveProperty(
+      'GITHUB_API_USAGE_SOURCE',
+    );
+  });
+
   it('adds nothing when the run does not record usage', () => {
     expect(apiUsageEnv('node', {})).toEqual({});
     expect(apiUsageEnv('node', { GITHUB_API_USAGE_LOG: '' })).toEqual({});

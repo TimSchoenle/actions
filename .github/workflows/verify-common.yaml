@@ -15,6 +15,7 @@
 #   common/prepare-generated-files (.github/verify/common-prepare-generated-files.yaml)
 #   common/render-readme (.github/verify/common-render-readme.yaml)
 #   common/render-template-and-commit (.github/verify/common-render-template-and-commit.yaml)
+#   common/rotate-app-token (.github/verify/common-rotate-app-token.yaml)
 name: Verify Common
 
 on:
@@ -40,6 +41,10 @@ on:
         required: false
         default: ''
     secrets:
+      ACTIONS_TEST_BOT2_APP_ID:
+        required: false
+      ACTIONS_TEST_BOT2_PRIVATE_KEY:
+        required: false
       ACTIONS_TEST_BOT_APP_ID:
         required: false
       ACTIONS_TEST_BOT_PRIVATE_KEY:
@@ -2926,3 +2931,77 @@ jobs:
           token: ${{ steps.setup.outputs.token }}
           repository: ${{ env.TEST_REPO }}
           branch_name: ${{ steps.branch.outputs.branch }}
+
+  rotate-real-apps:
+    name: 'Common Rotate-app-token: Rotate Between The Test Apps'
+    if: ${{ contains(fromJSON(inputs.targets), 'common/rotate-app-token') }}
+    environment:
+      name: ci-e2e
+      deployment: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read # to fetch code
+    env:
+      TEST_REPO: TimSchoenle/actions-testing
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            *.actions.githubusercontent.com:443
+            *.blob.core.windows.net:443
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Installs the bundles the build job built from this commit; dist/ is not committed.
+      - name: Install Built Actions
+        uses: TimSchoenle/actions/actions/release/install-built-actions@1fbd338a154d7296a1bf5e18fbd226d6316dce95 # tag=actions-release-install-built-actions-v1.2.1
+        with:
+          artifact-id: ${{ inputs.artifact-id }}
+          expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
+
+      - name: Run Test (Two Apps)
+        id: rotate
+        uses: ./actions/common/rotate-app-token # zizmor: ignore[self-repository] -- actionlint rejects the $/ syntax as an action without a ref.
+        with:
+          app_ids: |
+            ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
+            ${{ secrets.ACTIONS_TEST_BOT2_APP_ID }}
+          private_keys: |
+            ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
+            ${{ secrets.ACTIONS_TEST_BOT2_PRIVATE_KEY }}
+          owner: TimSchoenle
+          repositories: actions-testing
+          permissions: |
+            metadata: read
+
+      - name: Assert Chosen Token
+        shell: bash
+        env:
+          TOKEN: ${{ steps.rotate.outputs.token }}
+          APP_SLUG: ${{ steps.rotate.outputs.app_slug }}
+          INSTALLATION_ID: ${{ steps.rotate.outputs.installation_id }}
+          REMAINING: ${{ steps.rotate.outputs.remaining }}
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$1"; exit 1; }
+
+          [ -n "$TOKEN" ] || fail "no token was output"
+          [[ "$APP_SLUG" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || fail "app_slug '$APP_SLUG' is not an App slug"
+          [[ "$INSTALLATION_ID" =~ ^[1-9][0-9]*$ ]] || fail "installation_id '$INSTALLATION_ID' is not an id"
+          [[ "$REMAINING" =~ ^[0-9]+$ ]] || fail "remaining '$REMAINING' is not a count"
+
+          name="$(curl -fsS --max-time 30 \
+            -H "Authorization: Bearer $TOKEN" \
+            -H 'Accept: application/vnd.github+json' \
+            "https://api.github.com/repos/$TEST_REPO" | jq -r '.full_name')" || fail "the chosen token cannot read $TEST_REPO"
+          [ "$name" = "$TEST_REPO" ] || fail "the chosen token read '$name', not $TEST_REPO"
+
+          echo "✅ ${APP_SLUG}[bot] was chosen with $REMAINING requests left, and its token reads $TEST_REPO"
