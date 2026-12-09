@@ -324,5 +324,6 @@ The step fails without posting anything when:
 - Changelog: [CHANGELOG.md](./CHANGELOG.md)
 - End-to-end tests: [`.github/verify/maintenance-trigger-coderabbit-review.yaml`](../../../.github/verify/maintenance-trigger-coderabbit-review.yaml)
 - Called from this repository by:
+  - [`.github/workflows/coderabbit-retry.yml`](../../../.github/workflows/coderabbit-retry.yml)
   - [`.github/workflows/coderabbit-review.yml`](../../../.github/workflows/coderabbit-review.yml)
 <!-- /docs:generated reference -->
