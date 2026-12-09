@@ -32,9 +32,9 @@ export const PINNED = {
   // The build and install steps run released versions, not this checkout's: the code that decides
   // which bundles a verdict runs must not come from the change under test.
   buildActions:
-    'TimSchoenle/actions/actions/release/build-actions@1fbd338a154d7296a1bf5e18fbd226d6316dce95 # tag=actions-release-build-actions-v1.1.6',
+    'TimSchoenle/actions/actions/release/build-actions@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-release-build-actions-v1.1.8',
   installBuiltActions:
-    'TimSchoenle/actions/actions/release/install-built-actions@1fbd338a154d7296a1bf5e18fbd226d6316dce95 # tag=actions-release-install-built-actions-v1.2.1',
+    'TimSchoenle/actions/actions/release/install-built-actions@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-release-install-built-actions-v1.3.1',
 } as const;
 
 /** A key of {@link PINNED}. */

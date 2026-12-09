@@ -82,7 +82,7 @@ jobs:
 
       - name: Create Test Branch
         id: branch
-        uses: TimSchoenle/actions/actions/common/create-branch@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-create-branch-v2.0.9
+        uses: TimSchoenle/actions/actions/common/create-branch@007ae8a761c2009c3489bad6ea20baf7df2c3906 # tag=actions-common-create-branch-v2.0.12
         with:
           token: ${{ steps.setup.outputs.token }}
           repository: ${{ env.TEST_REPO }}
@@ -285,7 +285,7 @@ jobs:
 
       - name: Cleanup Branch
         if: always()
-        uses: TimSchoenle/actions/actions/common/delete-branch@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-delete-branch-v2.0.10
+        uses: TimSchoenle/actions/actions/common/delete-branch@007ae8a761c2009c3489bad6ea20baf7df2c3906 # tag=actions-common-delete-branch-v2.0.13
         with:
           token: ${{ steps.setup.outputs.token }}
           repository: ${{ env.TEST_REPO }}

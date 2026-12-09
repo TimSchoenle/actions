@@ -51,7 +51,7 @@ jobs:
           permission-metadata: read
 
       - name: Rerun Rate-limited Jobs
-        uses: TimSchoenle/actions/actions/maintenance/rerun-rate-limited@e80a81c54f5c21c5cf99f48c494d42967389aa90 # tag=actions-maintenance-rerun-rate-limited-v1.1.0
+        uses: TimSchoenle/actions/actions/maintenance/rerun-rate-limited@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-maintenance-rerun-rate-limited-v1.1.2
         with:
           token: ${{ github.token }}
           workflow: verify.yaml
