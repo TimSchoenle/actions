@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.11](https://github.com/TimSchoenle/actions/compare/src-actions-security-jactionlint-v1.1.10...src-actions-security-jactionlint-v1.1.11) (2026-12-09)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2432](https://github.com/TimSchoenle/actions/issues/2432)) ([92f32ae](https://github.com/TimSchoenle/actions/commit/92f32ae08bb29eadfa44eb686c32e2a8bb31ec4e))
+
 ## [1.1.10](https://github.com/TimSchoenle/actions/compare/src-actions-security-jactionlint-v1.1.9...src-actions-security-jactionlint-v1.1.10) (2026-12-09)
 
 

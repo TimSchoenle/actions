@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.39](https://github.com/TimSchoenle/actions/compare/src-actions-common-create-pull-request-v1.0.38...src-actions-common-create-pull-request-v1.0.39) (2026-12-09)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2432](https://github.com/TimSchoenle/actions/issues/2432)) ([92f32ae](https://github.com/TimSchoenle/actions/commit/92f32ae08bb29eadfa44eb686c32e2a8bb31ec4e))
+
 ## [1.0.38](https://github.com/TimSchoenle/actions/compare/src-actions-common-create-pull-request-v1.0.37...src-actions-common-create-pull-request-v1.0.38) (2026-12-09)
 
 

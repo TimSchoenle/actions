@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.2.4](https://github.com/TimSchoenle/actions/compare/src-actions-common-commit-patch-v3.2.3...src-actions-common-commit-patch-v3.2.4) (2026-12-09)
+
+
+### Bug Fixes
+
+* **commit-patch:** retry artifact downloads the service does not list yet ([#2438](https://github.com/TimSchoenle/actions/issues/2438)) ([63e5f60](https://github.com/TimSchoenle/actions/commit/63e5f60bdbd88176bf835891eb9299ed1c49f64f))
+
 ## [3.2.3](https://github.com/TimSchoenle/actions/compare/src-actions-common-commit-patch-v3.2.2...src-actions-common-commit-patch-v3.2.3) (2026-12-09)
 
 
