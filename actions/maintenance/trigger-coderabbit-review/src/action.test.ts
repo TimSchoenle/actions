@@ -37,6 +37,7 @@ const defaultInputs: Inputs = {
   max_retries: '1',
   pr_url: 'https://github.com/owner/repo/pull/7',
   reject_forks: 'true',
+  required_workflows: '',
   retry_rate_limited: 'false',
   skip_authors: '',
   skip_bots: 'true',
@@ -71,6 +72,7 @@ function fakeApi(pullRequest: PullRequestInfo = openPullRequest): TriggerApi {
     listOpenPullRequests: vi.fn(async () => []),
     getReviewActivity: vi.fn(async () => ({ comments: [], reviews: [] })),
     getTokenIdentity: vi.fn(async () => ({ login: 'owner-user', type: 'User' })),
+    hasSuccessfulWorkflowRun: vi.fn(async () => true),
     minimizeComment: vi.fn(async () => undefined),
     postComment: vi.fn(async () => ({ id: 1, url: 'https://github.com/owner/repo/pull/7#issuecomment-1' })),
   };
@@ -466,6 +468,46 @@ describe('trigger-coderabbit-review action', () => {
       );
       expect(core.info).toHaveBeenCalledWith(
         'Checked 2 open pull request(s) into or stacked on "main" as "owner-user".',
+      );
+    });
+
+    it('passes required_workflows one per line and logs a stacked pull request held back by them', async () => {
+      const api = fakeApi();
+      vi.mocked(api.listOpenPullRequests).mockResolvedValue([
+        { ...openPullRequest, headRef: 'feat-a', number: 5 },
+        { ...openPullRequest, baseRef: 'feat-a', headRef: 'feat-b', headSha: 'b'.repeat(40), number: 6 },
+      ]);
+      vi.mocked(api.getReviewActivity).mockImplementation(async ({ number }) => ({
+        comments: [],
+        reviews:
+          number === 5
+            ? [
+                {
+                  authorIsBot: true,
+                  authorLogin: 'coderabbitai',
+                  body: 'Review',
+                  commitSha: 'a'.repeat(40),
+                  submittedAt: 'x',
+                },
+              ]
+            : [],
+      }));
+      vi.mocked(api.hasSuccessfulWorkflowRun).mockResolvedValue(false);
+      setInputs({
+        pr_url: '',
+        required_workflows: 'Auto Format\n\n  Update Files, nightly \n',
+        retry_rate_limited: 'true',
+      });
+
+      await run(api);
+
+      expect(api.hasSuccessfulWorkflowRun).toHaveBeenCalledWith({ owner: 'owner', repo: 'repo' }, 'b'.repeat(40), [
+        'Auto Format',
+        'Update Files, nightly',
+      ]);
+      expect(api.postComment).not.toHaveBeenCalled();
+      expect(core.info).toHaveBeenCalledWith(
+        'Skipping owner/repo#6: none of required_workflows has succeeded on its head yet.',
       );
     });
 

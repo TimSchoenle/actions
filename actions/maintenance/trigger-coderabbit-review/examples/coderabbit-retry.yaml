@@ -30,3 +30,6 @@ jobs:
         with:
           token: ${{ secrets.CODERABBIT_TRIGGER_TOKEN }}
           retry_rate_limited: 'true'
+          # The workflows the review job's workflow_run trigger follows: a stacked pull request gets
+          # its first request from the sweep only after one of them succeeded on its head.
+          required_workflows: Generate

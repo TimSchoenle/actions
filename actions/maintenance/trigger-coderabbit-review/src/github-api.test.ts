@@ -8,6 +8,7 @@ vi.mock('actions-util/octokit');
 interface OctokitMock {
   graphql: ReturnType<typeof vi.fn>;
   paginate: ReturnType<typeof vi.fn>;
+  request: ReturnType<typeof vi.fn>;
   rest: {
     issues: { createComment: ReturnType<typeof vi.fn> };
     pulls: { get: ReturnType<typeof vi.fn>; list: ReturnType<typeof vi.fn> };
@@ -20,6 +21,7 @@ function mockOctokit(): OctokitMock {
   const octokit: OctokitMock = {
     graphql: vi.fn(),
     paginate: vi.fn(),
+    request: vi.fn(),
     rest: {
       issues: { createComment: vi.fn() },
       pulls: { get: vi.fn(), list: vi.fn() },
@@ -291,6 +293,45 @@ describe('createTriggerApi', () => {
         );
       },
     );
+  });
+
+  describe('hasSuccessfulWorkflowRun', () => {
+    const head = 'a'.repeat(40);
+    const repository = { owner: 'owner', repo: 'repo' };
+    const runs = (...workflowRuns: Record<string, unknown>[]) => ({ data: { workflow_runs: workflowRuns } });
+
+    it('asks only for successful pull_request runs on the head', async () => {
+      const octokit = mockOctokit();
+      octokit.request.mockResolvedValue(runs({ conclusion: 'success', head_sha: head, name: 'Generate' }));
+
+      await expect(createTriggerApi('token').hasSuccessfulWorkflowRun(repository, head, ['Generate'])).resolves.toBe(
+        true,
+      );
+      expect(octokit.request).toHaveBeenCalledWith('GET /repos/{owner}/{repo}/actions/runs', {
+        event: 'pull_request',
+        head_sha: head,
+        owner: 'owner',
+        per_page: 100,
+        repo: 'repo',
+        status: 'success',
+      });
+    });
+
+    it('ignores runs of other workflows, of other commits and without success', async () => {
+      const octokit = mockOctokit();
+      octokit.request.mockResolvedValue(
+        runs(
+          { conclusion: 'success', head_sha: head, name: 'CodeQL' },
+          { conclusion: 'success', head_sha: 'b'.repeat(40), name: 'Generate' },
+          { conclusion: 'failure', head_sha: head, name: 'Generate' },
+          { conclusion: 'success', head_sha: head, name: null },
+        ),
+      );
+
+      await expect(createTriggerApi('token').hasSuccessfulWorkflowRun(repository, head, ['Generate'])).resolves.toBe(
+        false,
+      );
+    });
   });
 
   describe('minimizeComment', () => {
