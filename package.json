@@ -68,7 +68,7 @@
     "action-graph": "workspace:*",
     "actions-util": "workspace:*",
     "chalk": "6",
-    "inquirer": "14.3.2",
+    "inquirer": "15.0.0",
     "openpgp": "6.3.3"
   },
   "workspaces": [
