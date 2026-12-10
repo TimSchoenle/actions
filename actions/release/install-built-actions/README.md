@@ -164,7 +164,7 @@ A job that runs `step-security/harden-runner` with `egress-policy: block` has to
 - End-to-end tests: [`.github/verify/release-install-built-actions.yaml`](../../../.github/verify/release-install-built-actions.yaml)
 
 <details>
-<summary>Called from 17 files in this repository</summary>
+<summary>Called from 18 files in this repository</summary>
 
 - [`.github/verify/common-commit-patch.yaml`](../../../.github/verify/common-commit-patch.yaml)
 - [`.github/verify/common-download-release-asset.yaml`](../../../.github/verify/common-download-release-asset.yaml)
@@ -181,6 +181,7 @@ A job that runs `step-security/harden-runner` with `egress-policy: block` has to
 - [`.github/verify/rust-auto-format.yaml`](../../../.github/verify/rust-auto-format.yaml)
 - [`.github/verify/security-codeql.yaml`](../../../.github/verify/security-codeql.yaml)
 - [`.github/verify/security-zizmor.yaml`](../../../.github/verify/security-zizmor.yaml)
+- [`.github/verify/terrace-release-contract.yaml`](../../../.github/verify/terrace-release-contract.yaml)
 - [`.github/verify/terrace-setup.yaml`](../../../.github/verify/terrace-setup.yaml)
 - [`.github/workflows/release.yml`](../../../.github/workflows/release.yml)
 

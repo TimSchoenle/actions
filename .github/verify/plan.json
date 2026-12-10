@@ -1606,16 +1606,26 @@
       "shard": "verify-terrace",
       "e2eGroup": null,
       "inputs": [
+        ".bun-version",
         ".github/testdata/terrace-image",
         ".github/verify/terrace-release-contract.yaml",
-        "actions/terrace/release-contract"
+        "actions/terrace/release-contract",
+        "bun.lock",
+        "packages/action-graph",
+        "packages/ts-util",
+        "scripts/build-action.ts",
+        "scripts/lib/action-sources.ts",
+        "scripts/lib/shared-sources.ts",
+        "scripts/lib/sys.ts",
+        "scripts/lib/utils.ts",
+        "tsconfig.json"
       ],
-      "buildDirs": [],
-      "install": false,
+      "buildDirs": ["actions/terrace/release-contract/helper"],
+      "install": true,
       "pullRequestBranches": null,
       "pushBranches": ["feature/terrace/release-contract"],
       "schedule": false,
-      "jobsSha256": "0dd4a6b6345611b5cbcb0c58a05d21c653bab494dd3cb7223eaac9274252e993"
+      "jobsSha256": "d4aeff631f507c1282b6eed46054825780e416d2cf557e1920fa866660c490c9"
     },
     {
       "id": "terrace/setup",

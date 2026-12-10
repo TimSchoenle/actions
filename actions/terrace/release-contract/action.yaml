@@ -89,72 +89,37 @@ outputs:
     value: ${{ steps.setup.outputs.version }}
   contract:
     description: 'Absolute path of the document that was verified, attached and published.'
-    value: ${{ steps.document.outputs.contract }}
+    value: ${{ steps.check.outputs.contract }}
   contract_sha256:
     description: 'SHA-256 of that document, in hex.'
-    value: ${{ steps.document.outputs.sha256 }}
+    value: ${{ steps.check.outputs.contract_sha256 }}
   referrers:
     description: 'JSON object mapping each line of images to the digest of the referrer that carries the document.'
-    value: ${{ steps.attach.outputs.referrers }}
+    value: ${{ steps.release.outputs.referrers }}
 
 runs:
   using: 'composite'
   steps:
-    # Refuse a combination that cannot work before anything is installed, so a misconfigured job
-    # fails in seconds and says why.
-    - name: Check inputs
+    # Validates every input and settles the one document before anything is installed, so a
+    # misconfigured job, or build legs that disagree on the document, fail in seconds and say why.
+    - name: Check inputs and settle the document
+      id: check
       shell: bash
+      working-directory: ${{ inputs.working_directory }}
       env:
-        IMAGES: ${{ inputs.images }}
-        CONTRACT: ${{ inputs.contract }}
-        CONTRACTS: ${{ inputs.contracts }}
-        TIER: ${{ inputs.tier }}
-        SIGN: ${{ inputs.sign }}
-        RECURSIVE: ${{ inputs.recursive }}
-        RELEASE_TAG: ${{ inputs.release_tag }}
-        ASSET_NAME: ${{ inputs.asset_name }}
-        RETRIES: ${{ inputs.retries }}
-        OCI_LAYOUT: ${{ inputs.oci_layout }}
-      run: |
-        set -euo pipefail
-
-        fail() { echo "::error::$1"; exit 1; }
-        for flag in SIGN RECURSIVE OCI_LAYOUT; do
-          case "${!flag}" in true | false) ;; *) fail "${flag,,} must be true or false, not '${!flag}'";; esac
-        done
-        case "$TIER" in 1 | 2 | 3) ;; *) fail "tier must be 1, 2 or 3, not '$TIER'";; esac
-        [[ "$RETRIES" =~ ^[1-9][0-9]?$ ]] || fail "retries must be a whole number from 1 to 99, not '$RETRIES'"
-        [[ "$ASSET_NAME" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || fail "asset_name must be a plain file name, not '$ASSET_NAME'"
-
-        if [[ -n "$CONTRACT" && -n "$CONTRACTS" ]] || [[ -z "$CONTRACT" && -z "$CONTRACTS" ]]; then
-          fail "set exactly one of contract and contracts"
-        fi
-        if [[ "$OCI_LAYOUT" == true ]]; then
-          [[ "$SIGN" == false ]] || fail "an OCI layout carries no signature: set sign to false"
-          [[ -z "$RELEASE_TAG" ]] || fail "an OCI layout belongs to no release: drop release_tag"
-        fi
-
-        count=0
-        declare -A seen=()
-        while IFS= read -r line; do
-          line="${line#"${line%%[![:space:]]*}"}"
-          line="${line%"${line##*[![:space:]]}"}"
-          [[ -n "$line" ]] || continue
-          [[ "$line" =~ ^[^@[:space:]]+@sha256:[0-9a-f]{64}$ ]] \
-            || fail "'$line' is not pinned as REFERENCE@sha256:DIGEST"
-          if [[ "$OCI_LAYOUT" == false ]]; then
-            repository="${line%@*}"
-            host="${repository%%/*}"
-            if [[ "$repository" != */* || ( "$host" != *.* && "$host" != *:* && "$host" != localhost ) ]]; then
-              fail "'$line' names no registry host; write docker.io/${repository} for Docker Hub"
-            fi
-            [[ "${repository##*/}" != *:* ]] || fail "'$line' carries a tag as well as a digest; pin by digest alone"
-          fi
-          [[ -z "${seen[$line]:-}" ]] || fail "'$line' is listed twice"
-          seen[$line]=1
-          count=$((count + 1))
-        done <<< "$IMAGES"
-        (( count > 0 )) || fail "images lists no image"
+        INPUT_PHASE: check
+        INPUT_IMAGES: ${{ inputs.images }}
+        INPUT_CONTRACT: ${{ inputs.contract }}
+        INPUT_CONTRACTS: ${{ inputs.contracts }}
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_TIER: ${{ inputs.tier }}
+        INPUT_SIGN: ${{ inputs.sign }}
+        INPUT_RECURSIVE: ${{ inputs.recursive }}
+        INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
+        INPUT_ASSET_NAME: ${{ inputs.asset_name }}
+        INPUT_RETRIES: ${{ inputs.retries }}
+        INPUT_OCI_LAYOUT: ${{ inputs.oci_layout }}
+      run: node "$GITHUB_ACTION_PATH/helper/dist/index.js"
 
     - name: Install terrace-contract
       id: setup
@@ -165,324 +130,27 @@ runs:
         oras: 'true'
         github_token: ${{ inputs.github_token }}
 
-    # One document, whatever the number of build legs: every leg compiles the same source tree with the
-    # same arguments, so copies that differ by a byte mean a leg built something else, and which one
-    # would be attached is a choice the step refuses to make.
-    - name: Settle the document
-      id: document
+    # Conforms the document, verifies every image before anything is written to any registry,
+    # attaches and reads each referrer back by digest, signs images before referrers and publishes
+    # on the release. The document is re-hashed first, so the bytes released are the bytes checked.
+    - name: Release the contract
+      id: release
       shell: bash
       working-directory: ${{ inputs.working_directory }}
       env:
-        CONTRACT: ${{ inputs.contract }}
-        CONTRACTS: ${{ inputs.contracts }}
-        TIER: ${{ inputs.tier }}
-      run: |
-        set -euo pipefail
-
-        if [[ -n "$CONTRACT" ]]; then
-          [[ -f "$CONTRACT" ]] || { echo "::error::contract '$CONTRACT' does not exist"; exit 1; }
-          document="$CONTRACT"
-        else
-          [[ -d "$CONTRACTS" ]] || { echo "::error::contracts '$CONTRACTS' is not a directory"; exit 1; }
-          mapfile -t copies < <(find "$CONTRACTS" -mindepth 2 -maxdepth 2 -type f -name contract.json | LC_ALL=C sort)
-          (( ${#copies[@]} > 0 )) || { echo "::error::no $CONTRACTS/*/contract.json: no build leg uploaded a contract"; exit 1; }
-          document="${copies[0]}"
-          for copy in "${copies[@]:1}"; do
-            if ! cmp -s "$document" "$copy"; then
-              echo "::error::$document and $copy differ: the build legs of one release disagree on the document"
-              diff -u "$document" "$copy" || true
-              exit 1
-            fi
-          done
-          echo "${#copies[@]} build legs produced the same document."
-        fi
-
-        [[ -s "$document" ]] || { echo "::error::$document is empty"; exit 1; }
-        terrace-contract conform --tier "$TIER" "$document"
-
-        absolute="$(realpath "$document")"
-        sha256="$(sha256sum "$absolute" | cut -d' ' -f1)"
-        echo "contract=${absolute}" >> "$GITHUB_OUTPUT"
-        echo "sha256=${sha256}" >> "$GITHUB_OUTPUT"
-
-    # Every image is checked before anything is written to any registry: the labels on every platform,
-    # and the file at path inside each one, byte for byte. A referrer left by an earlier run of the
-    # same release is checked too, and one holding other bytes fails here.
-    - name: Verify the images
-      shell: bash
-      working-directory: ${{ inputs.working_directory }}
-      env:
-        IMAGES: ${{ inputs.images }}
-        CONTRACT: ${{ steps.document.outputs.contract }}
-        CONTRACT_PATH: ${{ inputs.path }}
-        OCI_LAYOUT: ${{ inputs.oci_layout }}
-        RETRIES: ${{ inputs.retries }}
-      run: |
-        set -euo pipefail
-
-        # Only an error is retried. terrace-contract exits 1 when the image is readable and wrong, which
-        # no retry changes, and 2 when it could not answer, which a flaky registry can cause.
-        verify() {
-          local attempt=1 status
-          while :; do
-            status=0
-            terrace-contract image verify "$@" || status=$?
-            if (( status != 2 || attempt >= RETRIES )); then return "$status"; fi
-            echo "::warning::attempt ${attempt}/${RETRIES} could not read the image; retrying"
-            sleep $((attempt * 5))
-            attempt=$((attempt + 1))
-          done
-        }
-
-        layout=()
-        [[ "$OCI_LAYOUT" == true ]] && layout=(--oci-layout)
-
-        failed=0
-        while IFS= read -r image; do
-          image="${image//[[:space:]]/}"
-          [[ -n "$image" ]] || continue
-          echo "::group::${image}"
-          if ! verify "${layout[@]}" --image "$image" --path "$CONTRACT_PATH" "$CONTRACT"; then
-            echo "::error::${image} does not publish the document"
-            failed=1
-          fi
-          echo "::endgroup::"
-        done <<< "$IMAGES"
-        exit "$failed"
-
-    # `image attach` is idempotent: a referrer already holding these bytes is reused, one holding others
-    # is refused, and only a digest with none gets a new one. What it printed is then fetched by that
-    # digest, which every registry serves consistently, rather than looked up through the referrers
-    # index, which Docker Hub updates eventually: a lookup right after the attach can answer with
-    # nothing and so check nothing.
-    - name: Attach the document and read it back
-      id: attach
-      shell: bash
-      working-directory: ${{ inputs.working_directory }}
-      env:
-        IMAGES: ${{ inputs.images }}
-        CONTRACT: ${{ steps.document.outputs.contract }}
-        OCI_LAYOUT: ${{ inputs.oci_layout }}
-        RETRIES: ${{ inputs.retries }}
-      run: |
-        set -euo pipefail
-
-        retry() {
-          local attempt=1
-          until "$@"; do
-            if (( attempt >= RETRIES )); then return 1; fi
-            echo "::warning::attempt ${attempt}/${RETRIES} failed: ${1} ${2:-}; retrying" >&2
-            sleep $((attempt * 5))
-            attempt=$((attempt + 1))
-          done
-        }
-
-        layout=()
-        [[ "$OCI_LAYOUT" == true ]] && layout=(--oci-layout)
-        # The oras terrace-contract itself runs, so the read-back goes through the same client.
-        oras="${ORAS_BIN:-oras}"
-        work="$(mktemp -d)"
-        trap 'rm -rf "$work"' EXIT
-
-        referrers='{}'
-        while IFS= read -r image; do
-          image="${image//[[:space:]]/}"
-          [[ -n "$image" ]] || continue
-          repository="${image%@*}"
-          subject="${image##*@}"
-
-          referrer="$(retry terrace-contract image attach "${layout[@]}" --image "$image" "$CONTRACT")"
-          if [[ ! "$referrer" =~ ^sha256:[0-9a-f]{64}$ ]]; then
-            echo "::error::attaching to ${image} printed '${referrer}', not a referrer digest; nothing is signed"
-            exit 1
-          fi
-
-          retry "$oras" manifest fetch "${layout[@]}" "${repository}@${referrer}" > "$work/manifest.json"
-          artifact_type="$(jq -r '.artifactType // .config.mediaType // ""' "$work/manifest.json")"
-          bound_to="$(jq -r '.subject.digest // ""' "$work/manifest.json")"
-          layers="$(jq -r '.layers | length' "$work/manifest.json")"
-          layer="$(jq -r '.layers[0].digest // ""' "$work/manifest.json")"
-          if [[ "$artifact_type" != application/vnd.terrace.config-schema.v1+json ]]; then
-            echo "::error::${repository}@${referrer} has artifact type '${artifact_type}', not a configuration contract"
-            exit 1
-          fi
-          if [[ "$bound_to" != "$subject" ]]; then
-            echo "::error::${repository}@${referrer} is attached to '${bound_to}', not to ${subject}"
-            exit 1
-          fi
-          if [[ "$layers" != 1 ]]; then
-            echo "::error::${repository}@${referrer} has ${layers} layers, not the one document"
-            exit 1
-          fi
-          retry "$oras" blob fetch "${layout[@]}" --output "$work/attached.json" "${repository}@${layer}"
-          if ! cmp -s "$work/attached.json" "$CONTRACT"; then
-            echo "::error::the referrer ${repository}@${referrer} does not hold the document byte for byte"
-            exit 1
-          fi
-
-          echo "${image}: ${referrer}"
-          referrers="$(jq -c --arg image "$image" --arg referrer "$referrer" '. + {($image): $referrer}' <<< "$referrers")"
-        done <<< "$IMAGES"
-
-        echo "referrers=${referrers}" >> "$GITHUB_OUTPUT"
-
-    # One token for every signature, minted with retries: each cosign call would otherwise ask for its
-    # own, and a single failed request would fail the release after some of it was already signed.
-    - name: Mint the signing token
-      if: ${{ inputs.sign == 'true' }}
-      shell: bash
-      env:
-        RETRIES: ${{ inputs.retries }}
-      run: |
-        set -euo pipefail
-
-        if [[ -z "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" || -z "${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}" ]]; then
-          echo "::error::sign needs the job permission id-token: write"
-          exit 1
-        fi
-        umask 077
-        file="${RUNNER_TEMP}/terrace-release-contract-oidc"
-        for attempt in $(seq 1 "$RETRIES"); do
-          if token="$(curl -fsS -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
-                        "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sigstore" | jq -er '.value')" && [[ -n "$token" ]]; then
-            echo "::add-mask::${token}"
-            printf '%s' "$token" > "$file"
-            exit 0
-          fi
-          echo "::warning::OIDC token request failed (attempt ${attempt}/${RETRIES})"
-          sleep $((attempt * 5))
-        done
-        echo "::error::could not mint an OIDC token for cosign"
-        exit 1
-
-    # Images first, then the referrers: a referrer is only worth vendoring from an image a deployment
-    # can trust, and both are signed only now that every check above has passed.
-    - name: Sign the images and the referrers
-      if: ${{ inputs.sign == 'true' }}
-      shell: bash
-      env:
-        IMAGES: ${{ inputs.images }}
-        REFERRERS: ${{ steps.attach.outputs.referrers }}
-        RECURSIVE: ${{ inputs.recursive }}
-        RETRIES: ${{ inputs.retries }}
-      run: |
-        set -euo pipefail
-
-        retry() {
-          local attempt=1
-          until "$@"; do
-            if (( attempt >= RETRIES )); then return 1; fi
-            echo "::warning::attempt ${attempt}/${RETRIES} failed: ${1} ${2:-}; retrying"
-            sleep $((attempt * 5))
-            attempt=$((attempt + 1))
-          done
-        }
-
-        token="${RUNNER_TEMP}/terrace-release-contract-oidc"
-        recursive=()
-        [[ "$RECURSIVE" == true ]] && recursive=(--recursive)
-
-        while IFS= read -r image; do
-          image="${image//[[:space:]]/}"
-          [[ -n "$image" ]] || continue
-          retry cosign sign --yes "${recursive[@]}" --identity-token "$token" "$image"
-        done <<< "$IMAGES"
-
-        while IFS=$'\t' read -r image referrer; do
-          retry cosign sign --yes --identity-token "$token" "${image%@*}@${referrer}"
-        done < <(jq -r 'to_entries[] | "\(.key)\t\(.value)"' <<< "$REFERRERS")
-
-    # The document, its checksum and its bundle beside the release notes, for a consumer that reads
-    # releases rather than registries. Reruns keep what an earlier run published when it holds the same
-    # bytes, and refuse to replace it when it does not: a published release asset is a claim others
-    # may already have pinned.
-    - name: Publish the document on the release
-      if: ${{ inputs.release_tag != '' }}
-      shell: bash
-      env:
-        GH_TOKEN: ${{ inputs.release_token }}
-        GH_REPO: ${{ github.repository }}
-        TAG: ${{ inputs.release_tag }}
-        NAME: ${{ inputs.asset_name }}
-        CONTRACT: ${{ steps.document.outputs.contract }}
-        SHA256: ${{ steps.document.outputs.sha256 }}
-        SIGN: ${{ inputs.sign }}
-        RETRIES: ${{ inputs.retries }}
-      run: |
-        set -euo pipefail
-
-        retry() {
-          local attempt=1
-          until "$@"; do
-            if (( attempt >= RETRIES )); then return 1; fi
-            echo "::warning::attempt ${attempt}/${RETRIES} failed: ${1} ${2:-}; retrying"
-            sleep $((attempt * 5))
-            attempt=$((attempt + 1))
-          done
-        }
-
-        work="$(mktemp -d)"
-        trap 'rm -rf "$work"' EXIT
-        mkdir "$work/out" "$work/held"
-        cp "$CONTRACT" "$work/out/${NAME}"
-        printf '%s  %s\n' "$SHA256" "$NAME" > "$work/out/${NAME}.sha256"
-
-        retry gh release view "$TAG" --json assets --jq '.assets[].name' > "$work/assets"
-        held() { grep -qxF "$1" "$work/assets"; }
-
-        upload=()
-        for file in "$NAME" "${NAME}.sha256"; do
-          if held "$file"; then
-            retry gh release download "$TAG" --pattern "$file" --dir "$work/held" --clobber
-            if ! cmp -s "$work/held/${file}" "$work/out/${file}"; then
-              echo "::error::release ${TAG} already holds a different ${file}; it is not replaced"
-              exit 1
-            fi
-            echo "${file}: already published with these bytes"
-          else
-            upload+=("$work/out/${file}")
-          fi
-        done
-
-        # A bundle is not reproducible, so one already there is kept rather than compared.
-        if [[ "$SIGN" == true ]] && ! held "${NAME}.sigstore.json"; then
-          retry cosign sign-blob --yes \
-            --identity-token "${RUNNER_TEMP}/terrace-release-contract-oidc" \
-            --bundle "$work/out/${NAME}.sigstore.json" \
-            "$work/out/${NAME}"
-          upload+=("$work/out/${NAME}.sigstore.json")
-        fi
-
-        if (( ${#upload[@]} > 0 )); then
-          retry gh release upload "$TAG" "${upload[@]}"
-        fi
-
-    - name: Write the summary
-      if: ${{ always() && steps.document.outputs.sha256 != '' }}
-      shell: bash
-      env:
-        IMAGES: ${{ inputs.images }}
-        REFERRERS: ${{ steps.attach.outputs.referrers }}
-        SHA256: ${{ steps.document.outputs.sha256 }}
-        TAG: ${{ inputs.release_tag }}
-        NAME: ${{ inputs.asset_name }}
-      run: |
-        set -euo pipefail
-
-        referrers="${REFERRERS:-}"
-        [[ -n "$referrers" ]] || referrers='{}'
-        {
-          echo "### Configuration contract"
-          echo
-          echo "SHA-256 \`${SHA256}\`"
-          [[ -z "$TAG" ]] || echo "on release \`${TAG}\` as \`${NAME}\`"
-          echo
-          echo "| Image | Referrer |"
-          echo "| --- | --- |"
-          while IFS= read -r image; do
-            image="${image//[[:space:]]/}"
-            [[ -n "$image" ]] || continue
-            referrer="$(jq -r --arg image "$image" '.[$image] // "not attached"' <<< "$referrers")"
-            echo "| \`${image}\` | \`${referrer}\` |"
-          done <<< "$IMAGES"
-        } >> "$GITHUB_STEP_SUMMARY"
+        INPUT_PHASE: release
+        INPUT_IMAGES: ${{ inputs.images }}
+        INPUT_CONTRACT: ${{ inputs.contract }}
+        INPUT_CONTRACTS: ${{ inputs.contracts }}
+        INPUT_DOCUMENT: ${{ steps.check.outputs.contract }}
+        INPUT_DOCUMENT_SHA256: ${{ steps.check.outputs.contract_sha256 }}
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_TIER: ${{ inputs.tier }}
+        INPUT_SIGN: ${{ inputs.sign }}
+        INPUT_RECURSIVE: ${{ inputs.recursive }}
+        INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
+        INPUT_ASSET_NAME: ${{ inputs.asset_name }}
+        INPUT_RELEASE_TOKEN: ${{ inputs.release_tag != '' && inputs.release_token || '' }}
+        INPUT_RETRIES: ${{ inputs.retries }}
+        INPUT_OCI_LAYOUT: ${{ inputs.oci_layout }}
+      run: node "$GITHUB_ACTION_PATH/helper/dist/index.js"

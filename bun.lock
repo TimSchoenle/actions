@@ -657,6 +657,19 @@
         "vitest": "5.1.2",
       },
     },
+    "actions/terrace/release-contract/helper": {
+      "name": "actions-terrace-release-contract-helper",
+      "version": "1.0.0",
+      "dependencies": {
+        "@actions/exec": "3.0.0",
+        "actions-util": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/node": "26.6.11",
+        "@typescript/native": "npm:typescript@7.0.2",
+        "vitest": "5.1.2",
+      },
+    },
     "actions/terrace/setup": {
       "name": "actions-terrace-setup",
       "version": "1.0.0",
@@ -1111,6 +1124,8 @@
     "actions-security-codeql-helper": ["actions-security-codeql-helper@workspace:actions/security/codeql/helper"],
 
     "actions-security-zizmor-helper": ["actions-security-zizmor-helper@workspace:actions/security/zizmor/helper"],
+
+    "actions-terrace-release-contract-helper": ["actions-terrace-release-contract-helper@workspace:actions/terrace/release-contract/helper"],
 
     "actions-terrace-setup": ["actions-terrace-setup@workspace:actions/terrace/setup"],
 

@@ -1,0 +1,74 @@
+name: 'Terrace Release Contract Helper'
+description: 'Internal to actions/terrace/release-contract, which runs this bundle with node around terrace/setup. Not a public action: its inputs, outputs and phases change without notice.'
+
+inputs:
+  phase:
+    description: 'Which part to run: "check" (validate the inputs and settle the document, before anything is installed) or "release" (conform, verify, attach, read back, sign and publish).'
+    required: true
+  images:
+    description: 'The images, one REFERENCE@sha256:DIGEST per line.'
+    required: true
+  contract:
+    description: 'Path of one contract document.'
+    required: false
+    default: ''
+  contracts:
+    description: 'Directory of build legs, each with a contract.json.'
+    required: false
+    default: ''
+  document:
+    description: 'The document the check phase settled, as its contract output. Required by "release".'
+    required: false
+    default: ''
+  document_sha256:
+    description: 'SHA-256 the check phase recorded for document. Required by "release".'
+    required: false
+    default: ''
+  path:
+    description: 'Where the document lives inside the images.'
+    required: false
+    default: '/config/contract.json'
+  tier:
+    description: 'Conformance tier: 1, 2 or 3.'
+    required: false
+    default: '1'
+  sign:
+    description: 'Whether the images, the referrers and the published document are signed.'
+    required: false
+    default: 'true'
+  recursive:
+    description: 'Whether the image signatures are recursive.'
+    required: false
+    default: 'false'
+  release_tag:
+    description: 'Release to publish the document on; empty publishes nothing.'
+    required: false
+    default: ''
+  asset_name:
+    description: 'Name of the document asset.'
+    required: false
+    default: 'contract.json'
+  release_token:
+    description: 'Token for the release.'
+    required: false
+    default: ''
+  retries:
+    description: 'Attempts per registry, cosign and release call.'
+    required: false
+    default: '3'
+  oci_layout:
+    description: 'Whether the images are OCI layout directories.'
+    required: false
+    default: 'false'
+
+outputs:
+  contract:
+    description: 'Absolute path of the settled document.'
+  contract_sha256:
+    description: 'SHA-256 of the settled document, in hex.'
+  referrers:
+    description: 'JSON object mapping each image to its referrer digest.'
+
+runs:
+  using: 'node24'
+  main: 'dist/index.js'

@@ -25,11 +25,20 @@ jobs:
             objects.githubusercontent.com:443
             release-assets.githubusercontent.com:443
             tuf-repo-cdn.sigstore.dev:443
+            *.actions.githubusercontent.com:443
+            *.blob.core.windows.net:443
 
       - name: Checkout
         uses: pinned:checkout
         with:
           persist-credentials: false
+
+      # Installs the bundles the build job built from this commit; dist/ is not committed.
+      - name: Install Built Actions
+        uses: pinned:installBuiltActions
+        with:
+          artifact-id: ${{ inputs.artifact-id }}
+          expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
 
       - name: Build the image and the build legs' contracts
         id: build
@@ -119,11 +128,20 @@ jobs:
             objects.githubusercontent.com:443
             release-assets.githubusercontent.com:443
             tuf-repo-cdn.sigstore.dev:443
+            *.actions.githubusercontent.com:443
+            *.blob.core.windows.net:443
 
       - name: Checkout
         uses: pinned:checkout
         with:
           persist-credentials: false
+
+      # Installs the bundles the build job built from this commit; dist/ is not committed.
+      - name: Install Built Actions
+        uses: pinned:installBuiltActions
+        with:
+          artifact-id: ${{ inputs.artifact-id }}
+          expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
 
       - name: Build and push the image
         id: build
@@ -197,11 +215,20 @@ jobs:
             objects.githubusercontent.com:443
             release-assets.githubusercontent.com:443
             tuf-repo-cdn.sigstore.dev:443
+            *.actions.githubusercontent.com:443
+            *.blob.core.windows.net:443
 
       - name: Checkout
         uses: pinned:checkout
         with:
           persist-credentials: false
+
+      # Installs the bundles the build job built from this commit; dist/ is not committed.
+      - name: Install Built Actions
+        uses: pinned:installBuiltActions
+        with:
+          artifact-id: ${{ inputs.artifact-id }}
+          expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
 
       # The image is built from the committed document; the legs and the second document then differ
       # from it by one byte, as a leg that built from another tree would.
