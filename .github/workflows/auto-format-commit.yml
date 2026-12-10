@@ -58,7 +58,7 @@ jobs:
       # checked out, and reports whether it holds anything to commit. Nothing in it is executed.
       - name: Find The Patch
         id: patch
-        uses: TimSchoenle/actions/actions/common/find-patch@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-find-patch-v1.2.2
+        uses: TimSchoenle/actions/actions/common/find-patch@29c5a7ffacf228e45dd0320c9d83ce776fc08123 # tag=actions-common-find-patch-v1.2.3
         with:
           run_id: ${{ github.event.workflow_run.id }}
           artifact_name: auto-format
@@ -110,7 +110,7 @@ jobs:
 
       - name: Commit Patch
         id: commit
-        uses: TimSchoenle/actions/actions/common/commit-patch@007ae8a761c2009c3489bad6ea20baf7df2c3906 # tag=actions-common-commit-patch-v3.2.3
+        uses: TimSchoenle/actions/actions/common/commit-patch@29c5a7ffacf228e45dd0320c9d83ce776fc08123 # tag=actions-common-commit-patch-v3.2.4
         with:
           token: ${{ steps.generate_token.outputs.token }}
           run_id: ${{ github.event.workflow_run.id }}
