@@ -53,9 +53,9 @@ describe('publishAssets', () => {
     const release = {
       ...RELEASE,
       assets: [
-        { id: 1, name: 'contract.json' },
-        { id: 2, name: 'contract.json.sha256' },
-        { id: 3, name: 'contract.json.sigstore.json' },
+        { id: 1, name: 'contract.json', complete: true },
+        { id: 2, name: 'contract.json.sha256', complete: true },
+        { id: 3, name: 'contract.json.sigstore.json', complete: true },
       ],
     };
     const { port, uploads } = api(release, { 1: '{}', 2: 'ab  contract.json\n' });
@@ -70,10 +70,33 @@ describe('publishAssets', () => {
   });
 
   it('refuses to replace an asset holding other bytes, and uploads nothing', async () => {
-    const { port, uploads } = api({ ...RELEASE, assets: [{ id: 1, name: 'contract.json' }] }, { 1: '{"old":1}' });
+    const { port, uploads } = api(
+      { ...RELEASE, assets: [{ id: 1, name: 'contract.json', complete: true }] },
+      { 1: '{"old":1}' },
+    );
 
     await expect(publishAssets(port, 'v1', FILES)).rejects.toThrow('already holds a different contract.json');
     expect(uploads).toEqual([]);
+  });
+
+  it('uploads again what an earlier run left unfinished, the bundle included', async () => {
+    const release: Release = {
+      ...RELEASE,
+      assets: [
+        { id: 1, name: 'contract.json', complete: true },
+        { id: 2, name: 'contract.json.sha256', complete: false },
+        { id: 3, name: 'contract.json.sigstore.json', complete: false },
+      ],
+    };
+    const { port, uploads } = api(release, { 1: '{}' });
+    const make = vi.fn(() => Promise.resolve(Buffer.from('bundle')));
+
+    await expect(publishAssets(port, 'v1', FILES, { name: 'contract.json.sigstore.json', make })).resolves.toEqual({
+      uploaded: ['contract.json.sha256', 'contract.json.sigstore.json'],
+      kept: ['contract.json'],
+    });
+    expect(uploads.map(([name]) => name)).toEqual(['contract.json.sha256', 'contract.json.sigstore.json']);
+    expect(port.downloadAsset).toHaveBeenCalledTimes(1);
   });
 
   it('refuses a tag with no release', async () => {

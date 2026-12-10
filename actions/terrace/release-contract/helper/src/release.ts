@@ -11,6 +11,11 @@ import { ReleaseError } from './errors.js';
 export interface ReleaseAsset {
   readonly id: number;
   readonly name: string;
+  /**
+   * False for an upload GitHub never finished: it serves no bytes, so it is uploaded again, and
+   * {@link ReleaseApi.uploadAsset} clears it out of the way first.
+   */
+  readonly complete: boolean;
 }
 
 /** The release the document goes on. */
@@ -25,6 +30,7 @@ export interface ReleaseApi {
   /** The release whose tag is `tag`, drafts included; `undefined` when there is none. */
   findRelease(tag: string): Promise<Release | undefined>;
   downloadAsset(id: number): Promise<Buffer>;
+  /** Uploads `name`, first clearing an unfinished asset of that name out of the way. */
   uploadAsset(release: Release, name: string, data: Buffer, contentType: string): Promise<void>;
 }
 
@@ -65,7 +71,7 @@ export async function publishAssets(
   if (release === undefined) {
     throw new ReleaseError(`there is no release tagged ${tag}, draft or published, that this token can see.`);
   }
-  const held = new Map(release.assets.map((asset) => [asset.name, asset.id]));
+  const held = new Map(release.assets.filter((asset) => asset.complete).map((asset) => [asset.name, asset.id]));
 
   const uploads: AssetFile[] = [];
   const kept: string[] = [];

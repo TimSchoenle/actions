@@ -40,7 +40,11 @@ export function createReleaseApi(
           const release: Release = {
             id: match.id,
             uploadUrl: match.upload_url,
-            assets: match.assets.map((asset) => ({ id: asset.id, name: asset.name })),
+            assets: match.assets.map((asset) => ({
+              id: asset.id,
+              name: asset.name,
+              complete: asset.state === 'uploaded',
+            })),
           };
 
           return release;
@@ -53,7 +57,9 @@ export function createReleaseApi(
     downloadAsset: download,
 
     async uploadAsset(release, name, data, contentType) {
-      let attempted = false;
+      // A name already on the release here is an unfinished upload (publishAssets uploads no other),
+      // so it is settled before the first attempt, not only after a failed one.
+      let attempted = release.assets.some((asset) => asset.name === name);
       await withRetry(
         async () => {
           if (attempted && (await reconcile(release.id, name, data))) {

@@ -253,6 +253,25 @@ describe('release', () => {
     expect(summaries.join('')).toContain(`| \`${GHCR}\` | \`${referrerOf(GHCR)}\` |`);
   });
 
+  it('keeps the signing token intact when the asset is named like its file', async () => {
+    setInputs(releaseInputs({ release_tag: 'v1.2.3', asset_name: 'terrace-release-contract-oidc' }));
+    const { deps, commands } = dependencies({ release: { id: 1, uploadUrl: 'u', assets: [] } });
+    const tokens: string[] = [];
+    const runCommand: ActionDependencies['runCommand'] = async (command, args) => {
+      if (command === 'cosign' && args[0] === 'sign-blob') {
+        tokens.push(await readFile(args[args.indexOf('--identity-token') + 1] ?? '', 'utf8'));
+      }
+
+      return deps.runCommand(command, args);
+    };
+
+    await run({ ...deps, runCommand });
+
+    expect(core.setFailed).not.toHaveBeenCalled();
+    expect(tokens).toEqual(['oidc']);
+    expect(commands.some(([command, first]) => command === 'cosign' && first === 'sign-blob')).toBe(true);
+  });
+
   it('attaches and signs nothing when one image does not publish the document', async () => {
     setInputs(releaseInputs());
     const { deps, commands, summaries } = dependencies({ differs: [GHCR] });

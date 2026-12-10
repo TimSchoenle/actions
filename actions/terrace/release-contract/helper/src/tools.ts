@@ -34,6 +34,9 @@ export function createCommandRunner(): CommandRunner {
 /** `terrace-contract` exits 1 for an image it read and found wrong, 2 when it could not answer. */
 export const TERRACE_UNANSWERED = 2;
 
+/** `terrace-contract` read the input and found it wrong. */
+export const TERRACE_FINDINGS = 1;
+
 /** The outcome of `terrace-contract image verify`. */
 export type VerifyOutcome = 'publishes' | 'differs';
 
@@ -113,7 +116,8 @@ export function createTools(options: ToolOptions): Tools {
 
         return 'publishes';
       } catch (error) {
-        if (error instanceof CommandFailure && error.exitCode !== TERRACE_UNANSWERED) {
+        // Any other exit code is a failure of the tool, not a verdict on the image, and keeps its context.
+        if (error instanceof CommandFailure && error.exitCode === TERRACE_FINDINGS) {
           return 'differs';
         }
         throw error;

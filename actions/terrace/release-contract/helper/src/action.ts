@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -230,7 +230,10 @@ async function release(dependencies: ActionDependencies): Promise<void> {
           : {
               name: `${name}.sigstore.json`,
               make: async () => {
-                const copy = path.join(work, name);
+                // A directory of its own: an asset name must never resolve to the token file beside it.
+                const staging = path.join(work, 'assets');
+                await mkdir(staging, { recursive: true });
+                const copy = path.join(staging, name);
                 const bundle = `${copy}.sigstore.json`;
                 await writeFile(copy, bytes);
                 await tools.signBlob(copy, bundle, signingToken);

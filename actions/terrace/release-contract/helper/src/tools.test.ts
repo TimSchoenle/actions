@@ -69,6 +69,15 @@ describe('verify', () => {
     ).rejects.toThrow('registry down');
   });
 
+  it('throws, rather than calling it a mismatch, when the tool fails in another way', async () => {
+    const calls: string[][] = [];
+
+    await expect(tools([{ exitCode: 101, stderr: 'panicked' }], calls).verify(IMAGE, '/d', '/p')).rejects.toThrow(
+      'panicked',
+    );
+    expect(calls).toHaveLength(1);
+  });
+
   it('reads a layout with --oci-layout', async () => {
     const calls: string[][] = [];
 
