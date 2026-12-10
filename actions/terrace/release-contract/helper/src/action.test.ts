@@ -37,7 +37,7 @@ const LAYER = `sha256:${'c'.repeat(64)}`;
 const DOCUMENT = '{"terrace_contract":1}\n';
 
 function referrerOf(image: string): string {
-  return image.startsWith('docker.io') ? `sha256:${'1'.repeat(64)}` : `sha256:${'2'.repeat(64)}`;
+  return image.startsWith('docker.io/') ? `sha256:${'1'.repeat(64)}` : `sha256:${'2'.repeat(64)}`;
 }
 
 let root: string;
@@ -117,7 +117,7 @@ function dependencies(scene: Scene = {}) {
       return { ...ok, stdout: `${referrerOf(args[args.indexOf('--image') + 1] ?? '')}\n` };
     }
     if (command === 'oras' && args[0] === 'manifest') {
-      const subject = reference.startsWith('docker.io') ? DIGEST : GHCR_DIGEST;
+      const subject = reference.startsWith('docker.io/') ? DIGEST : GHCR_DIGEST;
 
       return {
         ...ok,
