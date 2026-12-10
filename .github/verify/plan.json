@@ -1602,6 +1602,22 @@
       "jobsSha256": "64e3bf27c7045f5a56037f330d3555be985f6ca40029f0fa1f9aa08587c7e0e3"
     },
     {
+      "id": "terrace/release-contract",
+      "shard": "verify-terrace",
+      "e2eGroup": null,
+      "inputs": [
+        ".github/testdata/terrace-image",
+        ".github/verify/terrace-release-contract.yaml",
+        "actions/terrace/release-contract"
+      ],
+      "buildDirs": [],
+      "install": false,
+      "pullRequestBranches": null,
+      "pushBranches": ["feature/terrace/release-contract"],
+      "schedule": false,
+      "jobsSha256": "0dd4a6b6345611b5cbcb0c58a05d21c653bab494dd3cb7223eaac9274252e993"
+    },
+    {
       "id": "terrace/setup",
       "shard": "verify-terrace",
       "e2eGroup": "e2e-tokenless",

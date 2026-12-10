@@ -1,0 +1,39 @@
+permissions:
+  - scope: id-token
+    access: write
+    when: { input: sign, equals: 'true' }
+  - scope: contents
+    access: write
+    when: { input: release_tag, set: true }
+    token: release_token
+
+# The registries the images name are reached too, through oras and cosign: to read each image, write
+# its referrer and its signatures. Which hosts those are depends on images, so they are not listed
+# here. A GHCR image needs packages: write on the job token the registry login used.
+egress:
+  - endpoint: github.com:443
+    for: the terrace-contract, cosign and oras release downloads
+  - endpoint: objects.githubusercontent.com:443
+    for: the release assets that github.com redirects to
+  - endpoint: release-assets.githubusercontent.com:443
+    for: the release assets that github.com redirects to
+  - endpoint: api.github.com:443
+    for: listing terrace-contract releases, and reading the release the document is published on
+  - endpoint: uploads.github.com:443
+    for: uploading the document, its checksum and its bundle, with release_tag
+  - endpoint: tuf-repo-cdn.sigstore.dev:443
+    for: the Sigstore trust root cosign verifies the release and signs against
+  - endpoint: '*.actions.githubusercontent.com:443'
+    for: the OIDC token cosign signs with, with sign
+  - endpoint: fulcio.sigstore.dev:443
+    for: the signing certificate, with sign
+  - endpoint: rekor.sigstore.dev:443
+    for: the transparency log entry of each signature, with sign
+
+requires: [linux]
+
+examples:
+  - title: One image on two registries, built per architecture
+    file: examples/two-registries.yaml
+  - title: One service of several released from one tag
+    file: examples/multi-service.yaml

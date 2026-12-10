@@ -109,10 +109,16 @@ version and its digest in one commit.
 
 - Changelog: [CHANGELOG.md](./CHANGELOG.md)
 - End-to-end tests: [`.github/verify/terrace-setup.yaml`](../../../.github/verify/terrace-setup.yaml)
-- Called from this repository by:
-  - [`actions/helm/update-chart-version/action.yaml`](../../../actions/helm/update-chart-version/action.yaml)
-  - [`actions/terrace/helm-check/action.yaml`](../../../actions/terrace/helm-check/action.yaml)
-  - [`actions/terrace/helm-diff/action.yaml`](../../../actions/terrace/helm-diff/action.yaml)
-  - [`actions/terrace/helm-sync/action.yaml`](../../../actions/terrace/helm-sync/action.yaml)
-  - [`actions/terrace/image/action.yaml`](../../../actions/terrace/image/action.yaml)
+
+<details>
+<summary>Called from 6 files in this repository</summary>
+
+- [`actions/helm/update-chart-version/action.yaml`](../../../actions/helm/update-chart-version/action.yaml)
+- [`actions/terrace/helm-check/action.yaml`](../../../actions/terrace/helm-check/action.yaml)
+- [`actions/terrace/helm-diff/action.yaml`](../../../actions/terrace/helm-diff/action.yaml)
+- [`actions/terrace/helm-sync/action.yaml`](../../../actions/terrace/helm-sync/action.yaml)
+- [`actions/terrace/image/action.yaml`](../../../actions/terrace/image/action.yaml)
+- [`actions/terrace/release-contract/action.yaml`](../../../actions/terrace/release-contract/action.yaml)
+
+</details>
 <!-- /docs:generated reference -->
