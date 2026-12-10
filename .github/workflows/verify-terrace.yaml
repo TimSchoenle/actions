@@ -8,6 +8,7 @@
 #   terrace/helm-diff (.github/verify/terrace-helm-diff.yaml)
 #   terrace/helm-sync (.github/verify/terrace-helm-sync.yaml)
 #   terrace/image (.github/verify/terrace-image.yaml)
+#   terrace/release-contract (.github/verify/terrace-release-contract.yaml)
 #   terrace/setup (.github/verify/terrace-setup.yaml)
 name: Verify Terrace
 
@@ -516,6 +517,312 @@ jobs:
           test "$GENERATE" = failure || { echo "::error::a stale committed document passed"; exit 1; }
           test "$DOCKERFILE" = failure || { echo "::error::a stale label block passed"; exit 1; }
           test "$LAYOUT" = failure || { echo "::error::a signature was accepted on an OCI layout"; exit 1; }
+
+  # Two OCI layouts stand in for two registries serving one image, and two directories for two build
+  # legs that produced the same document. Nothing is signed or published: a layout carries no
+  # signature and belongs to no release.
+  release-contract-layout:
+    name: 'Terrace Release Contract: Test: a released image gets its document attached once, on every image'
+    if: ${{ contains(fromJSON(inputs.targets), 'terrace/release-contract') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read # to fetch code
+    env:
+      WORK: ${{ github.workspace }}/.github/testdata/terrace-image
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            objects.githubusercontent.com:443
+            release-assets.githubusercontent.com:443
+            tuf-repo-cdn.sigstore.dev:443
+            *.actions.githubusercontent.com:443
+            *.blob.core.windows.net:443
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Installs the bundles the build job built from this commit; dist/ is not committed.
+      - name: Install Built Actions
+        uses: TimSchoenle/actions/actions/release/install-built-actions@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-release-install-built-actions-v1.3.1
+        with:
+          artifact-id: ${{ inputs.artifact-id }}
+          expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
+
+      - name: Build the image and the build legs' contracts
+        id: build
+        working-directory: ${{ env.WORK }}
+        run: |
+          set -euo pipefail
+          docker build --tag terrace-release-fixture:v1 .
+          docker save terrace-release-fixture:v1 --output image.tar
+          mkdir dockerhub ghcr
+          tar -xf image.tar -C dockerhub
+          tar -xf image.tar -C ghcr
+          mkdir -p contracts/amd64 contracts/arm64
+          cp contract.json contracts/amd64/contract.json
+          cp contract.json contracts/arm64/contract.json
+          digest="$(jq -er '.manifests[0].digest' dockerhub/index.json)"
+          echo "digest=${digest}" >> "$GITHUB_OUTPUT"
+
+      - name: Release the contract
+        id: release
+        uses: ./actions/terrace/release-contract # zizmor: ignore[self-repository] -- actionlint rejects the $/ syntax as an action without a ref.
+        with:
+          version: '0.15.0'
+          working_directory: ${{ env.WORK }}
+          contracts: contracts
+          images: |
+            dockerhub@${{ steps.build.outputs.digest }}
+            ghcr@${{ steps.build.outputs.digest }}
+          oci_layout: 'true'
+          sign: 'false'
+
+      - name: Release it again
+        id: again
+        uses: ./actions/terrace/release-contract # zizmor: ignore[self-repository] -- actionlint rejects the $/ syntax as an action without a ref.
+        with:
+          version: '0.15.0'
+          working_directory: ${{ env.WORK }}
+          contract: contract.json
+          images: |
+            dockerhub@${{ steps.build.outputs.digest }}
+            ghcr@${{ steps.build.outputs.digest }}
+          oci_layout: 'true'
+          sign: 'false'
+
+      - name: Verify the outputs
+        working-directory: ${{ env.WORK }}
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+          VERSION: ${{ steps.release.outputs.version }}
+          SHA256: ${{ steps.release.outputs.contract_sha256 }}
+          REFERRERS: ${{ steps.release.outputs.referrers }}
+          AGAIN: ${{ steps.again.outputs.referrers }}
+        run: |
+          set -euo pipefail
+          test "$VERSION" = 0.15.0 || { echo "::error::ran terrace-contract $VERSION, not 0.15.0"; exit 1; }
+          test "$SHA256" = "$(sha256sum contract.json | cut -d' ' -f1)" || { echo "::error::contract_sha256 is not the document's"; exit 1; }
+          for image in "dockerhub@${DIGEST}" "ghcr@${DIGEST}"; do
+            referrer="$(jq -er --arg i "$image" '.[$i]' <<< "$REFERRERS")"
+            [[ "$referrer" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::${image}: '$referrer' is not a referrer digest"; exit 1; }
+            again="$(jq -er --arg i "$image" '.[$i]' <<< "$AGAIN")"
+            test "$again" = "$referrer" || { echo "::error::${image}: a second release attached $again beside $referrer"; exit 1; }
+          done
+
+  # A real registry, so the read-back by digest and the referrer lookup run over the distribution API.
+  # The registry has no referrers API, which makes oras fall back to the referrers tag schema, as it
+  # does on Docker Hub. It serves plain HTTP on localhost, so oras is handed --plain-http.
+  release-contract-registry:
+    name: 'Terrace Release Contract: Test: a pushed image gets its document attached through a registry'
+    if: ${{ contains(fromJSON(inputs.targets), 'terrace/release-contract') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read # to fetch code
+    services:
+      registry:
+        image: registry@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373 # 2
+        ports:
+          - 5000:5000
+    env:
+      WORK: ${{ github.workspace }}/.github/testdata/terrace-image
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            objects.githubusercontent.com:443
+            release-assets.githubusercontent.com:443
+            tuf-repo-cdn.sigstore.dev:443
+            *.actions.githubusercontent.com:443
+            *.blob.core.windows.net:443
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Installs the bundles the build job built from this commit; dist/ is not committed.
+      - name: Install Built Actions
+        uses: TimSchoenle/actions/actions/release/install-built-actions@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-release-install-built-actions-v1.3.1
+        with:
+          artifact-id: ${{ inputs.artifact-id }}
+          expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
+
+      - name: Build and push the image
+        id: build
+        working-directory: ${{ env.WORK }}
+        run: |
+          set -euo pipefail
+          docker build --tag localhost:5000/terrace-release-fixture:v1 .
+          docker push localhost:5000/terrace-release-fixture:v1
+          reference="$(docker inspect --format '{{index .RepoDigests 0}}' localhost:5000/terrace-release-fixture:v1)"
+          echo "digest=${reference##*@}" >> "$GITHUB_OUTPUT"
+
+      - name: Hand oras --plain-http
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/plain-http"
+          printf '#!/bin/sh\nexec oras "$@" --plain-http\n' > "${RUNNER_TEMP}/plain-http/oras-plain-http"
+          chmod +x "${RUNNER_TEMP}/plain-http/oras-plain-http"
+          echo "ORAS_BIN=${RUNNER_TEMP}/plain-http/oras-plain-http" >> "$GITHUB_ENV"
+
+      - name: Release the contract
+        id: release
+        uses: ./actions/terrace/release-contract # zizmor: ignore[self-repository] -- actionlint rejects the $/ syntax as an action without a ref.
+        with:
+          version: '0.15.0'
+          working_directory: ${{ env.WORK }}
+          contract: contract.json
+          images: localhost:5000/terrace-release-fixture@${{ steps.build.outputs.digest }}
+          sign: 'false'
+
+      - name: Release it again
+        id: again
+        uses: ./actions/terrace/release-contract # zizmor: ignore[self-repository] -- actionlint rejects the $/ syntax as an action without a ref.
+        with:
+          version: '0.15.0'
+          working_directory: ${{ env.WORK }}
+          contract: contract.json
+          images: localhost:5000/terrace-release-fixture@${{ steps.build.outputs.digest }}
+          sign: 'false'
+
+      - name: Verify the outputs
+        env:
+          IMAGE: localhost:5000/terrace-release-fixture@${{ steps.build.outputs.digest }}
+          REFERRERS: ${{ steps.release.outputs.referrers }}
+          AGAIN: ${{ steps.again.outputs.referrers }}
+        run: |
+          set -euo pipefail
+          referrer="$(jq -er --arg i "$IMAGE" '.[$i]' <<< "$REFERRERS")"
+          [[ "$referrer" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::'$referrer' is not a referrer digest"; exit 1; }
+          test "$(jq -er --arg i "$IMAGE" '.[$i]' <<< "$AGAIN")" = "$referrer" \
+            || { echo "::error::a second release attached another referrer"; exit 1; }
+          count="$("$ORAS_BIN" discover --format json --artifact-type application/vnd.terrace.config-schema.v1+json "$IMAGE" \
+            | jq '[(.referrers // .manifests // [])[]] | length')"
+          test "$count" = 1 || { echo "::error::the image carries $count contracts, not one"; exit 1; }
+
+  release-contract-refusals:
+    name: 'Terrace Release Contract: Test: disagreeing legs, a stale image and bad inputs attach nothing'
+    if: ${{ contains(fromJSON(inputs.targets), 'terrace/release-contract') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read # to fetch code
+    env:
+      WORK: ${{ github.workspace }}/.github/testdata/terrace-image
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            objects.githubusercontent.com:443
+            release-assets.githubusercontent.com:443
+            tuf-repo-cdn.sigstore.dev:443
+            *.actions.githubusercontent.com:443
+            *.blob.core.windows.net:443
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Installs the bundles the build job built from this commit; dist/ is not committed.
+      - name: Install Built Actions
+        uses: TimSchoenle/actions/actions/release/install-built-actions@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-release-install-built-actions-v1.3.1
+        with:
+          artifact-id: ${{ inputs.artifact-id }}
+          expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
+
+      # The image is built from the committed document; the legs and the second document then differ
+      # from it by one byte, as a leg that built from another tree would.
+      - name: Build the image and drifted documents
+        id: build
+        working-directory: ${{ env.WORK }}
+        run: |
+          set -euo pipefail
+          docker build --tag terrace-release-fixture:v1 .
+          docker save terrace-release-fixture:v1 --output image.tar
+          mkdir layout
+          tar -xf image.tar -C layout
+          mkdir -p legs/amd64 legs/arm64
+          cp contract.json legs/amd64/contract.json
+          { cat contract.json; printf '\n'; } > legs/arm64/contract.json
+          { cat contract.json; printf '\n'; } > other.json
+          echo "digest=$(jq -er '.manifests[0].digest' layout/index.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Release from legs that disagree
+        id: legs
+        continue-on-error: true
+        uses: ./actions/terrace/release-contract # zizmor: ignore[self-repository] -- actionlint rejects the $/ syntax as an action without a ref.
+        with:
+          version: '0.15.0'
+          working_directory: ${{ env.WORK }}
+          contracts: legs
+          images: layout@${{ steps.build.outputs.digest }}
+          oci_layout: 'true'
+          sign: 'false'
+
+      - name: Release a document the image does not carry
+        id: stale
+        continue-on-error: true
+        uses: ./actions/terrace/release-contract # zizmor: ignore[self-repository] -- actionlint rejects the $/ syntax as an action without a ref.
+        with:
+          version: '0.15.0'
+          working_directory: ${{ env.WORK }}
+          contract: other.json
+          images: layout@${{ steps.build.outputs.digest }}
+          oci_layout: 'true'
+          sign: 'false'
+
+      - name: Name Docker Hub without its host
+        id: bare
+        continue-on-error: true
+        uses: ./actions/terrace/release-contract # zizmor: ignore[self-repository] -- actionlint rejects the $/ syntax as an action without a ref.
+        with:
+          contract: contract.json
+          images: acme/orders@${{ steps.build.outputs.digest }}
+
+      - name: Sign an OCI layout
+        id: layout-sign
+        continue-on-error: true
+        uses: ./actions/terrace/release-contract # zizmor: ignore[self-repository] -- actionlint rejects the $/ syntax as an action without a ref.
+        with:
+          working_directory: ${{ env.WORK }}
+          contract: contract.json
+          images: layout@${{ steps.build.outputs.digest }}
+          oci_layout: 'true'
+
+      - name: Verify every run failed and nothing was attached
+        working-directory: ${{ env.WORK }}
+        env:
+          LEGS: ${{ steps.legs.outcome }}
+          STALE: ${{ steps.stale.outcome }}
+          BARE: ${{ steps.bare.outcome }}
+          LAYOUT_SIGN: ${{ steps.layout-sign.outcome }}
+        run: |
+          set -euo pipefail
+          test "$LEGS" = failure || { echo "::error::legs with different documents passed"; exit 1; }
+          test "$STALE" = failure || { echo "::error::an image carrying another document passed"; exit 1; }
+          test "$BARE" = failure || { echo "::error::a Docker Hub reference without its host passed"; exit 1; }
+          test "$LAYOUT_SIGN" = failure || { echo "::error::signing an OCI layout passed"; exit 1; }
+          # The layout's index holds the image and nothing else: no run reached the attach step.
+          test "$(jq '.manifests | length' layout/index.json)" = "$(tar -xOf image.tar index.json | jq '.manifests | length')" \
+            || { echo "::error::a refused run attached a referrer to the layout"; exit 1; }
 
   install-exact:
     name: 'Terrace Setup: Install an exact release (${{ matrix.os }})'

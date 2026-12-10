@@ -1602,6 +1602,32 @@
       "jobsSha256": "64e3bf27c7045f5a56037f330d3555be985f6ca40029f0fa1f9aa08587c7e0e3"
     },
     {
+      "id": "terrace/release-contract",
+      "shard": "verify-terrace",
+      "e2eGroup": null,
+      "inputs": [
+        ".bun-version",
+        ".github/testdata/terrace-image",
+        ".github/verify/terrace-release-contract.yaml",
+        "actions/terrace/release-contract",
+        "bun.lock",
+        "packages/action-graph",
+        "packages/ts-util",
+        "scripts/build-action.ts",
+        "scripts/lib/action-sources.ts",
+        "scripts/lib/shared-sources.ts",
+        "scripts/lib/sys.ts",
+        "scripts/lib/utils.ts",
+        "tsconfig.json"
+      ],
+      "buildDirs": ["actions/terrace/release-contract/helper"],
+      "install": true,
+      "pullRequestBranches": null,
+      "pushBranches": ["feature/terrace/release-contract"],
+      "schedule": false,
+      "jobsSha256": "d4aeff631f507c1282b6eed46054825780e416d2cf557e1920fa866660c490c9"
+    },
+    {
       "id": "terrace/setup",
       "shard": "verify-terrace",
       "e2eGroup": "e2e-tokenless",

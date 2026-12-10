@@ -1,0 +1,24 @@
+# The release job of a service built on one runner per architecture. Each build leg uploaded its
+# contract.json as contract-<arch>, and the job has pushed one index to both registries under one
+# digest. Everything below runs only after every platform of both images carries the document.
+permissions:
+  contents: write # the release assets
+  packages: write # the GHCR referrer and signatures
+  id-token: write # sign
+
+steps:
+  # ... log in to both registries, push the index, resolve its digest as steps.manifest.outputs.digest ...
+  - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+    with:
+      path: ${{ runner.temp }}/contracts
+      pattern: contract-*
+
+  - uses: TimSchoenle/actions/actions/terrace/release-contract@0000000000000000000000000000000000000000 # tag=actions-terrace-release-contract-v0.0.0
+    with:
+      # renovate: datasource=github-releases depName=TimSchoenle/terrace-config extractVersion=^terrace-contract-v(?<version>.+)$
+      version: '0.15.0'
+      contracts: ${{ runner.temp }}/contracts
+      images: |
+        docker.io/acme/orders@${{ steps.manifest.outputs.digest }}
+        ghcr.io/acme/orders@${{ steps.manifest.outputs.digest }}
+      release_tag: ${{ needs.release-please.outputs.tag_name }}

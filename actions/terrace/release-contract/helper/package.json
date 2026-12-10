@@ -1,0 +1,22 @@
+{
+  "name": "actions-terrace-release-contract-helper",
+  "version": "1.0.0",
+  "description": "Internal helper of actions/terrace/release-contract: input checks, the document, verification, attach, signing and release assets.",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "bun run ../../../../scripts/build-action.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "actions-util": "workspace:*",
+    "@actions/exec": "3.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "@typescript/native": "npm:typescript@7.0.2",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,156 @@
+name: 'Terrace Release Contract'
+description:
+  'Releases the configuration contract of a pushed service image: verifies every platform of each image against it,
+  attaches it to each digest as an OCI referrer and reads that back by digest, then signs the images and the
+  referrers and publishes the document with its checksum on the GitHub release. Nothing is attached or signed until
+  every image has passed.'
+
+inputs:
+  images:
+    description: 'The pushed images, one REGISTRY/REPOSITORY@sha256:DIGEST per line, each pinned by the digest that
+      registry serves. Docker Hub is spelled docker.io/USER/REPOSITORY: oras, which terrace-contract delegates to,
+      reads the first segment of a bare USER/REPOSITORY as a host. With oci_layout, PATH@sha256:DIGEST per line.'
+    required: true
+  contract:
+    description: 'The contract document the build produced. Exactly one of contract and contracts.'
+    required: false
+    default: ''
+  contracts:
+    description: 'A directory holding one subdirectory per build leg, each with a contract.json: the layout
+      actions/download-artifact writes for a pattern without merge-multiple. Every copy must be byte-identical,
+      since one source tree built for several platforms produces one document; the step fails otherwise. Exactly
+      one of contract and contracts.'
+    required: false
+    default: ''
+  path:
+    description: 'Where the document lives inside the images, which is also what their path label must say.'
+    required: false
+    default: '/config/contract.json'
+  tier:
+    description: 'Conformance tier the document is held to: 1 (document), 2 (dialect) or 3 (byte).'
+    required: false
+    default: '1'
+  sign:
+    description: "Sign each image digest, each referrer and the published document keyless with cosign, under the
+      job's GitHub Actions OIDC identity, after every check passed. Needs the id-token: write permission. Cannot be
+      combined with oci_layout."
+    required: false
+    default: 'true'
+  recursive:
+    description: 'Sign the image digests with --recursive, so every platform manifest of an index is signed as well
+      as the index. Read only when sign is true.'
+    required: false
+    default: 'false'
+  release_tag:
+    description: 'Tag of the GitHub release to publish the document on, with a SHA-256 checksum file and, with sign,
+      its Sigstore bundle. Empty publishes nothing. Safe to repeat: an asset holding these bytes is kept, one holding
+      other bytes fails the step.'
+    required: false
+    default: ''
+  asset_name:
+    description: 'Name of the document asset on the release. The checksum is published as NAME.sha256 and the bundle
+      as NAME.sigstore.json. A repository releasing several services from one tag gives each its own name.'
+    required: false
+    default: 'contract.json'
+  release_token:
+    description: 'Token that reads the release and uploads its assets. It needs contents: write. Read only when
+      release_tag is set.'
+    required: false
+    default: ${{ github.token }}
+  retries:
+    description: 'Attempts for each registry, cosign and release call, with a growing pause between them. 1 retries
+      nothing.'
+    required: false
+    default: '3'
+  oci_layout:
+    description: 'Read each image as an OCI image layout directory rather than from a registry. A layout carries no
+      signature and belongs to no release, so it cannot be combined with sign or release_tag.'
+    required: false
+    default: 'false'
+  version:
+    description: 'terrace-contract release to install, as for terrace/setup: MAJOR.MINOR.PATCH or MAJOR.MINOR. Empty
+      reads the cli pin from terrace.yaml in working_directory. Needs 0.12 or newer.'
+    required: false
+    default: ''
+  working_directory:
+    description: 'Directory to run in, relative to the workspace. contract, contracts and the paths of an oci_layout
+      image are relative to it.'
+    required: false
+    default: '.'
+  github_token:
+    description: 'Token terrace/setup lists terrace-contract releases with, needed only when the version is a
+      MAJOR.MINOR line. Defaults to the job token on github.com and to empty elsewhere.'
+    required: false
+    default: ${{ github.server_url == 'https://github.com' && github.token || '' }}
+
+outputs:
+  version:
+    description: 'The terrace-contract version that ran.'
+    value: ${{ steps.setup.outputs.version }}
+  contract:
+    description: 'Absolute path of the document that was verified, attached and published.'
+    value: ${{ steps.check.outputs.contract }}
+  contract_sha256:
+    description: 'SHA-256 of that document, in hex.'
+    value: ${{ steps.check.outputs.contract_sha256 }}
+  referrers:
+    description: 'JSON object mapping each line of images to the digest of the referrer that carries the document.'
+    value: ${{ steps.release.outputs.referrers }}
+
+runs:
+  using: 'composite'
+  steps:
+    # Validates every input and settles the one document before anything is installed, so a
+    # misconfigured job, or build legs that disagree on the document, fail in seconds and say why.
+    - name: Check inputs and settle the document
+      id: check
+      shell: bash
+      working-directory: ${{ inputs.working_directory }}
+      env:
+        INPUT_PHASE: check
+        INPUT_IMAGES: ${{ inputs.images }}
+        INPUT_CONTRACT: ${{ inputs.contract }}
+        INPUT_CONTRACTS: ${{ inputs.contracts }}
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_TIER: ${{ inputs.tier }}
+        INPUT_SIGN: ${{ inputs.sign }}
+        INPUT_RECURSIVE: ${{ inputs.recursive }}
+        INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
+        INPUT_ASSET_NAME: ${{ inputs.asset_name }}
+        INPUT_RETRIES: ${{ inputs.retries }}
+        INPUT_OCI_LAYOUT: ${{ inputs.oci_layout }}
+      run: node "$GITHUB_ACTION_PATH/helper/dist/index.js"
+
+    - name: Install terrace-contract
+      id: setup
+      uses: TimSchoenle/actions/actions/terrace/setup@007ae8a761c2009c3489bad6ea20baf7df2c3906 # tag=actions-terrace-setup-v4.0.9
+      with:
+        version: ${{ inputs.version }}
+        working_directory: ${{ inputs.working_directory }}
+        oras: 'true'
+        github_token: ${{ inputs.github_token }}
+
+    # Conforms the document, verifies every image before anything is written to any registry,
+    # attaches and reads each referrer back by digest, signs images before referrers and publishes
+    # on the release. The document is re-hashed first, so the bytes released are the bytes checked.
+    - name: Release the contract
+      id: release
+      shell: bash
+      working-directory: ${{ inputs.working_directory }}
+      env:
+        INPUT_PHASE: release
+        INPUT_IMAGES: ${{ inputs.images }}
+        INPUT_CONTRACT: ${{ inputs.contract }}
+        INPUT_CONTRACTS: ${{ inputs.contracts }}
+        INPUT_DOCUMENT: ${{ steps.check.outputs.contract }}
+        INPUT_DOCUMENT_SHA256: ${{ steps.check.outputs.contract_sha256 }}
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_TIER: ${{ inputs.tier }}
+        INPUT_SIGN: ${{ inputs.sign }}
+        INPUT_RECURSIVE: ${{ inputs.recursive }}
+        INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
+        INPUT_ASSET_NAME: ${{ inputs.asset_name }}
+        INPUT_RELEASE_TOKEN: ${{ inputs.release_tag != '' && inputs.release_token || '' }}
+        INPUT_RETRIES: ${{ inputs.retries }}
+        INPUT_OCI_LAYOUT: ${{ inputs.oci_layout }}
+      run: node "$GITHUB_ACTION_PATH/helper/dist/index.js"
