@@ -10,6 +10,7 @@ describe('renderSummary', () => {
         releaseTag: 'v1.2.3',
         assetName: 'api.contract.json',
         signed: true,
+        published: true,
         rows: [
           { image: 'docker.io/a/b@sha256:1', referrer: 'sha256:2' },
           { image: 'ghcr.io/a/b@sha256:1', referrer: undefined },
@@ -32,9 +33,23 @@ describe('renderSummary', () => {
     );
   });
 
+  it('says so when a release tag was given but the run stopped before publishing', () => {
+    const markdown = renderSummary({
+      sha256: 'ab',
+      releaseTag: 'v1',
+      assetName: 'c',
+      signed: false,
+      published: false,
+      rows: [],
+    });
+
+    expect(markdown).toContain('Not published on release `v1`: the run stopped first.');
+    expect(markdown).not.toContain('(signed)');
+  });
+
   it('leaves out the release line when nothing was published', () => {
-    expect(renderSummary({ sha256: 'ab', releaseTag: '', assetName: 'c', signed: false, rows: [] })).not.toContain(
-      'Published',
-    );
+    expect(
+      renderSummary({ sha256: 'ab', releaseTag: '', assetName: 'c', signed: false, published: false, rows: [] }),
+    ).not.toContain('Published');
   });
 });

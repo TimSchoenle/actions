@@ -10,7 +10,10 @@ export interface SummaryInput {
   readonly sha256: string;
   readonly releaseTag: string;
   readonly assetName: string;
+  /** Whether the images and referrers were signed: false when signing was off or the run stopped first. */
   readonly signed: boolean;
+  /** Whether every asset is on the release now; read only with a release tag. */
+  readonly published: boolean;
   readonly rows: readonly SummaryRow[];
 }
 
@@ -23,7 +26,12 @@ function code(text: string): string {
 export function renderSummary(input: SummaryInput): string {
   const lines = ['### Configuration contract', '', `SHA-256 ${code(input.sha256)}`];
   if (input.releaseTag !== '') {
-    lines.push('', `Published on release ${code(input.releaseTag)} as ${code(input.assetName)}.`);
+    lines.push(
+      '',
+      input.published
+        ? `Published on release ${code(input.releaseTag)} as ${code(input.assetName)}.`
+        : `Not published on release ${code(input.releaseTag)}: the run stopped first.`,
+    );
   }
   lines.push('', `| Image | Referrer${input.signed ? ' (signed)' : ''} |`, '| --- | --- |');
   for (const row of input.rows) {

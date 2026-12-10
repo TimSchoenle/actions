@@ -130,6 +130,7 @@ A job that runs `step-security/harden-runner` with `egress-policy: block` has to
 | `*.actions.githubusercontent.com:443`      | the OIDC token cosign signs with, with sign                                             |
 | `fulcio.sigstore.dev:443`                  | the signing certificate, with sign                                                      |
 | `rekor.sigstore.dev:443`                   | the transparency log entry of each signature, with sign                                 |
+| `timestamp.sigstore.dev:443`               | the signed timestamp cosign requests for each signature, with sign                      |
 <!-- /docs:generated egress -->
 
 <!-- docs:generated reference -->

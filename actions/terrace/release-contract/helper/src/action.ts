@@ -179,6 +179,8 @@ async function release(dependencies: ActionDependencies): Promise<void> {
     onRetry,
   });
   const referrers = new Map<string, string>();
+  let signed = false;
+  let published = false;
   const work = await mkdtemp(path.join(context.runnerTemp, 'terrace-release-contract-'));
 
   try {
@@ -206,6 +208,7 @@ async function release(dependencies: ActionDependencies): Promise<void> {
       for (const image of options.images) {
         await tools.sign(`${image.repository}@${referrers.get(image.reference) ?? ''}`, tokenFile, false);
       }
+      signed = true;
     }
 
     if (options.releaseTag !== '') {
@@ -236,6 +239,7 @@ async function release(dependencies: ActionDependencies): Promise<void> {
               },
             },
       );
+      published = true;
       for (const kept of result.kept) {
         core.info(`${kept}: already on release ${options.releaseTag} with these bytes.`);
       }
@@ -254,7 +258,8 @@ async function release(dependencies: ActionDependencies): Promise<void> {
         sha256,
         releaseTag: options.releaseTag,
         assetName: options.assetName,
-        signed: options.sign,
+        signed,
+        published,
         rows,
       }),
     );

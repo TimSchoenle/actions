@@ -54,6 +54,10 @@ const PINNED = /^([^@\s]+)@(sha256:[0-9a-f]{64})$/;
 /** A file name GitHub keeps as given: no path, no leading dot, no characters it would rewrite. */
 const ASSET_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/;
 
+/** Line breaks and other control characters, which no step output or log line carries intact. */
+// eslint-disable-next-line no-control-regex -- matching control characters is the point.
+const CONTROL = /[\u0000-\u001f\u007f]/;
+
 /** At most 99 attempts: past that a retry loop is hiding an outage rather than riding out a blip. */
 const RETRIES = /^[1-9]\d?$/;
 
@@ -170,7 +174,8 @@ export function resolveOptions(raw: RawInputs): ReleaseOptions {
   if (!RETRIES.test(raw.retries)) {
     throw new InvalidInputError('retries', `must be a whole number from 1 to 99, not '${raw.retries}'.`);
   }
-  if (!ASSET_NAME.test(raw.assetName)) {
+  // GitHub renames an asset whose name ends in a period, which would orphan NAME.sha256's reference.
+  if (!ASSET_NAME.test(raw.assetName) || raw.assetName.endsWith('.')) {
     throw new InvalidInputError('asset_name', `must be a plain file name, not '${raw.assetName}'.`);
   }
   if (!raw.path.startsWith('/')) {
@@ -181,6 +186,15 @@ export function resolveOptions(raw: RawInputs): ReleaseOptions {
   const contracts = raw.contracts.trim();
   if ((contract === '') === (contracts === '')) {
     throw new InvalidInputError('contract', 'set exactly one of contract and contracts.');
+  }
+  for (const [input, value] of [
+    ['contract', contract],
+    ['contracts', contracts],
+    ['path', raw.path],
+  ] as const) {
+    if (CONTROL.test(value)) {
+      throw new InvalidInputError(input, 'must not contain a line break or another control character.');
+    }
   }
   const source: DocumentSource =
     contract === '' ? { kind: 'legs', directory: contracts } : { kind: 'file', path: contract };

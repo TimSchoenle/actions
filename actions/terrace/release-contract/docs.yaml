@@ -29,6 +29,8 @@ egress:
     for: the signing certificate, with sign
   - endpoint: rekor.sigstore.dev:443
     for: the transparency log entry of each signature, with sign
+  - endpoint: timestamp.sigstore.dev:443
+    for: the signed timestamp cosign requests for each signature, with sign
 
 requires: [linux]
 
