@@ -67,7 +67,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: TimSchoenle/actions/actions/release/install-built-actions@actions-release-install-built-actions-v1.4.0 # tag=actions-release-install-built-actions-v1.4.0
+      - uses: TimSchoenle/actions/actions/release/install-built-actions@4b317a52f9db0db863efd057354526598a0b59a0 # tag=actions-release-install-built-actions-v1.4.0
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}

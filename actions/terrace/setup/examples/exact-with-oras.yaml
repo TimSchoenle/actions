@@ -1,6 +1,6 @@
 # An exact version needs no release listing, so the run is reproducible and makes no API call
 # unless a download fails. oras is what terrace-contract pull fetches contracts from a registry with.
-- uses: TimSchoenle/actions/actions/terrace/setup@007ae8a761c2009c3489bad6ea20baf7df2c3906 # tag=actions-terrace-setup-v4.0.9
+- uses: TimSchoenle/actions/actions/terrace/setup@4b317a52f9db0db863efd057354526598a0b59a0 # tag=actions-terrace-setup-v4.1.0
   with:
     # renovate: datasource=github-releases depName=TimSchoenle/terrace-config extractVersion=^terrace-contract-v(?<version>.+)$
     version: '0.15.0'

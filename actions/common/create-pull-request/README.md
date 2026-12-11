@@ -43,7 +43,7 @@ jobs:
       - run: ./scripts/update-data.sh
 
       - id: pr
-        uses: TimSchoenle/actions/actions/common/create-pull-request@actions-common-create-pull-request-v1.0.40 # tag=actions-common-create-pull-request-v1.0.40
+        uses: TimSchoenle/actions/actions/common/create-pull-request@4b317a52f9db0db863efd057354526598a0b59a0 # tag=actions-common-create-pull-request-v1.0.40
         with:
           app-id: ${{ secrets.APP_ID }}
           private-key: ${{ secrets.PRIVATE_KEY }}
