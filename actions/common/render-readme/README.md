@@ -9,7 +9,7 @@ outside the markers.
 
 Renders README.md from its Handlebars template with the shared README payload, and either uploads the result as a create-patch artifact or fails when the committed file is stale.
 
-[actions-common-render-readme-v1.1.8](https://github.com/TimSchoenle/actions/releases/tag/actions-common-render-readme-v1.1.8) · Composite action
+[actions-common-render-readme-v1.1.9](https://github.com/TimSchoenle/actions/releases/tag/actions-common-render-readme-v1.1.9) · Composite action
 <!-- /docs:generated header -->
 
 It is the README job every repository repeats, in one step: [`common/readme-variables`](../readme-variables) collects
@@ -41,14 +41,14 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
       - id: readme
-        uses: TimSchoenle/actions/actions/common/render-readme@29c5a7ffacf228e45dd0320c9d83ce776fc08123 # tag=actions-common-render-readme-v1.1.8
+        uses: TimSchoenle/actions/actions/common/render-readme@actions-common-render-readme-v1.1.9 # tag=actions-common-render-readme-v1.1.9
 ```
 
 ### Drift gate on the default branch
 
 ```yaml
 # The drift gate on the default branch. Give it the same inputs as the generator job.
-- uses: TimSchoenle/actions/actions/common/render-readme@29c5a7ffacf228e45dd0320c9d83ce776fc08123 # tag=actions-common-render-readme-v1.1.8
+- uses: TimSchoenle/actions/actions/common/render-readme@actions-common-render-readme-v1.1.9 # tag=actions-common-render-readme-v1.1.9
   with:
     check: 'true'
 ```

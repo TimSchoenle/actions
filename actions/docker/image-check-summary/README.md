@@ -9,7 +9,7 @@ outside the markers.
 
 Collects the fragments docker/image-check legs uploaded with comment: summary and posts one table of every image on the pull request.
 
-[actions-docker-image-check-summary-v2.0.13](https://github.com/TimSchoenle/actions/releases/tag/actions-docker-image-check-summary-v2.0.13) · Composite action
+[actions-docker-image-check-summary-v2.0.14](https://github.com/TimSchoenle/actions/releases/tag/actions-docker-image-check-summary-v2.0.14) · Composite action
 <!-- /docs:generated header -->
 
 The fragments come from [`docker/image-check`](../image-check) legs run with `comment: summary`. A matrix leg can only
@@ -30,7 +30,7 @@ jobs:
         platform: [linux/amd64, linux/arm64]
     steps:
       # ... build and load ...
-      - uses: TimSchoenle/actions/actions/docker/image-check@29c5a7ffacf228e45dd0320c9d83ce776fc08123 # tag=actions-docker-image-check-v1.1.23
+      - uses: TimSchoenle/actions/actions/docker/image-check@actions-docker-image-check-v1.1.24 # tag=actions-docker-image-check-v1.1.24
         with:
           image: app:test
           platform: ${{ matrix.platform }}
@@ -45,7 +45,7 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - uses: TimSchoenle/actions/actions/docker/image-check-summary@29c5a7ffacf228e45dd0320c9d83ce776fc08123 # tag=actions-docker-image-check-summary-v2.0.13
+      - uses: TimSchoenle/actions/actions/docker/image-check-summary@actions-docker-image-check-summary-v2.0.14 # tag=actions-docker-image-check-summary-v2.0.14
 ```
 <!-- /docs:generated usage -->
 
