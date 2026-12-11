@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.4](https://github.com/TimSchoenle/actions/compare/src-actions-common-prepare-generated-files-v1.1.3...src-actions-common-prepare-generated-files-v1.1.4) (2026-12-11)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2446](https://github.com/TimSchoenle/actions/issues/2446)) ([5b057e8](https://github.com/TimSchoenle/actions/commit/5b057e8b30256613198044840adfdcd47401318e))
+
 ## [1.1.3](https://github.com/TimSchoenle/actions/compare/src-actions-common-prepare-generated-files-v1.1.2...src-actions-common-prepare-generated-files-v1.1.3) (2026-12-09)
 
 
