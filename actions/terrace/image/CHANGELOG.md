@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.1.11](https://github.com/TimSchoenle/actions/compare/src-actions-terrace-image-v1.1.10...src-actions-terrace-image-v1.1.11) (2026-12-11)
+
+
+### Bug Fixes
+
+* **terrace/image:** sign the referrer only after the image verified ([#2451](https://github.com/TimSchoenle/actions/issues/2451)) ([573c0ac](https://github.com/TimSchoenle/actions/commit/573c0ac4844be7b87635fd238581222d84147793))
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2439](https://github.com/TimSchoenle/actions/issues/2439)) ([9aaf0bb](https://github.com/TimSchoenle/actions/commit/9aaf0bb25f4fa2215513860630689147cec4b9ab))
+
 ## [1.1.10](https://github.com/TimSchoenle/actions/compare/src-actions-terrace-image-v1.1.9...src-actions-terrace-image-v1.1.10) (2026-12-09)
 
 

@@ -9,7 +9,7 @@ outside the markers.
 
 Releases the configuration contract of a pushed service image: verifies every platform of each image against it, attaches it to each digest as an OCI referrer and reads that back by digest, then signs the images and the referrers and publishes the document with its checksum on the GitHub release. Nothing is attached or signed until every image has passed.
 
-[actions-terrace-release-contract-v1.0.0](https://github.com/TimSchoenle/actions/releases/tag/actions-terrace-release-contract-v1.0.0) · Composite action · Linux runners only
+[actions-terrace-release-contract-v1.1.0](https://github.com/TimSchoenle/actions/releases/tag/actions-terrace-release-contract-v1.1.0) · Composite action · Linux runners only
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -33,7 +33,7 @@ steps:
       path: ${{ runner.temp }}/contracts
       pattern: contract-*
 
-  - uses: TimSchoenle/actions/actions/terrace/release-contract@actions-terrace-release-contract-v1.0.0 # tag=actions-terrace-release-contract-v1.0.0
+  - uses: TimSchoenle/actions/actions/terrace/release-contract@actions-terrace-release-contract-v1.1.0 # tag=actions-terrace-release-contract-v1.1.0
     with:
       version: '0.15.0'
       contracts: ${{ runner.temp }}/contracts
@@ -59,7 +59,7 @@ permissions:
 
 steps:
   # ... push the service's index to both registries, with each digest as a step output ...
-  - uses: TimSchoenle/actions/actions/terrace/release-contract@actions-terrace-release-contract-v1.0.0 # tag=actions-terrace-release-contract-v1.0.0
+  - uses: TimSchoenle/actions/actions/terrace/release-contract@actions-terrace-release-contract-v1.1.0 # tag=actions-terrace-release-contract-v1.1.0
     with:
       version: '0.15.0'
       contract: ${{ runner.temp }}/contract/${{ matrix.service }}.json
@@ -136,6 +136,7 @@ A job that runs `step-security/harden-runner` with `egress-policy: block` has to
 <!-- docs:generated reference -->
 ## Reference
 
+- Changelog: [CHANGELOG.md](./CHANGELOG.md)
 - End-to-end tests: [`.github/verify/terrace-release-contract.yaml`](../../../.github/verify/terrace-release-contract.yaml)
 - Not called from anywhere else in this repository.
 <!-- /docs:generated reference -->
