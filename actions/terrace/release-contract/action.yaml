@@ -37,8 +37,8 @@ inputs:
     required: false
     default: 'true'
   recursive:
-    description: 'Sign the image digests with --recursive, so every platform manifest of an index is signed as well
-      as the index. Read only when sign is true.'
+    description: 'Sign every platform manifest an index lists as well as the index, each as its own retried cosign
+      call, as --recursive would. Read only when sign is true.'
     required: false
     default: 'false'
   release_tag:

@@ -9,6 +9,7 @@ import { reloadDocument, settleDocument } from './document.js';
 import { InvalidInputError, ReferrerError, VerificationError } from './errors.js';
 import { ActionInput, ActionOutput, getInput, setOutput } from './generated/action-io.js';
 import { createReleaseApi } from './github-release.js';
+import { indexChildren } from './manifest-tree.js';
 import { mintSigningToken, requestToken } from './oidc.js';
 import { resolveOptions } from './options.js';
 import { checkReferrerManifest } from './referrer.js';
@@ -142,6 +143,27 @@ async function verifyAll(tools: Tools, options: ReleaseOptions, document: string
   }
 }
 
+/** Signs each image, and with `recursive` every manifest its index lists. */
+async function signImages(tools: Tools, options: ReleaseOptions, tokenFile: string): Promise<void> {
+  for (const image of options.images) {
+    await (options.recursive
+      ? signTree(tools, image.repository, image.digest, tokenFile)
+      : tools.sign(image.reference, tokenFile, false));
+  }
+}
+
+/**
+ * Signs `digest` and then every manifest it lists, depth first, each as its own retried cosign call,
+ * so a manifest already signed is not signed again when a later one fails.
+ */
+async function signTree(tools: Tools, repository: string, digest: string, tokenFile: string): Promise<void> {
+  const reference = `${repository}@${digest}`;
+  await tools.sign(reference, tokenFile, false);
+  for (const child of indexChildren(await tools.fetchManifest(repository, digest), reference)) {
+    await signTree(tools, repository, child, tokenFile);
+  }
+}
+
 /** Attaches the document to `image` and reads the referrer back by its digest. */
 async function attachAndReadBack(
   tools: Tools,
@@ -202,9 +224,7 @@ async function release(dependencies: ActionDependencies): Promise<void> {
         onRetry,
       });
       // Images first: a referrer is only worth vendoring from an image a deployment can trust.
-      for (const image of options.images) {
-        await tools.sign(image.reference, tokenFile, options.recursive);
-      }
+      await signImages(tools, options, tokenFile);
       for (const image of options.images) {
         await tools.sign(`${image.repository}@${referrers.get(image.reference) ?? ''}`, tokenFile, false);
       }
