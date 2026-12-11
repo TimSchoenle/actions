@@ -25,7 +25,7 @@ leaves it empty, and with `directory` empty this action does nothing, so it need
 ## Usage
 
 ```yaml
-- uses: TimSchoenle/actions/actions/common/commit-prepared-files@actions-common-commit-prepared-files-v1.1.3 # tag=actions-common-commit-prepared-files-v1.1.3
+- uses: TimSchoenle/actions/actions/common/commit-prepared-files@4b317a52f9db0db863efd057354526598a0b59a0 # tag=actions-common-commit-prepared-files-v1.1.3
   with:
     directory: # required, see Inputs
     client_id: # required, see Inputs

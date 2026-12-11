@@ -36,6 +36,13 @@ const GHCR = `ghcr.io/acme/orders@${GHCR_DIGEST}`;
 const LAYER = `sha256:${'c'.repeat(64)}`;
 const DOCUMENT = '{"terrace_contract":1}\n';
 
+/** The platform manifests each image's index lists. */
+function platformsOf(image: string): string[] {
+  return image.startsWith('docker.io/')
+    ? [`sha256:${'3'.repeat(64)}`, `sha256:${'4'.repeat(64)}`]
+    : [`sha256:${'5'.repeat(64)}`, `sha256:${'6'.repeat(64)}`];
+}
+
 function referrerOf(image: string): string {
   return image.startsWith('docker.io/') ? `sha256:${'1'.repeat(64)}` : `sha256:${'2'.repeat(64)}`;
 }
@@ -115,6 +122,12 @@ function dependencies(scene: Scene = {}) {
     }
     if (command === 'terrace-contract' && args[1] === 'attach') {
       return { ...ok, stdout: `${referrerOf(args[args.indexOf('--image') + 1] ?? '')}\n` };
+    }
+    if (command === 'oras' && args[0] === 'manifest' && (reference === DOCKERHUB || reference === GHCR)) {
+      return { ...ok, stdout: JSON.stringify({ manifests: platformsOf(reference).map((digest) => ({ digest })) }) };
+    }
+    if (command === 'oras' && args[0] === 'manifest' && /@sha256:[3456]{64}$/.test(reference)) {
+      return { ...ok, stdout: JSON.stringify({ layers: [] }) };
     }
     if (command === 'oras' && args[0] === 'manifest') {
       const subject = reference.startsWith('docker.io/') ? DIGEST : GHCR_DIGEST;
@@ -229,8 +242,14 @@ describe('release', () => {
       'terrace-contract image attach',
       'oras manifest',
       'oras blob',
-      'cosign sign',
-      'cosign sign',
+      ...Array.from({ length: 2 }, () => [
+        'cosign sign',
+        'oras manifest',
+        'cosign sign',
+        'oras manifest',
+        'cosign sign',
+        'oras manifest',
+      ]).flat(),
       'cosign sign',
       'cosign sign',
       'cosign sign-blob',
@@ -240,17 +259,55 @@ describe('release', () => {
       .map((call) => call.at(-1));
     expect(signed).toEqual([
       DOCKERHUB,
+      ...platformsOf(DOCKERHUB).map((digest) => `docker.io/acme/orders@${digest}`),
       GHCR,
+      ...platformsOf(GHCR).map((digest) => `ghcr.io/acme/orders@${digest}`),
       `docker.io/acme/orders@${referrerOf(DOCKERHUB)}`,
       `ghcr.io/acme/orders@${referrerOf(GHCR)}`,
     ]);
-    expect(commands.filter((call) => call.includes('--recursive'))).toHaveLength(2);
+    expect(commands.filter((call) => call.includes('--recursive'))).toHaveLength(0);
     expect(JSON.parse(outputs()['referrers'] ?? '{}')).toEqual({
       [DOCKERHUB]: referrerOf(DOCKERHUB),
       [GHCR]: referrerOf(GHCR),
     });
     expect(uploads).toEqual(['contract.json', 'contract.json.sha256', 'contract.json.sigstore.json']);
     expect(summaries.join('')).toContain(`| \`${GHCR}\` | \`${referrerOf(GHCR)}\` |`);
+  });
+
+  /**
+   * `cosign sign --recursive` restarted the whole tree on every retry, so while rekor.sigstore.dev
+   * answered a share of entries with 500 each attempt failed on some manifest and the release never
+   * signed, although every entry alone went through within its retries.
+   */
+  it('retries a platform manifest on its own without signing the index again', async () => {
+    setInputs(releaseInputs({ recursive: 'true', retries: '2' }));
+    const { deps, commands } = dependencies();
+    const [flaky] = platformsOf(DOCKERHUB);
+    let failedOnce = false;
+    const runCommand: ActionDependencies['runCommand'] = async (command, args) => {
+      if (
+        command === 'cosign' &&
+        args[0] === 'sign' &&
+        args.at(-1) === `docker.io/acme/orders@${flaky}` &&
+        !failedOnce
+      ) {
+        failedOnce = true;
+        commands.push([command, ...args]);
+
+        return { exitCode: 1, stdout: '', stderr: 'status 500: unexpected result from transparency log' };
+      }
+
+      return deps.runCommand(command, args);
+    };
+
+    await run({ ...deps, runCommand });
+
+    expect(core.setFailed).not.toHaveBeenCalled();
+    const signed = commands
+      .filter(([command, first]) => command === 'cosign' && first === 'sign')
+      .map((call) => call.at(-1));
+    expect(signed.filter((reference) => reference === DOCKERHUB)).toHaveLength(1);
+    expect(signed.filter((reference) => reference === `docker.io/acme/orders@${flaky}`)).toHaveLength(2);
   });
 
   it('keeps the signing token intact when the asset is named like its file', async () => {

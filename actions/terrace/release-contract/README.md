@@ -9,7 +9,7 @@ outside the markers.
 
 Releases the configuration contract of a pushed service image: verifies every platform of each image against it, attaches it to each digest as an OCI referrer and reads that back by digest, then signs the images and the referrers and publishes the document with its checksum on the GitHub release. Nothing is attached or signed until every image has passed.
 
-[actions-terrace-release-contract-v1.1.0](https://github.com/TimSchoenle/actions/releases/tag/actions-terrace-release-contract-v1.1.0) · Composite action · Linux runners only
+[actions-terrace-release-contract-v1.1.1](https://github.com/TimSchoenle/actions/releases/tag/actions-terrace-release-contract-v1.1.1) · Composite action · Linux runners only
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -33,7 +33,7 @@ steps:
       path: ${{ runner.temp }}/contracts
       pattern: contract-*
 
-  - uses: TimSchoenle/actions/actions/terrace/release-contract@actions-terrace-release-contract-v1.1.0 # tag=actions-terrace-release-contract-v1.1.0
+  - uses: TimSchoenle/actions/actions/terrace/release-contract@actions-terrace-release-contract-v1.1.1 # tag=actions-terrace-release-contract-v1.1.1
     with:
       version: '0.15.0'
       contracts: ${{ runner.temp }}/contracts
@@ -59,7 +59,7 @@ permissions:
 
 steps:
   # ... push the service's index to both registries, with each digest as a step output ...
-  - uses: TimSchoenle/actions/actions/terrace/release-contract@actions-terrace-release-contract-v1.1.0 # tag=actions-terrace-release-contract-v1.1.0
+  - uses: TimSchoenle/actions/actions/terrace/release-contract@actions-terrace-release-contract-v1.1.1 # tag=actions-terrace-release-contract-v1.1.1
     with:
       version: '0.15.0'
       contract: ${{ runner.temp }}/contract/${{ matrix.service }}.json
@@ -83,7 +83,7 @@ steps:
 | `path`              | no       | `/config/contract.json`                                                    | Where the document lives inside the images, which is also what their path label must say.                                                                                                                                                                                                                                                     |
 | `tier`              | no       | `1`                                                                        | Conformance tier the document is held to: 1 (document), 2 (dialect) or 3 (byte).                                                                                                                                                                                                                                                              |
 | `sign`              | no       | `true`                                                                     | Sign each image digest, each referrer and the published document keyless with cosign, under the job's GitHub Actions OIDC identity, after every check passed. Needs the id-token: write permission. Cannot be combined with oci_layout.                                                                                                       |
-| `recursive`         | no       | `false`                                                                    | Sign the image digests with --recursive, so every platform manifest of an index is signed as well as the index. Read only when sign is true.                                                                                                                                                                                                  |
+| `recursive`         | no       | `false`                                                                    | Sign every platform manifest an index lists as well as the index, each as its own retried cosign call, as --recursive would. Read only when sign is true.                                                                                                                                                                                     |
 | `release_tag`       | no       |                                                                            | Tag of the GitHub release to publish the document on, with a SHA-256 checksum file and, with sign, its Sigstore bundle. Empty publishes nothing. Safe to repeat: an asset holding these bytes is kept, one holding other bytes fails the step.                                                                                                |
 | `asset_name`        | no       | `contract.json`                                                            | Name of the document asset on the release. The checksum is published as NAME.sha256 and the bundle as NAME.sigstore.json. A repository releasing several services from one tag gives each its own name.                                                                                                                                       |
 | `release_token`     | no       | `${{ github.token }}`                                                      | Token that reads the release and uploads its assets. It needs contents: write. Read only when release_tag is set.                                                                                                                                                                                                                             |

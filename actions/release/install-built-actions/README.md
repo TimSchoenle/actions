@@ -42,7 +42,7 @@ jobs:
         with:
           persist-credentials: false
       # Before any step that runs a local action with a bundle.
-      - uses: TimSchoenle/actions/actions/release/install-built-actions@actions-release-install-built-actions-v1.4.0 # tag=actions-release-install-built-actions-v1.4.0
+      - uses: TimSchoenle/actions/actions/release/install-built-actions@4b317a52f9db0db863efd057354526598a0b59a0 # tag=actions-release-install-built-actions-v1.4.0
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
@@ -77,7 +77,7 @@ jobs:
         with:
           path: tmp/actions-code
           persist-credentials: false
-      - uses: TimSchoenle/actions/actions/release/install-built-actions@actions-release-install-built-actions-v1.4.0 # tag=actions-release-install-built-actions-v1.4.0
+      - uses: TimSchoenle/actions/actions/release/install-built-actions@4b317a52f9db0db863efd057354526598a0b59a0 # tag=actions-release-install-built-actions-v1.4.0
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
