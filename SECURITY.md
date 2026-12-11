@@ -131,7 +131,7 @@ is not, including older versions of a component whose neighbours have since rele
 | [Terrace Helm Diff](./actions/terrace/helm-diff) | [actions-terrace-helm-diff-v1.1.10](https://github.com/TimSchoenle/actions/releases/tag/actions-terrace-helm-diff-v1.1.10) | :white_check_mark: |
 | [Terrace Helm Sync](./actions/terrace/helm-sync) | [actions-terrace-helm-sync-v1.1.10](https://github.com/TimSchoenle/actions/releases/tag/actions-terrace-helm-sync-v1.1.10) | :white_check_mark: |
 | [Terrace Image](./actions/terrace/image) | [actions-terrace-image-v1.1.11](https://github.com/TimSchoenle/actions/releases/tag/actions-terrace-image-v1.1.11) | :white_check_mark: |
-| [Terrace Release Contract](./actions/terrace/release-contract) | [actions-terrace-release-contract-v1.1.0](https://github.com/TimSchoenle/actions/releases/tag/actions-terrace-release-contract-v1.1.0) | :white_check_mark: |
+| [Terrace Release Contract](./actions/terrace/release-contract) | [actions-terrace-release-contract-v1.1.1](https://github.com/TimSchoenle/actions/releases/tag/actions-terrace-release-contract-v1.1.1) | :white_check_mark: |
 | [Terrace Setup](./actions/terrace/setup) | [actions-terrace-setup-v4.1.0](https://github.com/TimSchoenle/actions/releases/tag/actions-terrace-setup-v4.1.0) | :white_check_mark: |
 
 #### Test
