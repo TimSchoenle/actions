@@ -1,0 +1,24 @@
+# A repository that releases several services from one tag runs this once per service, in a matrix
+# leg of its own. Each registry may serve its own digest, so each line is pinned separately, and each
+# service publishes under its own asset name so the legs never collide on the release.
+strategy:
+  matrix:
+    service: [api, worker]
+permissions:
+  contents: write # the release assets
+  packages: write # the GHCR referrer and signatures
+  id-token: write # sign
+
+steps:
+  # ... push the service's index to both registries, with each digest as a step output ...
+  - uses: TimSchoenle/actions/actions/terrace/release-contract@0000000000000000000000000000000000000000 # tag=actions-terrace-release-contract-v0.0.0
+    with:
+      # renovate: datasource=github-releases depName=TimSchoenle/terrace-config extractVersion=^terrace-contract-v(?<version>.+)$
+      version: '0.15.0'
+      contract: ${{ runner.temp }}/contract/${{ matrix.service }}.json
+      images: |
+        docker.io/acme/${{ matrix.service }}@${{ steps.digests.outputs.dockerhub }}
+        ghcr.io/acme/${{ matrix.service }}@${{ steps.digests.outputs.ghcr }}
+      recursive: 'true'
+      release_tag: ${{ needs.release-please.outputs.tag_name }}
+      asset_name: ${{ matrix.service }}.contract.json

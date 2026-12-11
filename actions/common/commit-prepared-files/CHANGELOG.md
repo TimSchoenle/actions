@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.3](https://github.com/TimSchoenle/actions/compare/src-actions-common-commit-prepared-files-v1.1.2...src-actions-common-commit-prepared-files-v1.1.3) (2026-12-11)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2439](https://github.com/TimSchoenle/actions/issues/2439)) ([9aaf0bb](https://github.com/TimSchoenle/actions/commit/9aaf0bb25f4fa2215513860630689147cec4b9ab))
+* **deps:** update internal action pins ([#2446](https://github.com/TimSchoenle/actions/issues/2446)) ([5b057e8](https://github.com/TimSchoenle/actions/commit/5b057e8b30256613198044840adfdcd47401318e))
+
 ## [1.1.2](https://github.com/TimSchoenle/actions/compare/src-actions-common-commit-prepared-files-v1.1.1...src-actions-common-commit-prepared-files-v1.1.2) (2026-12-09)
 
 

@@ -331,6 +331,11 @@
       "release-type": "simple",
       "component": "src-actions-common-rotate-app-token",
       "include-component-in-tag": true
+    },
+    "actions/terrace/release-contract": {
+      "release-type": "simple",
+      "component": "src-actions-terrace-release-contract",
+      "include-component-in-tag": true
     }
   },
   "changelog-sections": [

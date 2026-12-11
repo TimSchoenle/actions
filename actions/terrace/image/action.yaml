@@ -57,8 +57,8 @@ inputs:
     required: false
     default: 'false'
   sign:
-    description: "Sign the attached referrer keyless with cosign, under the job's GitHub Actions OIDC identity. Needs
-      attach, a registry image and the id-token: write permission."
+    description: "Sign the attached referrer keyless with cosign, under the job's GitHub Actions OIDC identity, once
+      the image has verified. Needs attach, a registry image and the id-token: write permission."
     required: false
     default: 'false'
   signer:
@@ -116,7 +116,7 @@ runs:
 
     - name: Install terrace-contract
       id: setup
-      uses: TimSchoenle/actions/actions/terrace/setup@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-terrace-setup-v4.0.8
+      uses: TimSchoenle/actions/actions/terrace/setup@007ae8a761c2009c3489bad6ea20baf7df2c3906 # tag=actions-terrace-setup-v4.0.9
       with:
         version: ${{ inputs.version }}
         working_directory: ${{ inputs.working_directory }}
@@ -206,24 +206,6 @@ runs:
         [[ "$referrer" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::attach printed '${referrer}', not a digest"; exit 1; }
         echo "referrer=${referrer}" >> "$GITHUB_OUTPUT"
 
-    # The referrer lives in the image's repository, so its reference is that repository at the
-    # referrer's digest: the reference with any tag or digest cut off.
-    - name: Sign the referrer
-      if: ${{ inputs.sign == 'true' }}
-      shell: bash
-      env:
-        IMAGE: ${{ inputs.image }}
-        REFERRER: ${{ steps.attach.outputs.referrer }}
-      run: |
-        set -euo pipefail
-
-        repository="${IMAGE%@*}"
-        last="${repository##*/}"
-        if [[ "$last" == *:* ]]; then
-          repository="${repository%:*}"
-        fi
-        cosign sign --yes "${repository}@${REFERRER}"
-
     - name: Verify the image
       if: ${{ inputs.image != '' }}
       shell: bash
@@ -245,3 +227,23 @@ runs:
           args+=(--signer "$SIGNER")
         fi
         terrace-contract "${args[@]}" "$CONTRACT"
+
+    # Signed only after the verification above passed, so a referrer holding another document, or
+    # attached to an image that does not carry this one, is never signed. The referrer lives in the
+    # image's repository, so its reference is that repository at the referrer's digest: the reference
+    # with any tag or digest cut off.
+    - name: Sign the referrer
+      if: ${{ inputs.sign == 'true' }}
+      shell: bash
+      env:
+        IMAGE: ${{ inputs.image }}
+        REFERRER: ${{ steps.attach.outputs.referrer }}
+      run: |
+        set -euo pipefail
+
+        repository="${IMAGE%@*}"
+        last="${repository##*/}"
+        if [[ "$last" == *:* ]]; then
+          repository="${repository%:*}"
+        fi
+        cosign sign --yes "${repository}@${REFERRER}"

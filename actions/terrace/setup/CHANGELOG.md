@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.1.0](https://github.com/TimSchoenle/actions/compare/src-actions-terrace-setup-v4.0.9...src-actions-terrace-setup-v4.1.0) (2026-12-11)
+
+
+### Features
+
+* **terrace/release-contract:** verify, attach, sign and publish a release config contract ([#2450](https://github.com/TimSchoenle/actions/issues/2450)) ([81b05c2](https://github.com/TimSchoenle/actions/commit/81b05c2cde171446e6f67b78d02367f8e69dca3a))
+
 ## [4.0.9](https://github.com/TimSchoenle/actions/compare/src-actions-terrace-setup-v4.0.8...src-actions-terrace-setup-v4.0.9) (2026-12-09)
 
 

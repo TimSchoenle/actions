@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/TimSchoenle/actions/compare/src-actions-release-install-built-actions-v1.3.1...src-actions-release-install-built-actions-v1.4.0) (2026-12-11)
+
+
+### Features
+
+* **terrace/release-contract:** verify, attach, sign and publish a release config contract ([#2450](https://github.com/TimSchoenle/actions/issues/2450)) ([81b05c2](https://github.com/TimSchoenle/actions/commit/81b05c2cde171446e6f67b78d02367f8e69dca3a))
+
 ## [1.3.1](https://github.com/TimSchoenle/actions/compare/src-actions-release-install-built-actions-v1.3.0...src-actions-release-install-built-actions-v1.3.1) (2026-12-09)
 
 

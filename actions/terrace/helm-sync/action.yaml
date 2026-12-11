@@ -72,7 +72,7 @@ runs:
     # does.
     - name: Install terrace-contract
       id: setup
-      uses: TimSchoenle/actions/actions/terrace/setup@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-terrace-setup-v4.0.8
+      uses: TimSchoenle/actions/actions/terrace/setup@007ae8a761c2009c3489bad6ea20baf7df2c3906 # tag=actions-terrace-setup-v4.0.9
       with:
         version: ${{ inputs.version }}
         working_directory: ${{ inputs.working_directory }}
@@ -140,7 +140,7 @@ runs:
     - name: Commit the result
       id: commit
       if: ${{ !cancelled() && inputs.token != '' && steps.sync.outputs.changed == 'true' }}
-      uses: TimSchoenle/actions/actions/common/commit-changes@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-commit-changes-v3.1.6
+      uses: TimSchoenle/actions/actions/common/commit-changes@007ae8a761c2009c3489bad6ea20baf7df2c3906 # tag=actions-common-commit-changes-v3.1.7
       with:
         token: ${{ inputs.token }}
         commit_message: ${{ inputs.commit_message }}

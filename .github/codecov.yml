@@ -197,6 +197,9 @@ component_management:
     - component_id: security-zizmor
       name: security/zizmor
       paths: ['actions/security/zizmor/**']
+    - component_id: terrace-release-contract
+      name: terrace/release-contract
+      paths: ['actions/terrace/release-contract/**']
     - component_id: terrace-setup
       name: terrace/setup
       paths: ['actions/terrace/setup/**']

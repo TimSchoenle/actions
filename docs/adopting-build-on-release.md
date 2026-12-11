@@ -80,7 +80,7 @@ jobs:
       pending: ${{ steps.pending.outputs.pending }}
     steps:
       - id: plan
-        uses: TimSchoenle/actions/actions/release/plan-release-please@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-release-plan-release-please-v1.1.7
+        uses: TimSchoenle/actions/actions/release/plan-release-please@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-release-plan-release-please-v1.1.8
         with:
           mode: plan
           sha: ${{ github.sha }}
@@ -116,7 +116,7 @@ jobs:
           node-version-file: '.nvmrc'
       - run: npm ci --ignore-scripts
       - id: build
-        uses: TimSchoenle/actions/actions/release/build-actions@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-release-build-actions-v1.1.7
+        uses: TimSchoenle/actions/actions/release/build-actions@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-release-build-actions-v1.1.8
         with:
           build-dirs: .
           build-command: npm run build
@@ -141,7 +141,7 @@ jobs:
           node-version-file: '.nvmrc'
       - run: npm ci --ignore-scripts
       - id: build
-        uses: TimSchoenle/actions/actions/release/build-actions@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-release-build-actions-v1.1.7
+        uses: TimSchoenle/actions/actions/release/build-actions@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-release-build-actions-v1.1.8
         with:
           build-dirs: .
           build-command: npm run build
@@ -163,7 +163,7 @@ jobs:
           set -euo pipefail
           echo "::error::The two builds produced different bundles."
           exit 1
-      - uses: TimSchoenle/actions/actions/release/install-built-actions@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-release-install-built-actions-v1.2.2
+      - uses: TimSchoenle/actions/actions/release/install-built-actions@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-release-install-built-actions-v1.3.1
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
@@ -197,12 +197,12 @@ jobs:
           permission-issues: write
           permission-pull-requests: write
       - id: plan
-        uses: TimSchoenle/actions/actions/release/plan-release-please@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-release-plan-release-please-v1.1.7
+        uses: TimSchoenle/actions/actions/release/plan-release-please@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-release-plan-release-please-v1.1.8
         with:
           mode: plan
           sha: ${{ github.sha }}
           release-pr-author-id: '<your release App bot user ID>'
-      - uses: TimSchoenle/actions/actions/release/publish-build-commit@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-release-publish-build-commit-v2.0.6
+      - uses: TimSchoenle/actions/actions/release/publish-build-commit@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-release-publish-build-commit-v2.0.7
         with:
           token: ${{ steps.token.outputs.token }}
           source-sha: ${{ github.sha }}
@@ -225,7 +225,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: TimSchoenle/actions/actions/release/plan-release-please@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-release-plan-release-please-v1.1.7
+      - uses: TimSchoenle/actions/actions/release/plan-release-please@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-release-plan-release-please-v1.1.8
         with:
           mode: preflight
 
@@ -265,9 +265,9 @@ differences, all of which this repository's own
 
   ```yaml
   - id: resolve
-    uses: TimSchoenle/actions/actions/release/resolve-actions@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-release-resolve-actions-v1.1.7
+    uses: TimSchoenle/actions/actions/release/resolve-actions@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-release-resolve-actions-v1.1.8
   - id: build
-    uses: TimSchoenle/actions/actions/release/build-actions@814f27d3be2af8d76f8e9cb64ff5353471592c5b # tag=actions-release-build-actions-v1.1.7
+    uses: TimSchoenle/actions/actions/release/build-actions@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-release-build-actions-v1.1.8
     with:
       build-dirs: ${{ steps.resolve.outputs.build-dirs }}
       build-command: npm run build

@@ -95,7 +95,7 @@ runs:
 
     - name: Collect The README Payload
       id: variables
-      uses: TimSchoenle/actions/actions/common/readme-variables@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-readme-variables-v2.1.11
+      uses: TimSchoenle/actions/actions/common/readme-variables@007ae8a761c2009c3489bad6ea20baf7df2c3906 # tag=actions-common-readme-variables-v2.1.12
       with:
         manifest: ${{ inputs.manifest }}
         docs-dir: ${{ inputs.docs-dir }}
@@ -103,7 +103,7 @@ runs:
         branch: ${{ steps.resolve.outputs.branch }}
 
     - name: Render The README
-      uses: TimSchoenle/actions/actions/common/render-template@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-render-template-v3.0.11
+      uses: TimSchoenle/actions/actions/common/render-template@007ae8a761c2009c3489bad6ea20baf7df2c3906 # tag=actions-common-render-template-v3.0.12
       with:
         template: ${{ inputs.template }}
         output: ${{ inputs.output }}
