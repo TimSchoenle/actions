@@ -34,7 +34,7 @@ export const PINNED = {
   buildActions:
     'TimSchoenle/actions/actions/release/build-actions@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-release-build-actions-v1.1.8',
   installBuiltActions:
-    'TimSchoenle/actions/actions/release/install-built-actions@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-release-install-built-actions-v1.3.1',
+    'TimSchoenle/actions/actions/release/install-built-actions@4b317a52f9db0db863efd057354526598a0b59a0 # tag=actions-release-install-built-actions-v1.4.0',
 } as const;
 
 /** A key of {@link PINNED}. */
