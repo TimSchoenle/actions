@@ -15,7 +15,7 @@
       "devDependencies": {
         "@eslint/compat": "2.1.1",
         "@eslint/js": "10.0.1",
-        "@fast-check/vitest": "0.6.1",
+        "@fast-check/vitest": "0.6.2",
         "@inquirer/prompts": "9.0.0",
         "@types/bun": "1.4.5",
         "@types/node": "26.6.11",
@@ -55,7 +55,7 @@
         "actions-util": "workspace:*",
       },
       "devDependencies": {
-        "@fast-check/vitest": "0.6.1",
+        "@fast-check/vitest": "0.6.2",
         "@types/node": "26.6.11",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
@@ -71,7 +71,7 @@
         "actions-util": "workspace:*",
       },
       "devDependencies": {
-        "@fast-check/vitest": "0.6.1",
+        "@fast-check/vitest": "0.6.2",
         "@types/node": "26.6.11",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
@@ -87,7 +87,7 @@
         "actions-util": "workspace:*",
       },
       "devDependencies": {
-        "@fast-check/vitest": "0.6.1",
+        "@fast-check/vitest": "0.6.2",
         "@types/node": "26.6.11",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
@@ -102,7 +102,7 @@
         "actions-util": "workspace:*",
       },
       "devDependencies": {
-        "@fast-check/vitest": "0.6.1",
+        "@fast-check/vitest": "0.6.2",
         "@types/node": "26.6.11",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
@@ -130,7 +130,7 @@
         "actions-util": "workspace:*",
       },
       "devDependencies": {
-        "@fast-check/vitest": "0.6.1",
+        "@fast-check/vitest": "0.6.2",
         "@types/node": "26.6.11",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
@@ -197,7 +197,7 @@
         "actions-util": "workspace:*",
       },
       "devDependencies": {
-        "@fast-check/vitest": "0.6.1",
+        "@fast-check/vitest": "0.6.2",
         "@types/node": "26.6.11",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
@@ -212,7 +212,7 @@
         "actions-util": "workspace:*",
       },
       "devDependencies": {
-        "@fast-check/vitest": "0.6.1",
+        "@fast-check/vitest": "0.6.2",
         "@types/node": "26.6.11",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
@@ -242,7 +242,7 @@
         "yaml": "2.9.1",
       },
       "devDependencies": {
-        "@fast-check/vitest": "0.6.1",
+        "@fast-check/vitest": "0.6.2",
         "@types/node": "26.6.11",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
@@ -258,7 +258,7 @@
         "yaml": "2.9.1",
       },
       "devDependencies": {
-        "@fast-check/vitest": "0.6.1",
+        "@fast-check/vitest": "0.6.2",
         "@types/node": "26.6.11",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
@@ -274,7 +274,7 @@
         "handlebars": "4.7.10",
       },
       "devDependencies": {
-        "@fast-check/vitest": "0.6.1",
+        "@fast-check/vitest": "0.6.2",
         "@types/node": "26.6.11",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
@@ -316,7 +316,7 @@
         "actions-util": "workspace:*",
       },
       "devDependencies": {
-        "@fast-check/vitest": "0.6.1",
+        "@fast-check/vitest": "0.6.2",
         "@types/node": "26.6.11",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
@@ -331,7 +331,7 @@
         "actions-util": "workspace:*",
       },
       "devDependencies": {
-        "@fast-check/vitest": "0.6.1",
+        "@fast-check/vitest": "0.6.2",
         "@types/node": "26.6.11",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
@@ -373,7 +373,7 @@
         "actions-util": "workspace:*",
       },
       "devDependencies": {
-        "@fast-check/vitest": "0.6.1",
+        "@fast-check/vitest": "0.6.2",
         "@types/node": "26.6.11",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
@@ -389,7 +389,7 @@
         "actions-util": "workspace:*",
       },
       "devDependencies": {
-        "@fast-check/vitest": "0.6.1",
+        "@fast-check/vitest": "0.6.2",
         "@types/node": "26.6.11",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
@@ -404,7 +404,7 @@
         "actions-util": "workspace:*",
       },
       "devDependencies": {
-        "@fast-check/vitest": "0.6.1",
+        "@fast-check/vitest": "0.6.2",
         "@types/node": "26.6.11",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
@@ -419,7 +419,7 @@
         "actions-util": "workspace:*",
       },
       "devDependencies": {
-        "@fast-check/vitest": "0.6.1",
+        "@fast-check/vitest": "0.6.2",
         "@types/node": "26.6.11",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
@@ -434,7 +434,7 @@
         "actions-util": "workspace:*",
       },
       "devDependencies": {
-        "@fast-check/vitest": "0.6.1",
+        "@fast-check/vitest": "0.6.2",
         "@types/node": "26.6.11",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
@@ -449,7 +449,7 @@
         "actions-util": "workspace:*",
       },
       "devDependencies": {
-        "@fast-check/vitest": "0.6.1",
+        "@fast-check/vitest": "0.6.2",
         "@types/node": "26.6.11",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
@@ -464,7 +464,7 @@
         "actions-util": "workspace:*",
       },
       "devDependencies": {
-        "@fast-check/vitest": "0.6.1",
+        "@fast-check/vitest": "0.6.2",
         "@types/node": "26.6.11",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
@@ -492,7 +492,7 @@
         "actions-util": "workspace:*",
       },
       "devDependencies": {
-        "@fast-check/vitest": "0.6.1",
+        "@fast-check/vitest": "0.6.2",
         "@types/node": "26.6.11",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
@@ -520,7 +520,7 @@
         "actions-util": "workspace:*",
       },
       "devDependencies": {
-        "@fast-check/vitest": "0.6.1",
+        "@fast-check/vitest": "0.6.2",
         "@types/node": "26.6.11",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
@@ -606,7 +606,7 @@
         "actions-util": "workspace:*",
       },
       "devDependencies": {
-        "@fast-check/vitest": "0.6.1",
+        "@fast-check/vitest": "0.6.2",
         "@types/node": "26.6.11",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
@@ -622,7 +622,7 @@
         "actions-util": "workspace:*",
       },
       "devDependencies": {
-        "@fast-check/vitest": "0.6.1",
+        "@fast-check/vitest": "0.6.2",
         "@types/node": "26.6.11",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
@@ -680,7 +680,7 @@
         "yaml": "2.9.1",
       },
       "devDependencies": {
-        "@fast-check/vitest": "0.6.1",
+        "@fast-check/vitest": "0.6.2",
         "@types/node": "26.6.11",
         "@typescript/native": "npm:typescript@7.0.2",
         "actions-e2e": "workspace:*",
@@ -709,7 +709,7 @@
         "yaml": "2.9.1",
       },
       "devDependencies": {
-        "@fast-check/vitest": "0.6.1",
+        "@fast-check/vitest": "0.6.2",
         "@types/node": "26.6.11",
         "@typescript/native": "npm:typescript@7.0.2",
         "fast-check": "4.11.0",
@@ -738,7 +738,7 @@
         "yaml": "2.9.1",
       },
       "devDependencies": {
-        "@fast-check/vitest": "0.6.1",
+        "@fast-check/vitest": "0.6.2",
         "@types/node": "26.6.11",
         "@typescript/native": "npm:typescript@7.0.2",
         "fast-check": "4.11.0",
@@ -785,7 +785,7 @@
 
     "@eslint/plugin-kit": ["@eslint/plugin-kit@0.7.3", "", { "dependencies": { "@eslint/core": "^1.2.1", "levn": "^0.4.1" } }, "sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q=="],
 
-    "@fast-check/vitest": ["@fast-check/vitest@0.6.1", "", { "dependencies": { "fast-check": "^4.10.3 || >=5.0.0-alpha <5.0.0 || ^5.0.0" }, "peerDependencies": { "vitest": "^4.1.0 || ^5.0.0" } }, "sha512-lwv+s3tsXbmttfGS3LSEDH4OI2dGugJReJY+8DZyP4sJP+ysZ0UZO3bhWFhEMANqaHB0H5n6hnQBfVf2OjAi7w=="],
+    "@fast-check/vitest": ["@fast-check/vitest@0.6.2", "", { "dependencies": { "fast-check": "^4.10.3 || >=5.0.0-alpha <5.0.0 || ^5.0.0" }, "peerDependencies": { "vitest": "^4.1.0 || ^5.0.0" } }, "sha512-lk0e3xjMAZOJsuh9wO+wpmdgGJD+pc/JOZEs+NAWmNFazWeMooz/Vruyhtucj0fYc+rI9mF7DDu0051Ba6dXpw=="],
 
     "@humanfs/core": ["@humanfs/core@0.19.2", "", { "dependencies": { "@humanfs/types": "^0.15.0" } }, "sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA=="],
 
