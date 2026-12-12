@@ -9,7 +9,7 @@ outside the markers.
 
 Posts a comment on a pull request, updating the previous comment carrying the same identifier.
 
-[actions-common-upsert-pr-comment-v3.0.7](https://github.com/TimSchoenle/actions/releases/tag/actions-common-upsert-pr-comment-v3.0.7) · JavaScript action (node24)
+[actions-common-upsert-pr-comment-v3.0.8](https://github.com/TimSchoenle/actions/releases/tag/actions-common-upsert-pr-comment-v3.0.8) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 A workflow that reports something after every build leaves one comment on the pull request rather than a column of
@@ -38,7 +38,7 @@ from the body alone.
     set -euo pipefail
     echo "bytes=$(docker image inspect api:${{ github.sha }} --format '{{ .Size }}')" >> "$GITHUB_OUTPUT"
 
-- uses: TimSchoenle/actions/actions/common/upsert-pr-comment@007ae8a761c2009c3489bad6ea20baf7df2c3906 # tag=actions-common-upsert-pr-comment-v3.0.7
+- uses: TimSchoenle/actions/actions/common/upsert-pr-comment@actions-common-upsert-pr-comment-v3.0.8 # tag=actions-common-upsert-pr-comment-v3.0.8
   with:
     token: ${{ steps.token.outputs.token }}
     identifier: docker-image-size
@@ -53,7 +53,7 @@ from the body alone.
 # no comment is posted.
 - name: Comment on PR
   if: github.event_name == 'pull_request'
-  uses: TimSchoenle/actions/actions/common/upsert-pr-comment@007ae8a761c2009c3489bad6ea20baf7df2c3906 # tag=actions-common-upsert-pr-comment-v3.0.7
+  uses: TimSchoenle/actions/actions/common/upsert-pr-comment@actions-common-upsert-pr-comment-v3.0.8 # tag=actions-common-upsert-pr-comment-v3.0.8
   with:
     token: ${{ steps.token.outputs.token }}
     identifier: render-generated-files

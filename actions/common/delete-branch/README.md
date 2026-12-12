@@ -9,7 +9,7 @@ outside the markers.
 
 Deletes a branch from a repository. Fails gracefully if the branch does not exist.
 
-[actions-common-delete-branch-v2.0.13](https://github.com/TimSchoenle/actions/releases/tag/actions-common-delete-branch-v2.0.13) · JavaScript action (node24)
+[actions-common-delete-branch-v2.0.14](https://github.com/TimSchoenle/actions/releases/tag/actions-common-delete-branch-v2.0.14) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -38,7 +38,7 @@ jobs:
     permissions:
       contents: write # to delete the branch
     steps:
-      - uses: TimSchoenle/actions/actions/common/delete-branch@007ae8a761c2009c3489bad6ea20baf7df2c3906 # tag=actions-common-delete-branch-v2.0.13
+      - uses: TimSchoenle/actions/actions/common/delete-branch@actions-common-delete-branch-v2.0.14 # tag=actions-common-delete-branch-v2.0.14
         with:
           token: ${{ github.token }}
           branch_name: ${{ github.event.pull_request.head.ref }}
