@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.1.7](https://github.com/TimSchoenle/actions/compare/src-actions-maintenance-timed-auto-merge-v3.1.6...src-actions-maintenance-timed-auto-merge-v3.1.7) (2026-12-12)
+
+
+### Dependencies
+
+* **deps:** update dependency @fast-check/vitest to v0.6.2 ([#2456](https://github.com/TimSchoenle/actions/issues/2456)) ([de57af2](https://github.com/TimSchoenle/actions/commit/de57af2e8668a76a37b2d66d3f61350781f48de9))
+
 ## [3.1.6](https://github.com/TimSchoenle/actions/compare/src-actions-maintenance-timed-auto-merge-v3.1.5...src-actions-maintenance-timed-auto-merge-v3.1.6) (2026-12-09)
 
 

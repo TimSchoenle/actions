@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.13](https://github.com/TimSchoenle/actions/compare/src-actions-helm-apply-chart-updates-v2.0.12...src-actions-helm-apply-chart-updates-v2.0.13) (2026-12-12)
+
+
+### Dependencies
+
+* **deps:** update dependency @fast-check/vitest to v0.6.2 ([#2456](https://github.com/TimSchoenle/actions/issues/2456)) ([de57af2](https://github.com/TimSchoenle/actions/commit/de57af2e8668a76a37b2d66d3f61350781f48de9))
+
 ## [2.0.12](https://github.com/TimSchoenle/actions/compare/src-actions-helm-apply-chart-updates-v2.0.11...src-actions-helm-apply-chart-updates-v2.0.12) (2026-12-09)
 
 

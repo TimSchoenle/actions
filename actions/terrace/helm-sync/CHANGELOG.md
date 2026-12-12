@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.11](https://github.com/TimSchoenle/actions/compare/src-actions-terrace-helm-sync-v1.1.10...src-actions-terrace-helm-sync-v1.1.11) (2026-12-12)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2457](https://github.com/TimSchoenle/actions/issues/2457)) ([572f00a](https://github.com/TimSchoenle/actions/commit/572f00a21f2a251929a9d27a409e1d35b2c3c21d))
+
 ## [1.1.10](https://github.com/TimSchoenle/actions/compare/src-actions-terrace-helm-sync-v1.1.9...src-actions-terrace-helm-sync-v1.1.10) (2026-12-11)
 
 

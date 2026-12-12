@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.2](https://github.com/TimSchoenle/actions/compare/src-actions-terrace-release-contract-v1.1.1...src-actions-terrace-release-contract-v1.1.2) (2026-12-12)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2457](https://github.com/TimSchoenle/actions/issues/2457)) ([572f00a](https://github.com/TimSchoenle/actions/commit/572f00a21f2a251929a9d27a409e1d35b2c3c21d))
+
 ## [1.1.1](https://github.com/TimSchoenle/actions/compare/src-actions-terrace-release-contract-v1.1.0...src-actions-terrace-release-contract-v1.1.1) (2026-12-11)
 
 
