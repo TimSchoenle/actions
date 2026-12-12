@@ -9,7 +9,7 @@ outside the markers.
 
 Delete the [bans] skip entries in a cargo-deny configuration that cargo-deny reports as unnecessary, so a dependency update that resolves a duplicate stops failing -D unnecessary-skip. In verify mode, check that a changed configuration only lost skip entries.
 
-[actions-rust-cargo-deny-prune-v1.3.3](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-cargo-deny-prune-v1.3.3) · JavaScript action (node24)
+[actions-rust-cargo-deny-prune-v1.3.4](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-cargo-deny-prune-v1.3.4) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 A cargo-deny `[bans]` configuration with `multiple-versions = "deny"` lists every tolerated duplicate in `skip`, and
@@ -41,7 +41,7 @@ parsed and re-serialised, because a TOML round trip drops the comments that say 
 ## Usage
 
 ```yaml
-- uses: TimSchoenle/actions/actions/rust/cargo-deny-prune@007ae8a761c2009c3489bad6ea20baf7df2c3906 # tag=actions-rust-cargo-deny-prune-v1.3.3
+- uses: TimSchoenle/actions/actions/rust/cargo-deny-prune@actions-rust-cargo-deny-prune-v1.3.4 # tag=actions-rust-cargo-deny-prune-v1.3.4
 ```
 <!-- /docs:generated usage -->
 
