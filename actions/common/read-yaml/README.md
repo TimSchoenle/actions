@@ -9,7 +9,7 @@ outside the markers.
 
 A action to read a value from a YAML file using dot notation
 
-[actions-common-read-yaml-v3.0.8](https://github.com/TimSchoenle/actions/releases/tag/actions-common-read-yaml-v3.0.8) · JavaScript action (node24)
+[actions-common-read-yaml-v3.0.9](https://github.com/TimSchoenle/actions/releases/tag/actions-common-read-yaml-v3.0.9) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -20,7 +20,7 @@ A action to read a value from a YAML file using dot notation
 ```yaml
 # Fails the step when the key is missing, so a later step never sees an empty version.
 - id: chart
-  uses: TimSchoenle/actions/actions/common/read-yaml@96e7d418d3210ad152af9cb3af87884949ff3529 # tag=actions-common-read-yaml-v3.0.8
+  uses: TimSchoenle/actions/actions/common/read-yaml@actions-common-read-yaml-v3.0.9 # tag=actions-common-read-yaml-v3.0.9
   with:
     file: charts/api/Chart.yaml
     key: version

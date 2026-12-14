@@ -9,7 +9,7 @@ outside the markers.
 
 Runs Gradle spotlessApply and uploads the changes as a patch artifact for common/commit-patch to commit from a separate job. Holds no token.
 
-[actions-java-gradle-auto-spotless-v2.0.9](https://github.com/TimSchoenle/actions/releases/tag/actions-java-gradle-auto-spotless-v2.0.9) · Composite action
+[actions-java-gradle-auto-spotless-v2.0.10](https://github.com/TimSchoenle/actions/releases/tag/actions-java-gradle-auto-spotless-v2.0.10) · Composite action
 <!-- /docs:generated header -->
 
 The action runs `spotlessApply` in the caller's checkout and uploads what it changed as a
@@ -56,7 +56,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
 
       - id: spotless
-        uses: TimSchoenle/actions/actions/java-gradle/auto-spotless@29c5a7ffacf228e45dd0320c9d83ce776fc08123 # tag=actions-java-gradle-auto-spotless-v2.0.9
+        uses: TimSchoenle/actions/actions/java-gradle/auto-spotless@actions-java-gradle-auto-spotless-v2.0.10 # tag=actions-java-gradle-auto-spotless-v2.0.10
         with:
           java_version: '21'
           artifact_name: auto-spotless
@@ -86,7 +86,7 @@ jobs:
           permission-pull-requests: write # only for the comment below
 
       - id: commit
-        uses: TimSchoenle/actions/actions/common/commit-patch@96e7d418d3210ad152af9cb3af87884949ff3529 # tag=actions-common-commit-patch-v3.2.5
+        uses: TimSchoenle/actions/actions/common/commit-patch@actions-common-commit-patch-v3.2.6 # tag=actions-common-commit-patch-v3.2.6
         with:
           token: ${{ steps.token.outputs.token }}
           artifact_name: auto-spotless
@@ -95,7 +95,7 @@ jobs:
 
       # Optional. v1 posted this comment itself.
       - if: steps.commit.outputs.changes_committed == 'true'
-        uses: TimSchoenle/actions/actions/common/upsert-pr-comment@96e7d418d3210ad152af9cb3af87884949ff3529 # tag=actions-common-upsert-pr-comment-v3.0.8
+        uses: TimSchoenle/actions/actions/common/upsert-pr-comment@actions-common-upsert-pr-comment-v3.0.9 # tag=actions-common-upsert-pr-comment-v3.0.9
         with:
           token: ${{ steps.token.outputs.token }}
           identifier: 'java-gradle-auto-spotless'

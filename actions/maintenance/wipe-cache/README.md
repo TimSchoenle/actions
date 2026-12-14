@@ -9,7 +9,7 @@ outside the markers.
 
 Deletes every GitHub Actions cache entry recorded for one branch or one pull request merge ref. Refuses the default branch unless allow_default_branch is true.
 
-[actions-maintenance-wipe-cache-v3.1.8](https://github.com/TimSchoenle/actions/releases/tag/actions-maintenance-wipe-cache-v3.1.8) · JavaScript action (node24)
+[actions-maintenance-wipe-cache-v3.1.9](https://github.com/TimSchoenle/actions/releases/tag/actions-maintenance-wipe-cache-v3.1.9) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 The action works through the REST API: `GET /repos/{owner}/{repo}/actions/caches?ref=` to list the entries and
@@ -40,7 +40,7 @@ jobs:
     permissions:
       actions: write # to list and delete caches
     steps:
-      - uses: TimSchoenle/actions/actions/maintenance/wipe-cache@96e7d418d3210ad152af9cb3af87884949ff3529 # tag=actions-maintenance-wipe-cache-v3.1.8
+      - uses: TimSchoenle/actions/actions/maintenance/wipe-cache@actions-maintenance-wipe-cache-v3.1.9 # tag=actions-maintenance-wipe-cache-v3.1.9
         with:
           token: ${{ github.token }}
 ```
@@ -48,7 +48,7 @@ jobs:
 ### Another branch, or a dry run first
 
 ```yaml
-- uses: TimSchoenle/actions/actions/maintenance/wipe-cache@96e7d418d3210ad152af9cb3af87884949ff3529 # tag=actions-maintenance-wipe-cache-v3.1.8
+- uses: TimSchoenle/actions/actions/maintenance/wipe-cache@actions-maintenance-wipe-cache-v3.1.9 # tag=actions-maintenance-wipe-cache-v3.1.9
   with:
     token: ${{ github.token }}
     branch: ${{ inputs.branch }}
