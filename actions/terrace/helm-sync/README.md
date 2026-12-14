@@ -47,7 +47,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: TimSchoenle/actions/actions/terrace/helm-sync@actions-terrace-helm-sync-v1.1.11 # tag=actions-terrace-helm-sync-v1.1.11
+      - uses: TimSchoenle/actions/actions/terrace/helm-sync@96e7d418d3210ad152af9cb3af87884949ff3529 # tag=actions-terrace-helm-sync-v1.1.11
         with:
           token: ${{ steps.token.outputs.token }}
           file_pattern: charts
@@ -59,7 +59,7 @@ jobs:
 # Only the value schemas and README references are rewritten from the contracts already vendored,
 # and with no token nothing is committed: a later step decides what to do with changed.
 - id: sync
-  uses: TimSchoenle/actions/actions/terrace/helm-sync@actions-terrace-helm-sync-v1.1.11 # tag=actions-terrace-helm-sync-v1.1.11
+  uses: TimSchoenle/actions/actions/terrace/helm-sync@96e7d418d3210ad152af9cb3af87884949ff3529 # tag=actions-terrace-helm-sync-v1.1.11
   with:
     pull: 'false'
 
