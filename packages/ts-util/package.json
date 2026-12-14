@@ -73,7 +73,7 @@
   },
   "devDependencies": {
     "@fast-check/vitest": "0.6.2",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@typescript/native": "npm:typescript@7.0.2",
     "fast-check": "4.11.0",
     "vitest": "5.1.2"
