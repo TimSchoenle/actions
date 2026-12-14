@@ -40,7 +40,7 @@ jobs:
       # 29139614 is renovate[bot]. A commit pushed on top by anyone else, one without a valid
       # signature, or a pull request from a fork makes verified false.
       - id: authors
-        uses: TimSchoenle/actions/actions/helper/verify-commit-authors@actions-helper-verify-commit-authors-v4.0.8 # tag=actions-helper-verify-commit-authors-v4.0.8
+        uses: TimSchoenle/actions/actions/helper/verify-commit-authors@96e7d418d3210ad152af9cb3af87884949ff3529 # tag=actions-helper-verify-commit-authors-v4.0.8
         with:
           pr_url: ${{ github.event.pull_request.html_url }}
           github_token: ${{ github.token }}
