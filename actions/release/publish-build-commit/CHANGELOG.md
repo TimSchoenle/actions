@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.8](https://github.com/TimSchoenle/actions/compare/src-actions-release-publish-build-commit-v2.0.7...src-actions-release-publish-build-commit-v2.0.8) (2026-12-14)
+
+
+### Dependencies
+
+* **deps:** update dependency @types/node to v26.6.12 ([#2466](https://github.com/TimSchoenle/actions/issues/2466)) ([80b522b](https://github.com/TimSchoenle/actions/commit/80b522bef7c1246431dbb7f7ec52772ea738b6bb))
+
 ## [2.0.7](https://github.com/TimSchoenle/actions/compare/src-actions-release-publish-build-commit-v2.0.6...src-actions-release-publish-build-commit-v2.0.7) (2026-12-09)
 
 

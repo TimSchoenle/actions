@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.15](https://github.com/TimSchoenle/actions/compare/src-actions-docker-image-check-summary-v2.0.14...src-actions-docker-image-check-summary-v2.0.15) (2026-12-14)
+
+
+### Dependencies
+
+* **deps:** update dependency @types/node to v26.6.12 ([#2466](https://github.com/TimSchoenle/actions/issues/2466)) ([80b522b](https://github.com/TimSchoenle/actions/commit/80b522bef7c1246431dbb7f7ec52772ea738b6bb))
+
 ## [2.0.14](https://github.com/TimSchoenle/actions/compare/src-actions-docker-image-check-summary-v2.0.13...src-actions-docker-image-check-summary-v2.0.14) (2026-12-11)
 
 

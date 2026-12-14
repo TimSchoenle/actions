@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.9](https://github.com/TimSchoenle/actions/compare/src-actions-release-resolve-actions-v1.1.8...src-actions-release-resolve-actions-v1.1.9) (2026-12-14)
+
+
+### Dependencies
+
+* **deps:** update dependency @types/node to v26.6.12 ([#2466](https://github.com/TimSchoenle/actions/issues/2466)) ([80b522b](https://github.com/TimSchoenle/actions/commit/80b522bef7c1246431dbb7f7ec52772ea738b6bb))
+
 ## [1.1.8](https://github.com/TimSchoenle/actions/compare/src-actions-release-resolve-actions-v1.1.7...src-actions-release-resolve-actions-v1.1.8) (2026-12-09)
 
 

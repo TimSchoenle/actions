@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.11](https://github.com/TimSchoenle/actions/compare/src-actions-common-setup-app-git-identity-v2.0.10...src-actions-common-setup-app-git-identity-v2.0.11) (2026-12-14)
+
+
+### Dependencies
+
+* **deps:** update dependency @types/node to v26.6.12 ([#2466](https://github.com/TimSchoenle/actions/issues/2466)) ([80b522b](https://github.com/TimSchoenle/actions/commit/80b522bef7c1246431dbb7f7ec52772ea738b6bb))
+
 ## [2.0.10](https://github.com/TimSchoenle/actions/compare/src-actions-common-setup-app-git-identity-v2.0.9...src-actions-common-setup-app-git-identity-v2.0.10) (2026-12-09)
 
 
