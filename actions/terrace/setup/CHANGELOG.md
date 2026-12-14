@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.1.1](https://github.com/TimSchoenle/actions/compare/src-actions-terrace-setup-v4.1.0...src-actions-terrace-setup-v4.1.1) (2026-12-12)
+
+
+### Dependencies
+
+* **deps:** update dependency @fast-check/vitest to v0.6.2 ([#2456](https://github.com/TimSchoenle/actions/issues/2456)) ([de57af2](https://github.com/TimSchoenle/actions/commit/de57af2e8668a76a37b2d66d3f61350781f48de9))
+
 ## [4.1.0](https://github.com/TimSchoenle/actions/compare/src-actions-terrace-setup-v4.0.9...src-actions-terrace-setup-v4.1.0) (2026-12-11)
 
 

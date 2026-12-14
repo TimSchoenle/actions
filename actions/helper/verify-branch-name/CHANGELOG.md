@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.8](https://github.com/TimSchoenle/actions/compare/src-actions-helper-verify-branch-name-v3.0.7...src-actions-helper-verify-branch-name-v3.0.8) (2026-12-12)
+
+
+### Dependencies
+
+* **deps:** update dependency @fast-check/vitest to v0.6.2 ([#2456](https://github.com/TimSchoenle/actions/issues/2456)) ([de57af2](https://github.com/TimSchoenle/actions/commit/de57af2e8668a76a37b2d66d3f61350781f48de9))
+
 ## [3.0.7](https://github.com/TimSchoenle/actions/compare/src-actions-helper-verify-branch-name-v3.0.6...src-actions-helper-verify-branch-name-v3.0.7) (2026-12-09)
 
 

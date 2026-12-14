@@ -9,7 +9,7 @@ outside the markers.
 
 Action that runs cargo nextest to verify Rust code passes tests.
 
-[actions-rust-test-v2.0.9](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-test-v2.0.9) · Composite action
+[actions-rust-test-v2.0.10](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-test-v2.0.10) · Composite action
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -35,7 +35,7 @@ jobs:
     permissions:
       contents: read # to fetch code
     steps:
-      - uses: TimSchoenle/actions/actions/rust/test@4b317a52f9db0db863efd057354526598a0b59a0 # tag=actions-rust-test-v2.0.9
+      - uses: TimSchoenle/actions/actions/rust/test@actions-rust-test-v2.0.10 # tag=actions-rust-test-v2.0.10
 ```
 <!-- /docs:generated usage -->
 

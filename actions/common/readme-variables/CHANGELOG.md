@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.13](https://github.com/TimSchoenle/actions/compare/src-actions-common-readme-variables-v2.1.12...src-actions-common-readme-variables-v2.1.13) (2026-12-12)
+
+
+### Dependencies
+
+* **deps:** update dependency @fast-check/vitest to v0.6.2 ([#2456](https://github.com/TimSchoenle/actions/issues/2456)) ([de57af2](https://github.com/TimSchoenle/actions/commit/de57af2e8668a76a37b2d66d3f61350781f48de9))
+
 ## [2.1.12](https://github.com/TimSchoenle/actions/compare/src-actions-common-readme-variables-v2.1.11...src-actions-common-readme-variables-v2.1.12) (2026-12-09)
 
 
