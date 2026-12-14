@@ -5,7 +5,7 @@
     set -euo pipefail
     echo "bytes=$(docker image inspect api:${{ github.sha }} --format '{{ .Size }}')" >> "$GITHUB_OUTPUT"
 
-- uses: TimSchoenle/actions/actions/common/upsert-pr-comment@007ae8a761c2009c3489bad6ea20baf7df2c3906 # tag=actions-common-upsert-pr-comment-v3.0.7
+- uses: TimSchoenle/actions/actions/common/upsert-pr-comment@96e7d418d3210ad152af9cb3af87884949ff3529 # tag=actions-common-upsert-pr-comment-v3.0.8
   with:
     token: ${{ steps.token.outputs.token }}
     identifier: docker-image-size

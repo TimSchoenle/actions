@@ -86,7 +86,7 @@ jobs:
           permission-pull-requests: write # only for the comment below
 
       - id: commit
-        uses: TimSchoenle/actions/actions/common/commit-patch@actions-common-commit-patch-v3.2.5 # tag=actions-common-commit-patch-v3.2.5
+        uses: TimSchoenle/actions/actions/common/commit-patch@96e7d418d3210ad152af9cb3af87884949ff3529 # tag=actions-common-commit-patch-v3.2.5
         with:
           token: ${{ steps.token.outputs.token }}
           artifact_name: auto-spotless
@@ -95,7 +95,7 @@ jobs:
 
       # Optional. v1 posted this comment itself.
       - if: steps.commit.outputs.changes_committed == 'true'
-        uses: TimSchoenle/actions/actions/common/upsert-pr-comment@actions-common-upsert-pr-comment-v3.0.8 # tag=actions-common-upsert-pr-comment-v3.0.8
+        uses: TimSchoenle/actions/actions/common/upsert-pr-comment@96e7d418d3210ad152af9cb3af87884949ff3529 # tag=actions-common-upsert-pr-comment-v3.0.8
         with:
           token: ${{ steps.token.outputs.token }}
           identifier: 'java-gradle-auto-spotless'
