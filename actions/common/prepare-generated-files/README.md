@@ -79,7 +79,7 @@ jobs:
 ## Usage
 
 ```yaml
-- uses: TimSchoenle/actions/actions/common/prepare-generated-files@actions-common-prepare-generated-files-v1.1.5 # tag=actions-common-prepare-generated-files-v1.1.5
+- uses: TimSchoenle/actions/actions/common/prepare-generated-files@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-prepare-generated-files-v1.1.5
 ```
 <!-- /docs:generated usage -->
 

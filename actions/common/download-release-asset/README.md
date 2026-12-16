@@ -37,7 +37,7 @@ ID. A 404 is not retried that way: the asset does not exist. Both routes feed th
     } >> "$GITHUB_OUTPUT"
 
 - id: download
-  uses: TimSchoenle/actions/actions/common/download-release-asset@actions-common-download-release-asset-v1.1.10 # tag=actions-common-download-release-asset-v1.1.10
+  uses: TimSchoenle/actions/actions/common/download-release-asset@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-download-release-asset-v1.1.10
   with:
     repository: jdx/jactionlint
     tag: ${{ steps.release.outputs.tag }}
@@ -66,7 +66,7 @@ ID. A 404 is not retried that way: the asset does not exist. Both routes feed th
     } >> "$GITHUB_OUTPUT"
 
 - id: download
-  uses: TimSchoenle/actions/actions/common/download-release-asset@actions-common-download-release-asset-v1.1.10 # tag=actions-common-download-release-asset-v1.1.10
+  uses: TimSchoenle/actions/actions/common/download-release-asset@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-download-release-asset-v1.1.10
   with:
     repository: jdx/jactionlint
     tag: ${{ steps.release.outputs.tag }}

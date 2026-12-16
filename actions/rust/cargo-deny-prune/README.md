@@ -41,7 +41,7 @@ parsed and re-serialised, because a TOML round trip drops the comments that say 
 ## Usage
 
 ```yaml
-- uses: TimSchoenle/actions/actions/rust/cargo-deny-prune@actions-rust-cargo-deny-prune-v1.3.5 # tag=actions-rust-cargo-deny-prune-v1.3.5
+- uses: TimSchoenle/actions/actions/rust/cargo-deny-prune@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-rust-cargo-deny-prune-v1.3.5
 ```
 <!-- /docs:generated usage -->
 

@@ -50,7 +50,7 @@ jobs:
           permission-contents: write
 
       - id: commit
-        uses: TimSchoenle/actions/actions/common/commit-changes@actions-common-commit-changes-v3.1.9 # tag=actions-common-commit-changes-v3.1.9
+        uses: TimSchoenle/actions/actions/common/commit-changes@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-commit-changes-v3.1.9
         with:
           token: ${{ steps.token.outputs.token }}
           commit_message: 'chore: regenerate files'

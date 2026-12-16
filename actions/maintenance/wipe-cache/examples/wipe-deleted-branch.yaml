@@ -13,6 +13,6 @@ jobs:
     permissions:
       actions: write # to list and delete caches
     steps:
-      - uses: TimSchoenle/actions/actions/maintenance/wipe-cache@96e7d418d3210ad152af9cb3af87884949ff3529 # tag=actions-maintenance-wipe-cache-v3.1.8
+      - uses: TimSchoenle/actions/actions/maintenance/wipe-cache@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-maintenance-wipe-cache-v3.1.9
         with:
           token: ${{ github.token }}
