@@ -36,7 +36,7 @@ jobs:
       # Reads the branch and both repositories from the pull_request payload, so it needs no checkout.
       # A fork's branch fails the check even when its name matches.
       - id: branch
-        uses: TimSchoenle/actions/actions/helper/verify-branch-name@actions-helper-verify-branch-name-v3.0.9 # tag=actions-helper-verify-branch-name-v3.0.9
+        uses: TimSchoenle/actions/actions/helper/verify-branch-name@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-helper-verify-branch-name-v3.0.9
         with:
           branch_pattern: '^release-please--branches--.*$'
 

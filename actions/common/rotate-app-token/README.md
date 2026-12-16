@@ -16,7 +16,7 @@ Mints an installation token for each of several GitHub Apps and returns the one 
 ## Usage
 
 ```yaml
-- uses: TimSchoenle/actions/actions/common/rotate-app-token@actions-common-rotate-app-token-v1.1.2 # tag=actions-common-rotate-app-token-v1.1.2
+- uses: TimSchoenle/actions/actions/common/rotate-app-token@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-rotate-app-token-v1.1.2
   with:
     app_ids: # required, see Inputs
     private_keys: # required, see Inputs
