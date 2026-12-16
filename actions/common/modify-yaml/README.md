@@ -9,7 +9,7 @@ outside the markers.
 
 A action to modify a value in a YAML file while strictly preserving comments and structure
 
-[actions-common-modify-yaml-v3.0.8](https://github.com/TimSchoenle/actions/releases/tag/actions-common-modify-yaml-v3.0.8) · JavaScript action (node24)
+[actions-common-modify-yaml-v3.0.9](https://github.com/TimSchoenle/actions/releases/tag/actions-common-modify-yaml-v3.0.9) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -21,7 +21,7 @@ A action to modify a value in a YAML file while strictly preserving comments and
 # Edits the file in the workspace only. Comments and quoting elsewhere in values.yaml survive.
 # Committing the change is a separate step.
 - id: tag
-  uses: TimSchoenle/actions/actions/common/modify-yaml@actions-common-modify-yaml-v3.0.8 # tag=actions-common-modify-yaml-v3.0.8
+  uses: TimSchoenle/actions/actions/common/modify-yaml@actions-common-modify-yaml-v3.0.9 # tag=actions-common-modify-yaml-v3.0.9
   with:
     file: charts/api/values.yaml
     key: image.tag

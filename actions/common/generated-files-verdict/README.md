@@ -9,7 +9,7 @@ outside the markers.
 
 Fails a pull request while a generator job failed or left changes uncommitted, and merges every pending generator patch into one artifact for common/commit-patch.
 
-[actions-common-generated-files-verdict-v1.2.12](https://github.com/TimSchoenle/actions/releases/tag/actions-common-generated-files-verdict-v1.2.12) · Composite action
+[actions-common-generated-files-verdict-v1.2.13](https://github.com/TimSchoenle/actions/releases/tag/actions-common-generated-files-verdict-v1.2.13) · Composite action
 <!-- /docs:generated header -->
 
 The required check of a repository's Generate workflow. It fails a pull request while any generator job failed or
@@ -52,7 +52,7 @@ jobs:
           persist-credentials: false
       - run: ./scripts/render-docs.sh
       - id: patch
-        uses: TimSchoenle/actions/actions/common/create-patch@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-create-patch-v2.1.5
+        uses: TimSchoenle/actions/actions/common/create-patch@actions-common-create-patch-v2.1.6 # tag=actions-common-create-patch-v2.1.6
         with:
           artifact_name: docs
           paths: README.md docs
@@ -68,7 +68,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: TimSchoenle/actions/actions/common/generated-files-verdict@29c5a7ffacf228e45dd0320c9d83ce776fc08123 # tag=actions-common-generated-files-verdict-v1.2.12
+      - uses: TimSchoenle/actions/actions/common/generated-files-verdict@actions-common-generated-files-verdict-v1.2.13 # tag=actions-common-generated-files-verdict-v1.2.13
         with:
           needs: ${{ toJSON(needs) }}
 ```
