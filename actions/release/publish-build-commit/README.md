@@ -9,7 +9,7 @@ outside the markers.
 
 Publishes bundles built by release/build-actions: a build commit B with the source commit tree plus the bundles, a fast-forwarded releases branch, consumer tags on B, source tags on the source commit, and GitHub Releases with checksum assets. Every step is idempotent and no repository code runs.
 
-[actions-release-publish-build-commit-v2.0.7](https://github.com/TimSchoenle/actions/releases/tag/actions-release-publish-build-commit-v2.0.7) · Composite action
+[actions-release-publish-build-commit-v2.0.8](https://github.com/TimSchoenle/actions/releases/tag/actions-release-publish-build-commit-v2.0.8) · Composite action
 <!-- /docs:generated header -->
 
 The privileged end of a build-on-release pipeline. The default branch holds sources only; this action turns a source
@@ -68,11 +68,11 @@ jobs:
 
       # Re-derived here, so the notes files exist in this job.
       - id: plan
-        uses: TimSchoenle/actions/actions/release/plan-release-please@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-release-plan-release-please-v1.1.8
+        uses: TimSchoenle/actions/actions/release/plan-release-please@actions-release-plan-release-please-v1.1.9 # tag=actions-release-plan-release-please-v1.1.9
         with:
           mode: plan
 
-      - uses: TimSchoenle/actions/actions/release/publish-build-commit@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-release-publish-build-commit-v2.0.7
+      - uses: TimSchoenle/actions/actions/release/publish-build-commit@actions-release-publish-build-commit-v2.0.8 # tag=actions-release-publish-build-commit-v2.0.8
         with:
           token: ${{ steps.token.outputs.token }}
           source-sha: ${{ github.sha }}
@@ -129,7 +129,7 @@ jobs:
           releases="$(jq -cn --arg tag "v${VERSION}" --arg notes "$notes" '[{consumerTag: $tag, releaseName: $tag, notesFile: $notes}]')"
           echo "releases=${releases}" >> "$GITHUB_OUTPUT"
 
-      - uses: TimSchoenle/actions/actions/release/publish-build-commit@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-release-publish-build-commit-v2.0.7
+      - uses: TimSchoenle/actions/actions/release/publish-build-commit@actions-release-publish-build-commit-v2.0.8 # tag=actions-release-publish-build-commit-v2.0.8
         with:
           token: ${{ steps.token.outputs.token }}
           source-sha: ${{ github.sha }}

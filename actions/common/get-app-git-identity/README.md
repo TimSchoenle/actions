@@ -9,7 +9,7 @@ outside the markers.
 
 Resolves the git identity (username, email, user ID) for a GitHub App bot.
 
-[actions-common-get-app-git-identity-v2.0.13](https://github.com/TimSchoenle/actions/releases/tag/actions-common-get-app-git-identity-v2.0.13) · JavaScript action (node24)
+[actions-common-get-app-git-identity-v2.0.14](https://github.com/TimSchoenle/actions/releases/tag/actions-common-get-app-git-identity-v2.0.14) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -31,7 +31,7 @@ jobs:
     permissions: {}
     steps:
       - id: bot
-        uses: TimSchoenle/actions/actions/common/get-app-git-identity@96e7d418d3210ad152af9cb3af87884949ff3529 # tag=actions-common-get-app-git-identity-v2.0.13
+        uses: TimSchoenle/actions/actions/common/get-app-git-identity@actions-common-get-app-git-identity-v2.0.14 # tag=actions-common-get-app-git-identity-v2.0.14
         with:
           app-slug: my-app
           token: ${{ github.token }}

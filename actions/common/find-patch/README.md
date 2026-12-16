@@ -9,7 +9,7 @@ outside the markers.
 
 Reports whether a run uploaded a non-empty common/create-patch artifact, without any secret, so a workflow_run job can skip minting a write token when there is nothing to commit.
 
-[actions-common-find-patch-v1.2.3](https://github.com/TimSchoenle/actions/releases/tag/actions-common-find-patch-v1.2.3) · Composite action
+[actions-common-find-patch-v1.2.4](https://github.com/TimSchoenle/actions/releases/tag/actions-common-find-patch-v1.2.4) · Composite action
 <!-- /docs:generated header -->
 
 The artifact is the one [`common/create-patch`](../create-patch) uploads. A `workflow_run` workflow runs this action
@@ -64,7 +64,7 @@ jobs:
       has_changes: ${{ steps.patch.outputs.has_changes }}
     steps:
       - id: patch
-        uses: TimSchoenle/actions/actions/common/find-patch@29c5a7ffacf228e45dd0320c9d83ce776fc08123 # tag=actions-common-find-patch-v1.2.3
+        uses: TimSchoenle/actions/actions/common/find-patch@actions-common-find-patch-v1.2.4 # tag=actions-common-find-patch-v1.2.4
         with:
           run_id: ${{ github.event.workflow_run.id }}
           artifact_name: format-patch

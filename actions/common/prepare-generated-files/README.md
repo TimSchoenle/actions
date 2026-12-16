@@ -9,7 +9,7 @@ outside the markers.
 
 Finds the merged generator patch of a pull_request run, fetches the pull request head without a checkout and writes the files the caller checks as the commit would leave them, from a workflow_run job. Uses no secret.
 
-[actions-common-prepare-generated-files-v1.1.4](https://github.com/TimSchoenle/actions/releases/tag/actions-common-prepare-generated-files-v1.1.4) · Composite action
+[actions-common-prepare-generated-files-v1.1.5](https://github.com/TimSchoenle/actions/releases/tag/actions-common-prepare-generated-files-v1.1.5) · Composite action
 <!-- /docs:generated header -->
 
 The first half of a repository's Generate Commit job for a repository that checks generated files before they are
@@ -79,7 +79,7 @@ jobs:
 ## Usage
 
 ```yaml
-- uses: TimSchoenle/actions/actions/common/prepare-generated-files@4b317a52f9db0db863efd057354526598a0b59a0 # tag=actions-common-prepare-generated-files-v1.1.4
+- uses: TimSchoenle/actions/actions/common/prepare-generated-files@actions-common-prepare-generated-files-v1.1.5 # tag=actions-common-prepare-generated-files-v1.1.5
 ```
 <!-- /docs:generated usage -->
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.1.2](https://github.com/TimSchoenle/actions/compare/src-actions-terrace-setup-v4.1.1...src-actions-terrace-setup-v4.1.2) (2026-12-14)
+
+
+### Dependencies
+
+* **deps:** update all non-major action updates ([#2465](https://github.com/TimSchoenle/actions/issues/2465)) ([bde68bb](https://github.com/TimSchoenle/actions/commit/bde68bb61f80740529d2b0c236582623692dd99b))
+* **deps:** update dependency @types/node to v26.6.12 ([#2466](https://github.com/TimSchoenle/actions/issues/2466)) ([80b522b](https://github.com/TimSchoenle/actions/commit/80b522bef7c1246431dbb7f7ec52772ea738b6bb))
+
 ## [4.1.1](https://github.com/TimSchoenle/actions/compare/src-actions-terrace-setup-v4.1.0...src-actions-terrace-setup-v4.1.1) (2026-12-12)
 
 
