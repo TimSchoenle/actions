@@ -9,7 +9,7 @@ outside the markers.
 
 Updates open pull requests carrying a label with the latest commits of their base branch, oldest first, through the update-branch API, which merges the base into the head.
 
-[actions-maintenance-auto-rebase-v4.0.8](https://github.com/TimSchoenle/actions/releases/tag/actions-maintenance-auto-rebase-v4.0.8) · JavaScript action (node24)
+[actions-maintenance-auto-rebase-v4.0.9](https://github.com/TimSchoenle/actions/releases/tag/actions-maintenance-auto-rebase-v4.0.9) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 Each open pull request carrying `label` that is behind its base gets a call to
@@ -53,7 +53,7 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
 
-      - uses: TimSchoenle/actions/actions/maintenance/auto-rebase@96e7d418d3210ad152af9cb3af87884949ff3529 # tag=actions-maintenance-auto-rebase-v4.0.8
+      - uses: TimSchoenle/actions/actions/maintenance/auto-rebase@actions-maintenance-auto-rebase-v4.0.9 # tag=actions-maintenance-auto-rebase-v4.0.9
         with:
           token: ${{ steps.token.outputs.token }}
           label: dependencies

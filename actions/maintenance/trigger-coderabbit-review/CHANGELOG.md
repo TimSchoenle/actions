@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.1.1](https://github.com/TimSchoenle/actions/compare/src-actions-maintenance-trigger-coderabbit-review-v3.1.0...src-actions-maintenance-trigger-coderabbit-review-v3.1.1) (2026-12-14)
+
+
+### Dependencies
+
+* **deps:** update dependency @types/node to v26.6.12 ([#2466](https://github.com/TimSchoenle/actions/issues/2466)) ([80b522b](https://github.com/TimSchoenle/actions/commit/80b522bef7c1246431dbb7f7ec52772ea738b6bb))
+
 ## [3.1.0](https://github.com/TimSchoenle/actions/compare/src-actions-maintenance-trigger-coderabbit-review-v3.0.0...src-actions-maintenance-trigger-coderabbit-review-v3.1.0) (2026-12-09)
 
 

@@ -9,7 +9,7 @@ outside the markers.
 
 Ensures selected checks completed successfully when they were started.
 
-[actions-maintenance-ensure-actions-are-executed-v2.0.13](https://github.com/TimSchoenle/actions/releases/tag/actions-maintenance-ensure-actions-are-executed-v2.0.13) · JavaScript action (node24)
+[actions-maintenance-ensure-actions-are-executed-v2.0.14](https://github.com/TimSchoenle/actions/releases/tag/actions-maintenance-ensure-actions-are-executed-v2.0.14) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -45,7 +45,7 @@ jobs:
       checks: read # the check runs of the head commit
       actions: read # this run's jobs, the fallback when the commit has no check runs
     steps:
-      - uses: TimSchoenle/actions/actions/maintenance/ensure-actions-are-executed@96e7d418d3210ad152af9cb3af87884949ff3529 # tag=actions-maintenance-ensure-actions-are-executed-v2.0.13
+      - uses: TimSchoenle/actions/actions/maintenance/ensure-actions-are-executed@actions-maintenance-ensure-actions-are-executed-v2.0.14 # tag=actions-maintenance-ensure-actions-are-executed-v2.0.14
         with:
           token: ${{ github.token }}
           checks: |

@@ -9,7 +9,7 @@ outside the markers.
 
 Runs CodeQL on one language with build-mode none, excluding test sources so fixtures and assertion messages do not raise alerts, and uploads the result to code scanning.
 
-[actions-security-codeql-v1.1.16](https://github.com/TimSchoenle/actions/releases/tag/actions-security-codeql-v1.1.16) · Composite action
+[actions-security-codeql-v1.1.17](https://github.com/TimSchoenle/actions/releases/tag/actions-security-codeql-v1.1.17) · Composite action
 <!-- /docs:generated header -->
 
 Default setup reads a configuration file only from the `github-codeql-config-file` repository property, and custom
@@ -51,7 +51,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: TimSchoenle/actions/actions/security/codeql@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-security-codeql-v1.1.16
+      - uses: TimSchoenle/actions/actions/security/codeql@actions-security-codeql-v1.1.17 # tag=actions-security-codeql-v1.1.17
         with:
           language: ${{ matrix.language }}
           paths-ignore: |

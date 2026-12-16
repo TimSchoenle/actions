@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.11](https://github.com/TimSchoenle/actions/compare/src-actions-rust-coverage-codecov-v2.1.10...src-actions-rust-coverage-codecov-v2.1.11) (2026-12-14)
+
+
+### Dependencies
+
+* **deps:** update all non-major action updates ([#2465](https://github.com/TimSchoenle/actions/issues/2465)) ([bde68bb](https://github.com/TimSchoenle/actions/commit/bde68bb61f80740529d2b0c236582623692dd99b))
+
 ## [2.1.10](https://github.com/TimSchoenle/actions/compare/src-actions-rust-coverage-codecov-v2.1.9...src-actions-rust-coverage-codecov-v2.1.10) (2026-12-12)
 
 
