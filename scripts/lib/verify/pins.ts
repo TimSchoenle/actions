@@ -20,7 +20,7 @@ export const PINNED = {
   createAppToken: 'actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0',
   // Mints from every test App and keeps the token whose installation has the most REST budget left.
   rotateAppToken:
-    'TimSchoenle/actions/actions/common/rotate-app-token@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-common-rotate-app-token-v1.1.1',
+    'TimSchoenle/actions/actions/common/rotate-app-token@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-rotate-app-token-v1.1.2',
   setupBun:
     'TimSchoenle/actions/actions/bun/setup-cached@49acdef9979f343817ec2a85ddd25e5f34befc8b # tag=actions-bun-setup-cached-v4.0.0',
   // Used only by the jobs that must not install anything. Kept at the same version `setup-cached`
@@ -32,9 +32,9 @@ export const PINNED = {
   // The build and install steps run released versions, not this checkout's: the code that decides
   // which bundles a verdict runs must not come from the change under test.
   buildActions:
-    'TimSchoenle/actions/actions/release/build-actions@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-release-build-actions-v1.1.8',
+    'TimSchoenle/actions/actions/release/build-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-build-actions-v1.1.9',
   installBuiltActions:
-    'TimSchoenle/actions/actions/release/install-built-actions@4b317a52f9db0db863efd057354526598a0b59a0 # tag=actions-release-install-built-actions-v1.4.0',
+    'TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1',
 } as const;
 
 /** A key of {@link PINNED}. */
