@@ -46,7 +46,7 @@ runs:
   steps:
     - name: Install terrace-contract
       id: setup
-      uses: TimSchoenle/actions/actions/terrace/setup@4b317a52f9db0db863efd057354526598a0b59a0 # tag=actions-terrace-setup-v4.1.0
+      uses: TimSchoenle/actions/actions/terrace/setup@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-terrace-setup-v4.1.2
       with:
         version: ${{ inputs.version }}
         working_directory: ${{ inputs.working_directory }}
