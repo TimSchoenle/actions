@@ -35,7 +35,7 @@ steps:
 
   - uses: TimSchoenle/actions/actions/terrace/release-contract@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-terrace-release-contract-v1.1.3
     with:
-      version: '0.15.0'
+      version: '0.15.1'
       contracts: ${{ runner.temp }}/contracts
       images: |
         docker.io/acme/orders@${{ steps.manifest.outputs.digest }}
@@ -61,7 +61,7 @@ steps:
   # ... push the service's index to both registries, with each digest as a step output ...
   - uses: TimSchoenle/actions/actions/terrace/release-contract@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-terrace-release-contract-v1.1.3
     with:
-      version: '0.15.0'
+      version: '0.15.1'
       contract: ${{ runner.temp }}/contract/${{ matrix.service }}.json
       images: |
         docker.io/acme/${{ matrix.service }}@${{ steps.digests.outputs.dockerhub }}
