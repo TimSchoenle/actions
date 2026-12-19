@@ -58,13 +58,13 @@ took minutes.
   uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
 - name: Install the Rust toolchain
-  uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+  uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
 
 - name: Build the image
   run: docker build -t myservice:test .
 
 - name: Config contract
-  uses: TimSchoenle/actions/actions/rust/config-contract@actions-rust-config-contract-v2.0.14 # tag=actions-rust-config-contract-v2.0.14
+  uses: TimSchoenle/actions/actions/rust/config-contract@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-rust-config-contract-v2.0.14
   with:
     features: config-schema
     image: myservice:test
@@ -77,7 +77,7 @@ took minutes.
 # precedence. Naming neither uses the example config-schema, which is what every workflow written
 # before bin existed relies on.
 - name: Config contract
-  uses: TimSchoenle/actions/actions/rust/config-contract@actions-rust-config-contract-v2.0.14 # tag=actions-rust-config-contract-v2.0.14
+  uses: TimSchoenle/actions/actions/rust/config-contract@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-rust-config-contract-v2.0.14
   with:
     # A [[bin]], because other crates link it and the build runs the compiled artefact.
     bin: config-contract
@@ -97,7 +97,7 @@ strategy:
 
 steps:
   - name: Config contract
-    uses: TimSchoenle/actions/actions/rust/config-contract@actions-rust-config-contract-v2.0.14 # tag=actions-rust-config-contract-v2.0.14
+    uses: TimSchoenle/actions/actions/rust/config-contract@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-rust-config-contract-v2.0.14
     with:
       bin: config-contract
       extra_args: --service ${{ matrix.service }}
@@ -112,7 +112,7 @@ steps:
 # Each check is skipped by emptying its input, so a repository with no image, or no committed
 # contract, takes only the half that applies to it.
 - name: Config contract
-  uses: TimSchoenle/actions/actions/rust/config-contract@actions-rust-config-contract-v2.0.14 # tag=actions-rust-config-contract-v2.0.14
+  uses: TimSchoenle/actions/actions/rust/config-contract@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-rust-config-contract-v2.0.14
   with:
     source_directory: services/api
     package: api-config

@@ -9,7 +9,7 @@ outside the markers.
 
 Action that measures Rust test coverage with cargo llvm-cov and nextest, and uploads the coverage report and the JUnit test results to Codecov.
 
-[actions-rust-coverage-codecov-v2.1.11](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-coverage-codecov-v2.1.11) · Composite action
+[actions-rust-coverage-codecov-v2.1.12](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-coverage-codecov-v2.1.12) · Composite action
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -37,7 +37,7 @@ jobs:
       contents: read # to fetch code
       id-token: write # to authenticate the upload with OIDC
     steps:
-      - uses: TimSchoenle/actions/actions/rust/coverage-codecov@actions-rust-coverage-codecov-v2.1.11 # tag=actions-rust-coverage-codecov-v2.1.11
+      - uses: TimSchoenle/actions/actions/rust/coverage-codecov@actions-rust-coverage-codecov-v2.1.12 # tag=actions-rust-coverage-codecov-v2.1.12
         with:
           flags: unit
 ```

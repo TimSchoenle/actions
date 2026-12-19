@@ -9,7 +9,7 @@ outside the markers.
 
 Runs cargo fmt and uploads the changes as a patch artifact for common/commit-patch to commit from a separate job. Holds no token.
 
-[actions-rust-auto-format-v2.0.10](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-auto-format-v2.0.10) · Composite action
+[actions-rust-auto-format-v2.0.11](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-auto-format-v2.0.11) · Composite action
 <!-- /docs:generated header -->
 
 The action runs `cargo fmt` in the caller's checkout and uploads what it changed as a
@@ -56,7 +56,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
 
       - id: format
-        uses: TimSchoenle/actions/actions/rust/auto-format@actions-rust-auto-format-v2.0.10 # tag=actions-rust-auto-format-v2.0.10
+        uses: TimSchoenle/actions/actions/rust/auto-format@actions-rust-auto-format-v2.0.11 # tag=actions-rust-auto-format-v2.0.11
         with:
           artifact_name: rust-auto-format
 
@@ -83,7 +83,7 @@ jobs:
           private-key: ${{ secrets.BOT_PRIVATE_KEY }}
           permission-contents: write
 
-      - uses: TimSchoenle/actions/actions/common/commit-patch@actions-common-commit-patch-v3.2.6 # tag=actions-common-commit-patch-v3.2.6
+      - uses: TimSchoenle/actions/actions/common/commit-patch@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-commit-patch-v3.2.6
         with:
           token: ${{ steps.token.outputs.token }}
           artifact_name: rust-auto-format

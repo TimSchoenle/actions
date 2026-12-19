@@ -44,7 +44,7 @@ jobs:
         with:
           token: ${{ steps.token.outputs.token }}
 
-      - uses: TimSchoenle/actions/actions/common/setup-app-git-identity@actions-common-setup-app-git-identity-v2.0.11 # tag=actions-common-setup-app-git-identity-v2.0.11
+      - uses: TimSchoenle/actions/actions/common/setup-app-git-identity@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-setup-app-git-identity-v2.0.11
         with:
           app-slug: ${{ steps.token.outputs.app-slug }}
           token: ${{ steps.token.outputs.token }}

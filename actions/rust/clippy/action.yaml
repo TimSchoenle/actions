@@ -30,7 +30,7 @@ runs:
         ref: ${{ inputs.branch }}
 
     - name: Install stable toolchain
-      uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+      uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
       with:
         # A cache saved from a pull request is scoped to its ref, so no default-branch run can restore it,
         # yet it counts against the 10 GB quota and evicts the default branch's entries. A schedule always
@@ -39,7 +39,7 @@ runs:
         components: clippy
 
     - name: Run clippy
-      uses: clechasseur/rs-clippy-check@1f566b8b39778a3778838ac8350a1c1effd7b91c # v6.1.2
+      uses: clechasseur/rs-clippy-check@84e5f3ef2abf9165cee0ec59f0776c61137f9cbc # v6.1.3
       with:
         args: ${{ inputs.clippy_arguments }}
         working-directory: ${{ inputs.source_directory }}

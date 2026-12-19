@@ -9,7 +9,7 @@ outside the markers.
 
 Action that runs clippy to catch common mistakes and improve your Rust code.
 
-[actions-rust-clippy-v2.0.1](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-clippy-v2.0.1) · Composite action
+[actions-rust-clippy-v2.0.2](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-clippy-v2.0.2) · Composite action
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -35,7 +35,7 @@ jobs:
     permissions:
       contents: read # to fetch code
     steps:
-      - uses: TimSchoenle/actions/actions/rust/clippy@ded012bb09f11e42381c9b1b7c3ff0dbc09156bf # tag=actions-rust-clippy-v2.0.1
+      - uses: TimSchoenle/actions/actions/rust/clippy@actions-rust-clippy-v2.0.2 # tag=actions-rust-clippy-v2.0.2
         with:
           clippy_arguments: '--all-features --all-targets -- -D warnings'
 ```

@@ -60,7 +60,7 @@ runs:
   steps:
     - name: Install terrace-contract
       id: setup
-      uses: TimSchoenle/actions/actions/terrace/setup@4b317a52f9db0db863efd057354526598a0b59a0 # tag=actions-terrace-setup-v4.1.0
+      uses: TimSchoenle/actions/actions/terrace/setup@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-terrace-setup-v4.1.2
       with:
         version: ${{ inputs.version }}
         working_directory: ${{ inputs.working_directory }}
@@ -145,7 +145,7 @@ runs:
 
     - name: Comment on the pull request
       if: inputs.token != '' && github.event.pull_request.html_url != ''
-      uses: TimSchoenle/actions/actions/common/upsert-pr-comment@007ae8a761c2009c3489bad6ea20baf7df2c3906 # tag=actions-common-upsert-pr-comment-v3.0.7
+      uses: TimSchoenle/actions/actions/common/upsert-pr-comment@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-upsert-pr-comment-v3.0.9
       with:
         token: ${{ inputs.token }}
         identifier: ${{ inputs.comment_identifier }}

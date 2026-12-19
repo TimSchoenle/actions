@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.2](https://github.com/TimSchoenle/actions/compare/src-actions-rust-clippy-v2.0.1...src-actions-rust-clippy-v2.0.2) (2026-12-19)
+
+
+### Dependencies
+
+* **deps:** update actions-rust-lang/setup-rust-toolchain action to v2.0.2 ([#2484](https://github.com/TimSchoenle/actions/issues/2484)) ([80bea84](https://github.com/TimSchoenle/actions/commit/80bea84683a44db3db6d65e57ae4577e90fab18f))
+* **deps:** update clechasseur/rs-clippy-check action to v6.1.3 ([#2469](https://github.com/TimSchoenle/actions/issues/2469)) ([f4f1561](https://github.com/TimSchoenle/actions/commit/f4f1561423f18be7b439919f5c9360811898da57))
+
 ## [2.0.1](https://github.com/TimSchoenle/actions/compare/src-actions-rust-clippy-v2.0.0...src-actions-rust-clippy-v2.0.1) (2026-11-19)
 
 

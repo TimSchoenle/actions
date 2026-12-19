@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.4](https://github.com/TimSchoenle/actions/compare/src-actions-java-gradle-coverage-codecov-v1.2.3...src-actions-java-gradle-coverage-codecov-v1.2.4) (2026-12-19)
+
+
+### Dependencies
+
+* **deps:** update all non-major action updates ([#2476](https://github.com/TimSchoenle/actions/issues/2476)) ([d64a862](https://github.com/TimSchoenle/actions/commit/d64a8624143c70805990647ec421efbc94d75447))
+
 ## [1.2.3](https://github.com/TimSchoenle/actions/compare/src-actions-java-gradle-coverage-codecov-v1.2.2...src-actions-java-gradle-coverage-codecov-v1.2.3) (2026-12-04)
 
 
