@@ -33,7 +33,7 @@ steps:
       path: ${{ runner.temp }}/contracts
       pattern: contract-*
 
-  - uses: TimSchoenle/actions/actions/terrace/release-contract@actions-terrace-release-contract-v1.1.4 # tag=actions-terrace-release-contract-v1.1.4
+  - uses: TimSchoenle/actions/actions/terrace/release-contract@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-terrace-release-contract-v1.1.4
     with:
       version: '0.15.1'
       contracts: ${{ runner.temp }}/contracts
@@ -59,7 +59,7 @@ permissions:
 
 steps:
   # ... push the service's index to both registries, with each digest as a step output ...
-  - uses: TimSchoenle/actions/actions/terrace/release-contract@actions-terrace-release-contract-v1.1.4 # tag=actions-terrace-release-contract-v1.1.4
+  - uses: TimSchoenle/actions/actions/terrace/release-contract@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-terrace-release-contract-v1.1.4
     with:
       version: '0.15.1'
       contract: ${{ runner.temp }}/contract/${{ matrix.service }}.json
