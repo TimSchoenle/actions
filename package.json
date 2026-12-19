@@ -48,7 +48,7 @@
     "eslint-plugin-perfectionist": "5.14.0",
     "eslint-plugin-security": "4.2.1",
     "eslint-plugin-sonarjs": "4.2.3",
-    "eslint-plugin-unicorn": "80.0.0",
+    "eslint-plugin-unicorn": "81.0.2",
     "husky": "9.1.7",
     "iconv-lite": "0.7.3",
     "lint-staged": "17.7.0",
