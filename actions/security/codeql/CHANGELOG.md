@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.18](https://github.com/TimSchoenle/actions/compare/src-actions-security-codeql-v1.1.17...src-actions-security-codeql-v1.1.18) (2026-12-19)
+
+
+### Dependencies
+
+* **deps:** update github/codeql-action action to v4.39.7 ([#2474](https://github.com/TimSchoenle/actions/issues/2474)) ([808c979](https://github.com/TimSchoenle/actions/commit/808c97923592770a98cf3a3dbafa083651cd4657))
+
 ## [1.1.17](https://github.com/TimSchoenle/actions/compare/src-actions-security-codeql-v1.1.16...src-actions-security-codeql-v1.1.17) (2026-12-14)
 
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.26](https://github.com/TimSchoenle/actions/compare/src-actions-docker-image-check-v1.1.25...src-actions-docker-image-check-v1.1.26) (2026-12-19)
+
+
+### Dependencies
+
+* **deps:** update github/codeql-action action to v4.39.7 ([#2474](https://github.com/TimSchoenle/actions/issues/2474)) ([808c979](https://github.com/TimSchoenle/actions/commit/808c97923592770a98cf3a3dbafa083651cd4657))
+* **deps:** update internal action pins ([#2471](https://github.com/TimSchoenle/actions/issues/2471)) ([1e86425](https://github.com/TimSchoenle/actions/commit/1e864251016501e76baa02d2924ed8ce2a657518))
+
 ## [1.1.25](https://github.com/TimSchoenle/actions/compare/src-actions-docker-image-check-v1.1.24...src-actions-docker-image-check-v1.1.25) (2026-12-14)
 
 

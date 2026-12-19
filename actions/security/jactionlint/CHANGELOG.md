@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.1.13](https://github.com/TimSchoenle/actions/compare/src-actions-security-jactionlint-v1.1.12...src-actions-security-jactionlint-v1.1.13) (2026-12-19)
+
+
+### Dependencies
+
+* **deps:** update dependency jdx/jactionlint to v2.7.2 ([#2470](https://github.com/TimSchoenle/actions/issues/2470)) ([85fd0dc](https://github.com/TimSchoenle/actions/commit/85fd0dca2faba1f2553c30cf095c76805315a000))
+* **deps:** update github/codeql-action action to v4.39.7 ([#2474](https://github.com/TimSchoenle/actions/issues/2474)) ([808c979](https://github.com/TimSchoenle/actions/commit/808c97923592770a98cf3a3dbafa083651cd4657))
+* **deps:** update internal action pins ([#2471](https://github.com/TimSchoenle/actions/issues/2471)) ([1e86425](https://github.com/TimSchoenle/actions/commit/1e864251016501e76baa02d2924ed8ce2a657518))
+
 ## [1.1.12](https://github.com/TimSchoenle/actions/compare/src-actions-security-jactionlint-v1.1.11...src-actions-security-jactionlint-v1.1.12) (2026-12-14)
 
 

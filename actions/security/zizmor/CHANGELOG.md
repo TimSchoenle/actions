@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.14](https://github.com/TimSchoenle/actions/compare/src-actions-security-zizmor-v2.0.13...src-actions-security-zizmor-v2.0.14) (2026-12-19)
+
+
+### Dependencies
+
+* **deps:** update github/codeql-action action to v4.39.7 ([#2474](https://github.com/TimSchoenle/actions/issues/2474)) ([808c979](https://github.com/TimSchoenle/actions/commit/808c97923592770a98cf3a3dbafa083651cd4657))
+
 ## [2.0.13](https://github.com/TimSchoenle/actions/compare/src-actions-security-zizmor-v2.0.12...src-actions-security-zizmor-v2.0.13) (2026-12-14)
 
 

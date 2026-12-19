@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.4](https://github.com/TimSchoenle/actions/compare/src-actions-common-commit-generated-files-v1.4.3...src-actions-common-commit-generated-files-v1.4.4) (2026-12-19)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2471](https://github.com/TimSchoenle/actions/issues/2471)) ([1e86425](https://github.com/TimSchoenle/actions/commit/1e864251016501e76baa02d2924ed8ce2a657518))
+
 ## [1.4.3](https://github.com/TimSchoenle/actions/compare/src-actions-common-commit-generated-files-v1.4.2...src-actions-common-commit-generated-files-v1.4.3) (2026-12-11)
 
 
