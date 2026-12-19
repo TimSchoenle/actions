@@ -1,7 +1,7 @@
 # Only the value schemas and README references are rewritten from the contracts already vendored,
 # and with no token nothing is committed: a later step decides what to do with changed.
 - id: sync
-  uses: TimSchoenle/actions/actions/terrace/helm-sync@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-terrace-helm-sync-v1.1.12
+  uses: TimSchoenle/actions/actions/terrace/helm-sync@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-terrace-helm-sync-v1.1.13
   with:
     pull: 'false'
 

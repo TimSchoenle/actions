@@ -3,7 +3,7 @@
     docker build --tag app:check .
     docker save app:check --output image.tar
 
-- uses: TimSchoenle/actions/actions/terrace/image@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-terrace-image-v1.1.13
+- uses: TimSchoenle/actions/actions/terrace/image@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-terrace-image-v1.1.14
   with:
     contract: config/contract.json
     dockerfile: Dockerfile

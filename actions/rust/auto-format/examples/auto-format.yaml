@@ -26,7 +26,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
 
       - id: format
-        uses: TimSchoenle/actions/actions/rust/auto-format@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-rust-auto-format-v2.0.10
+        uses: TimSchoenle/actions/actions/rust/auto-format@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-rust-auto-format-v2.0.11
         with:
           artifact_name: rust-auto-format
 

@@ -24,7 +24,7 @@ Setup Java and Gradle environment for building, with opinionated default setting
   with:
     persist-credentials: false
 
-- uses: TimSchoenle/actions/actions/java-gradle/setup-base-environment@actions-java-gradle-setup-base-environment-v1.2.17 # tag=actions-java-gradle-setup-base-environment-v1.2.17
+- uses: TimSchoenle/actions/actions/java-gradle/setup-base-environment@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-java-gradle-setup-base-environment-v1.2.17
   with:
     java_version: '21'
 
