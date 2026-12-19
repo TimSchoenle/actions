@@ -9,7 +9,7 @@ outside the markers.
 
 Action that runs cargo check to verify Rust code compiles without errors.
 
-[actions-rust-cargo-check-v2.0.0](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-cargo-check-v2.0.0) · Composite action
+[actions-rust-cargo-check-v2.0.1](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-cargo-check-v2.0.1) · Composite action
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -35,7 +35,7 @@ jobs:
     permissions:
       contents: read # to fetch code
     steps:
-      - uses: TimSchoenle/actions/actions/rust/cargo-check@49acdef9979f343817ec2a85ddd25e5f34befc8b # tag=actions-rust-cargo-check-v2.0.0
+      - uses: TimSchoenle/actions/actions/rust/cargo-check@actions-rust-cargo-check-v2.0.1 # tag=actions-rust-cargo-check-v2.0.1
 ```
 <!-- /docs:generated usage -->
 

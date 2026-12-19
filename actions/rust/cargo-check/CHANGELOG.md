@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.1](https://github.com/TimSchoenle/actions/compare/src-actions-rust-cargo-check-v2.0.0...src-actions-rust-cargo-check-v2.0.1) (2026-12-19)
+
+
+### Dependencies
+
+* **deps:** update actions-rust-lang/setup-rust-toolchain action to v2.0.2 ([#2484](https://github.com/TimSchoenle/actions/issues/2484)) ([80bea84](https://github.com/TimSchoenle/actions/commit/80bea84683a44db3db6d65e57ae4577e90fab18f))
+
 ## [2.0.0](https://github.com/TimSchoenle/actions/compare/src-actions-rust-cargo-check-v1.1.8...src-actions-rust-cargo-check-v2.0.0) (2026-11-12)
 
 
