@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { renderTemplate } from './render.js';
@@ -30,8 +30,8 @@ function render(templateSource: string, variables: TemplateMap, overrides: Parti
 }
 
 describe('renderTemplate fuzzing', () => {
-  it('renders text with no references as itself', () => {
-    fc.assert(
+  it('renders text with no references as itself', async () => {
+    await fc.assert(
       fc.property(literalText, (text) => {
         expect(render(text, {})).toBe(text);
       }),
@@ -44,8 +44,8 @@ describe('renderTemplate fuzzing', () => {
    * If rendering could vary between two runs of the same request, `check: true` would fail on files
    * nobody changed and the action would be worse than useless in CI.
    */
-  it('produces identical output for identical requests', () => {
-    fc.assert(
+  it('produces identical output for identical requests', async () => {
+    await fc.assert(
       fc.property(literalText, scalar, fc.array(scalar, { maxLength: 6 }), (text, value, items) => {
         const source = `${text}{{ value }}\n{{#each (sort items)}}{{ this }},{{/each}}`;
         const variables: TemplateMap = { value, items } as TemplateMap;
@@ -55,8 +55,8 @@ describe('renderTemplate fuzzing', () => {
     );
   });
 
-  it('interpolates a value verbatim when escaping is off', () => {
-    fc.assert(
+  it('interpolates a value verbatim when escaping is off', async () => {
+    await fc.assert(
       fc.property(fc.string({ maxLength: 200 }), (value) => {
         expect(render('{{ value }}', { value })).toBe(value);
       }),
@@ -65,8 +65,8 @@ describe('renderTemplate fuzzing', () => {
 
   // Sorting must not depend on the order the caller happened to supply, or a reordered input
   // produces a diff in a generated file that is not a real change.
-  it('sorts a list into the same order however it was supplied', () => {
-    fc.assert(
+  it('sorts a list into the same order however it was supplied', async () => {
+    await fc.assert(
       fc.property(fc.uniqueArray(fc.string({ maxLength: 8 }), { maxLength: 8 }), (items) => {
         const source = '{{#each (sort items)}}{{ this }} {{/each}}';
 
@@ -75,8 +75,8 @@ describe('renderTemplate fuzzing', () => {
     );
   });
 
-  it('escapes every pipe and newline out of a table cell', () => {
-    fc.assert(
+  it('escapes every pipe and newline out of a table cell', async () => {
+    await fc.assert(
       fc.property(fc.string({ maxLength: 200 }), (value) => {
         const cell = render('{{ mdCell value }}', { value });
 
@@ -86,16 +86,16 @@ describe('renderTemplate fuzzing', () => {
     );
   });
 
-  it('never resolves a prototype member, whatever the variables are named', () => {
-    fc.assert(
+  it('never resolves a prototype member, whatever the variables are named', async () => {
+    await fc.assert(
       fc.property(fc.constantFrom('constructor', 'toString', 'valueOf', 'hasOwnProperty'), (name) => {
         expect(render(`{{ ${name} }}`, { safe: 'value' }, { strict: false })).toBe('');
       }),
     );
   });
 
-  it('normalizes any line endings a template file could carry', () => {
-    fc.assert(
+  it('normalizes any line endings a template file could carry', async () => {
+    await fc.assert(
       fc.property(fc.array(fc.constantFrom('\r\n', '\n', '\r', 'a'), { maxLength: 40 }), (parts) => {
         expect(render(normalizeSource(parts.join('')), {})).not.toMatch(/\r/);
       }),

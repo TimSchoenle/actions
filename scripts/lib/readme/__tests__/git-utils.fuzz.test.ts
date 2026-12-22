@@ -6,8 +6,8 @@ describe('git-utils fuzzing', () => {
   const safeStringGenerator = () => fc.stringMatching(/^[a-zA-Z0-9-_]+$/);
 
   describe('parseGitUrl', () => {
-    it('should parse HTTPS GitHub URLs', () => {
-      fc.assert(
+    it('should parse HTTPS GitHub URLs', async () => {
+      await fc.assert(
         fc.property(safeStringGenerator(), safeStringGenerator(), (user, repo) => {
           const url = `https://github.com/${user}/${repo}.git`;
           const result = parseGitUrl(url);
@@ -16,8 +16,8 @@ describe('git-utils fuzzing', () => {
       );
     });
 
-    it('should parse SSH GitHub URLs', () => {
-      fc.assert(
+    it('should parse SSH GitHub URLs', async () => {
+      await fc.assert(
         fc.property(safeStringGenerator(), safeStringGenerator(), (user, repo) => {
           const url = `git@github.com:${user}/${repo}.git`;
           const result = parseGitUrl(url);
@@ -26,8 +26,8 @@ describe('git-utils fuzzing', () => {
       );
     });
 
-    it('should handle URLs without .git suffix', () => {
-      fc.assert(
+    it('should handle URLs without .git suffix', async () => {
+      await fc.assert(
         fc.property(safeStringGenerator(), safeStringGenerator(), (user, repo) => {
           const urlHttps = `https://github.com/${user}/${repo}`;
           const urlSsh = `git@github.com:${user}/${repo}`;
@@ -41,8 +41,8 @@ describe('git-utils fuzzing', () => {
       );
     });
 
-    it('should throw on invalid URLs', () => {
-      fc.assert(
+    it('should throw on invalid URLs', async () => {
+      await fc.assert(
         fc.property(fc.string(), (invalidUrl) => {
           // Skip valid-looking GitHub URLs based on hostname
           try {
@@ -57,8 +57,8 @@ describe('git-utils fuzzing', () => {
       );
     });
 
-    it('should handle mixed case in user/repo names', () => {
-      fc.assert(
+    it('should handle mixed case in user/repo names', async () => {
+      await fc.assert(
         fc.property(safeStringGenerator(), safeStringGenerator(), (user, repo) => {
           const url = `https://github.com/${user}/${repo}`;
           const result = parseGitUrl(url);

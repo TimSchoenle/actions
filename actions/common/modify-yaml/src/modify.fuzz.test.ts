@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { formatValue, generateYamlString, inferValueType } from 'actions-util/yaml';
 import { modifyYaml } from './modify.js';
 import * as fs from 'node:fs/promises';
@@ -176,8 +176,8 @@ describe('Primitive Persistence Fuzzing', () => {
 
 describe('Helper Functions Fuzzing', () => {
   // 1. inferValueType
-  it('inferValueType should be consistent', () => {
-    fc.assert(
+  it('inferValueType should be consistent', async () => {
+    await fc.assert(
       fc.property(fc.string(), (input) => {
         // toBe uses Object.is, so -0 and NaN are compared exactly.
         expect(inferValueType(input)).toBe(expectedInference(input));
@@ -209,8 +209,8 @@ describe('Helper Functions Fuzzing', () => {
   });
 
   // 3. formatValue
-  it('formatValue should never throw', () => {
-    fc.assert(
+  it('formatValue should never throw', async () => {
+    await fc.assert(
       fc.property(fc.anything(), (input) => {
         expect(() => formatValue(input)).not.toThrow();
         expect(typeof formatValue(input)).toBe('string');

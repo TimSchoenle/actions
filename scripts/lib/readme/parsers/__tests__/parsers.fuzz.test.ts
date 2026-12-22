@@ -7,8 +7,8 @@ const versionString = fc.stringMatching(/^[0-9.]+$/);
 
 describe('parsers fuzzing', () => {
   describe('deriveActionMetadata', () => {
-    it('should correctly derive category', () => {
-      fc.assert(
+    it('should correctly derive category', async () => {
+      await fc.assert(
         fc.property(safeString, safeString, versionString, fc.string(), (repoId, pkg, ver, name) => {
           const dir = `actions/${pkg}`;
           const result = deriveActionMetadata(dir, ver, ver, repoId, name);
@@ -23,8 +23,8 @@ describe('parsers fuzzing', () => {
       );
     });
 
-    it('should generate correct usage string format', () => {
-      fc.assert(
+    it('should generate correct usage string format', async () => {
+      await fc.assert(
         fc.property(safeString, safeString, versionString, fc.string(), (repoId, pkg, ver, name) => {
           const dir = `actions/${pkg}`;
           const result = deriveActionMetadata(dir, ver, ver, repoId, name);
@@ -37,8 +37,8 @@ describe('parsers fuzzing', () => {
       );
     });
 
-    it('should preserve provided name', () => {
-      fc.assert(
+    it('should preserve provided name', async () => {
+      await fc.assert(
         fc.property(safeString, safeString, versionString, fc.string({ minLength: 1 }), (repoId, pkg, ver, name) => {
           const dir = `actions/${pkg}`;
           const result = deriveActionMetadata(dir, ver, ver, repoId, name);
@@ -48,8 +48,8 @@ describe('parsers fuzzing', () => {
       );
     });
 
-    it('should include description when provided', () => {
-      fc.assert(
+    it('should include description when provided', async () => {
+      await fc.assert(
         fc.property(safeString, versionString, fc.string(), fc.string(), (pkg, ver, name, desc) => {
           const result = deriveActionMetadata(`actions/${pkg}`, ver, ver, 'repo', name, desc);
           expect(result.description).toBe(desc);

@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { resolveBranch } from './branch.js';
@@ -86,16 +86,16 @@ describe('resolveBranch fuzzing', () => {
   const segment = fc.stringMatching(/^[a-z0-9][\w-]{0,20}$/);
   const branch = fc.array(segment, { minLength: 1, maxLength: 4 }).map((parts) => parts.join('/'));
 
-  it('resolves a short name and its full ref to the same target', () => {
-    fc.assert(
+  it('resolves a short name and its full ref to the same target', async () => {
+    await fc.assert(
       fc.property(branch, (name) => {
         expect(resolveBranch(`refs/heads/${name}`)).toEqual(resolveBranch(name));
       }),
     );
   });
 
-  it('always produces a refs/heads/ ref whose suffix is the name', () => {
-    fc.assert(
+  it('always produces a refs/heads/ ref whose suffix is the name', async () => {
+    await fc.assert(
       fc.property(fc.string(), (input) => {
         let target;
         try {

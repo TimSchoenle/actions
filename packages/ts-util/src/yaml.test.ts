@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { parseDocument } from 'yaml';
 
@@ -50,8 +50,8 @@ describe('inferValueType', () => {
     expect(inferValueType(value)).toBe(number);
   });
 
-  it('round-trips every inferred number through its own text', () => {
-    fc.assert(
+  it('round-trips every inferred number through its own text', async () => {
+    await fc.assert(
       fc.property(fc.oneof(fc.stringMatching(/^-?\d{1,20}(\.\d{1,20})?([Ee][+-]?\d{1,4})?$/), fc.string()), (value) => {
         const inferred = inferValueType(value);
 
@@ -153,7 +153,7 @@ describe('applyYamlEdits', () => {
   });
 
   // The property behind every case above: whatever the splice writes must mean what setIn means.
-  it('always agrees with setIn', () => {
+  it('always agrees with setIn', async () => {
     const scalar = fc.oneof(
       fc.string({ maxLength: 120 }),
       fc.integer(),
@@ -173,7 +173,7 @@ describe('applyYamlEdits', () => {
       'root:\n  key: [old, older]\n  after: 1\n',
     );
 
-    fc.assert(
+    await fc.assert(
       fc.property(layout, scalar, (source, value) => {
         const edits = [{ keys: ['root', 'key'], value }];
 

@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { parseUserIds, validateCommit, verifyCommits } from './commit-verification.js';
@@ -31,16 +31,16 @@ function shouldAccept(commit: CommitRecord, accepted: ReadonlySet<number>): bool
 }
 
 describe('parseUserIds fuzzing', () => {
-  it('round-trips any list of positive integers', () => {
-    fc.assert(
+  it('round-trips any list of positive integers', async () => {
+    await fc.assert(
       fc.property(fc.uniqueArray(userId, { maxLength: 10, minLength: 1 }), (ids) => {
         expect(parseUserIds(ids.join(', '))).toEqual(ids);
       }),
     );
   });
 
-  it('either returns positive safe integers or throws — never NaN', () => {
-    fc.assert(
+  it('either returns positive safe integers or throws — never NaN', async () => {
+    await fc.assert(
       fc.property(fc.string(), (input) => {
         let ids: number[];
 
@@ -60,8 +60,8 @@ describe('parseUserIds fuzzing', () => {
     );
   });
 
-  it('never returns duplicates', () => {
-    fc.assert(
+  it('never returns duplicates', async () => {
+    await fc.assert(
       fc.property(fc.array(userId, { maxLength: 20, minLength: 1 }), (ids) => {
         const parsed = parseUserIds(ids.join(','));
 
@@ -72,8 +72,8 @@ describe('parseUserIds fuzzing', () => {
 });
 
 describe('validateCommit fuzzing', () => {
-  it('accepts a commit exactly when its authors, committer and signer satisfy the rule', () => {
-    fc.assert(
+  it('accepts a commit exactly when its authors, committer and signer satisfy the rule', async () => {
+    await fc.assert(
       fc.property(
         commitRecord(fc.oneof(userId, fc.constant(null))),
         fc.uniqueArray(userId, { maxLength: 5, minLength: 1 }),
@@ -86,8 +86,8 @@ describe('validateCommit fuzzing', () => {
     );
   });
 
-  it('never accepts a locally signed commit whose signer is outside the accepted set', () => {
-    fc.assert(
+  it('never accepts a locally signed commit whose signer is outside the accepted set', async () => {
+    await fc.assert(
       fc.property(
         commitRecord(userId),
         fc.uniqueArray(userId, { minLength: 1 }),
@@ -103,8 +103,8 @@ describe('validateCommit fuzzing', () => {
     );
   });
 
-  it('never accepts a locally signed commit whose committer is linked to no account', () => {
-    fc.assert(
+  it('never accepts a locally signed commit whose committer is linked to no account', async () => {
+    await fc.assert(
       fc.property(commitRecord(userId), fc.uniqueArray(userId, { minLength: 1 }), (commit, acceptedIds) => {
         const unlinked = { ...commit, committerId: null, signedByGitHub: false };
 
@@ -113,8 +113,8 @@ describe('validateCommit fuzzing', () => {
     );
   });
 
-  it('never accepts a GitHub-signed commit whose author is outside the accepted set', () => {
-    fc.assert(
+  it('never accepts a GitHub-signed commit whose author is outside the accepted set', async () => {
+    await fc.assert(
       fc.property(
         commitRecord(userId),
         fc.uniqueArray(userId, { minLength: 1 }),
@@ -130,8 +130,8 @@ describe('validateCommit fuzzing', () => {
     );
   });
 
-  it('never accepts a commit with an unsigned or invalid signature', () => {
-    fc.assert(
+  it('never accepts a commit with an unsigned or invalid signature', async () => {
+    await fc.assert(
       fc.property(commitRecord(userId), fc.uniqueArray(userId, { minLength: 1 }), (commit, acceptedIds) => {
         const unsigned = { ...commit, signatureValid: false };
 
@@ -140,8 +140,8 @@ describe('validateCommit fuzzing', () => {
     );
   });
 
-  it('always reports at least one reason for a rejected commit', () => {
-    fc.assert(
+  it('always reports at least one reason for a rejected commit', async () => {
+    await fc.assert(
       fc.property(commitRecord(fc.oneof(userId, fc.constant(null))), fc.array(userId), (commit, acceptedIds) => {
         const failure = validateCommit(commit, new Set(acceptedIds));
 
@@ -155,8 +155,8 @@ describe('validateCommit fuzzing', () => {
 });
 
 describe('verifyCommits fuzzing', () => {
-  it('verifies only when every commit passes, and lists exactly the failing SHAs', () => {
-    fc.assert(
+  it('verifies only when every commit passes, and lists exactly the failing SHAs', async () => {
+    await fc.assert(
       fc.property(
         fc.array(commitRecord(fc.oneof(userId, fc.constant(null))), { maxLength: 10 }),
         fc.uniqueArray(userId, { maxLength: 5, minLength: 1 }),
@@ -172,16 +172,16 @@ describe('verifyCommits fuzzing', () => {
     );
   });
 
-  it('never verifies when the accepted set is empty', () => {
-    fc.assert(
+  it('never verifies when the accepted set is empty', async () => {
+    await fc.assert(
       fc.property(fc.array(commitRecord(userId), { maxLength: 10 }), (commits) => {
         expect(verifyCommits(commits, []).verified).toBe(false);
       }),
     );
   });
 
-  it('never verifies a commit authored by someone outside the accepted set', () => {
-    fc.assert(
+  it('never verifies a commit authored by someone outside the accepted set', async () => {
+    await fc.assert(
       fc.property(
         commitRecord(userId),
         fc.uniqueArray(userId, { minLength: 1 }),

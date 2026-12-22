@@ -7,8 +7,8 @@ describe('action-utils fuzzing', () => {
   const safeSubName = fc.stringMatching(/^[a-z0-9-]+$/);
 
   describe('generateActionKey', () => {
-    it('should generate correct key format', () => {
-      fc.assert(
+    it('should generate correct key format', async () => {
+      await fc.assert(
         fc.property(safePackageName, safeSubName, (pkg, sub) => {
           const key = generateActionKey(pkg, sub);
 
@@ -27,8 +27,8 @@ describe('action-utils fuzzing', () => {
   });
 
   describe('generateComponentName', () => {
-    it('should generate action component names correctly', () => {
-      fc.assert(
+    it('should generate action component names correctly', async () => {
+      await fc.assert(
         fc.property(safePackageName, safeSubName, (pkg, sub) => {
           // Component format: src-actions-{packageName}-{subAction}
           expect(generateComponentName(pkg, sub)).toBe(`src-actions-${pkg}-${sub}`);
@@ -36,8 +36,8 @@ describe('action-utils fuzzing', () => {
       );
     });
 
-    it('should match the release-please package key with its slashes turned into hyphens', () => {
-      fc.assert(
+    it('should match the release-please package key with its slashes turned into hyphens', async () => {
+      await fc.assert(
         fc.property(safePackageName, safeSubName, (pkg, sub) => {
           expect(generateComponentName(pkg, sub)).toBe(`src-${generateActionKey(pkg, sub).replaceAll('/', '-')}`);
         }),
