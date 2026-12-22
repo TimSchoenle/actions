@@ -702,7 +702,7 @@
       "pullRequestBranches": null,
       "pushBranches": [],
       "schedule": false,
-      "jobsSha256": "cd6a5b06ff61e9666b9ca7ce364862f8161113d5234c89acbd7f56e4ce8b7182"
+      "jobsSha256": "9f93505168e6ee154b63a7b54e5757076a6fcd451f29ef1da6c3c872160c021a"
     },
     {
       "id": "configs/renovate",
