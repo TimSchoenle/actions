@@ -5,7 +5,7 @@
  * a caller puts in `images`, `variables`, `value-template` or `changelog`, the action either refuses
  * it or produces something within a stated bound. A regression here is a hole, not a cosmetic bug.
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { InvalidInputError, parseImages, parseVariables } from './inputs.js';
@@ -50,8 +50,8 @@ function baseRequest(overrides: Partial<UpdateRequest>): UpdateRequest {
 }
 
 describe('images parsing', () => {
-  it('either rejects the input or yields keys that are safe to hand to a YAML document', () => {
-    fc.assert(
+  it('either rejects the input or yields keys that are safe to hand to a YAML document', async () => {
+    await fc.assert(
       fc.property(anyJsonText, (raw) => {
         let entries;
 
@@ -74,8 +74,8 @@ describe('images parsing', () => {
     );
   });
 
-  it('never yields a variable that could change meaning in YAML, Markdown or a shell', () => {
-    fc.assert(
+  it('never yields a variable that could change meaning in YAML, Markdown or a shell', async () => {
+    await fc.assert(
       fc.property(anyJsonText, (raw) => {
         let entries;
 
@@ -95,8 +95,8 @@ describe('images parsing', () => {
     );
   });
 
-  it('never lets a prototype key become a real entry', () => {
-    fc.assert(
+  it('never lets a prototype key become a real entry', async () => {
+    await fc.assert(
       fc.property(anyJsonText, (raw) => {
         try {
           parseVariables(raw);
@@ -114,8 +114,8 @@ describe('template rendering', () => {
   const variableName = fc.stringMatching(/^[a-z][a-z0-9_]*$/);
   const variableValue = fc.stringMatching(/^[A-Za-z0-9._:@/+-]{1,32}$/);
 
-  it('produces only characters drawn from the template and the values it was given', () => {
-    fc.assert(
+  it('produces only characters drawn from the template and the values it was given', async () => {
+    await fc.assert(
       fc.property(fc.string({ maxLength: 64 }), fc.dictionary(variableName, variableValue), (template, bag) => {
         let rendered;
 
@@ -135,8 +135,8 @@ describe('template rendering', () => {
 
   // With per-image versions this is the guarantee that matters most: a chart must never claim to
   // ship a build that was never produced because one service borrowed another's tag.
-  it('never lets one entry read another entry variables', () => {
-    fc.assert(
+  it('never lets one entry read another entry variables', async () => {
+    await fc.assert(
       fc.property(
         fc.uniqueArray(fc.stringMatching(/^[a-z][a-z0-9]{0,7}$/), { minLength: 2, maxLength: 6 }),
         (names) => {
@@ -154,8 +154,8 @@ describe('template rendering', () => {
     );
   });
 
-  it('writes exactly the keys it was asked to write, and no others', () => {
-    fc.assert(
+  it('writes exactly the keys it was asked to write, and no others', async () => {
+    await fc.assert(
       fc.property(
         fc.uniqueArray(fc.stringMatching(/^[a-z][a-z0-9]{0,7}$/), { minLength: 1, maxLength: 8 }),
         (names) => {
@@ -175,16 +175,16 @@ describe('template rendering', () => {
 describe('changelog sanitization', () => {
   const maxBytes = fc.integer({ min: 64, max: 4096 });
 
-  it('stays within the byte cap', () => {
-    fc.assert(
+  it('stays within the byte cap', async () => {
+    await fc.assert(
       fc.property(fc.string(), maxBytes, (raw, cap) => {
         expect(new TextEncoder().encode(sanitizeChangelog(raw, cap)).length).toBeLessThanOrEqual(cap);
       }),
     );
   });
 
-  it('leaves no construct that notifies a person or closes an issue', () => {
-    fc.assert(
+  it('leaves no construct that notifies a person or closes an issue', async () => {
+    await fc.assert(
       fc.property(fc.string(), maxBytes, (raw, cap) => {
         const sanitized = sanitizeChangelog(raw, cap);
 
@@ -194,8 +194,8 @@ describe('changelog sanitization', () => {
     );
   });
 
-  it('is idempotent', () => {
-    fc.assert(
+  it('is idempotent', async () => {
+    await fc.assert(
       fc.property(fc.string(), maxBytes, (raw, cap) => {
         const once = sanitizeChangelog(raw, cap);
 

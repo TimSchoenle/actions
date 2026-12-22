@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it, vi } from 'vitest';
 
 import { parseRepository } from 'actions-util';
@@ -18,16 +18,16 @@ function fakeApi(exists: boolean): PullRequestApi {
 }
 
 describe('parseRepository fuzzing', () => {
-  it('round-trips any well-formed owner/repo pair', () => {
-    fc.assert(
+  it('round-trips any well-formed owner/repo pair', async () => {
+    await fc.assert(
       fc.property(segment, segment, (owner, repo) => {
         expect(parseRepository(`${owner}/${repo}`)).toEqual({ owner, repo });
       }),
     );
   });
 
-  it('rejects anything that is not exactly two slash-separated segments', () => {
-    fc.assert(
+  it('rejects anything that is not exactly two slash-separated segments', async () => {
+    await fc.assert(
       fc.property(fc.string(), (value) => {
         const isWellFormed = /^[^\s/]+\/[^\s/]+$/.test(value);
 
@@ -43,16 +43,16 @@ describe('parseRepository fuzzing', () => {
 });
 
 describe('parsePullRequestId fuzzing', () => {
-  it('accepts every positive integer', () => {
-    fc.assert(
+  it('accepts every positive integer', async () => {
+    await fc.assert(
       fc.property(pullRequestNumber, (value) => {
         expect(parsePullRequestId(String(value))).toBe(value);
       }),
     );
   });
 
-  it('never returns a number for anything that is not a positive decimal integer', () => {
-    fc.assert(
+  it('never returns a number for anything that is not a positive decimal integer', async () => {
+    await fc.assert(
       fc.property(fc.string(), (value) => {
         const isPositiveInteger = /^\d+$/.test(value) && Number(value) > 0;
 

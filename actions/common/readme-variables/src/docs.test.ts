@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { buildDocsIndex, readAtxHeading, replaceLinks, summarise } from './docs.js';
@@ -297,8 +297,8 @@ function elapsed(run: () => void): number {
 }
 
 describe('readAtxHeading', () => {
-  it('agrees with the heading pattern it replaced', () => {
-    fc.assert(
+  it('agrees with the heading pattern it replaced', async () => {
+    await fc.assert(
       fc.property(markupLine, (line) => {
         expect(readAtxHeading(line)).toBe(REFERENCE_ATX_HEADING.exec(line)?.[1]);
       }),
@@ -333,8 +333,8 @@ describe('readAtxHeading', () => {
 });
 
 describe('replaceLinks', () => {
-  it('agrees with the link pattern it replaced', () => {
-    fc.assert(
+  it('agrees with the link pattern it replaced', async () => {
+    await fc.assert(
       fc.property(markupLine, (text) => {
         expect(replaceLinks(text)).toBe(text.replaceAll(REFERENCE_LINK, '$1'));
       }),

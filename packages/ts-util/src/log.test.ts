@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { quoteAllForLog, quoteForLog, quoteUrlForLog } from './log.js';
@@ -74,9 +74,9 @@ describe('quoteForLog', () => {
     expect(quoteForLog('###[error]x')).not.toContain('##[');
   });
 
-  it('round-trips through JSON.parse, never yields ##[ or a second line, whatever it is given', () => {
+  it('round-trips through JSON.parse, never yields ##[ or a second line, whatever it is given', async () => {
     const tricky = fc.constantFrom('#', '[', '##[', '\n', '\r', '\u2028', '\u202e', '\u200b', '"', '\\');
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.array(fc.oneof(fc.string(), fc.string({ unit: 'binary' }), tricky)).map((parts) => parts.join('')),
         (value) => {

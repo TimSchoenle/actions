@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { InvalidInputError } from './errors.js';
@@ -31,8 +31,8 @@ const wellFormed = fc
   });
 
 describe('parseImageReference fuzzing', () => {
-  it('either parses a reference or refuses it, never anything else', () => {
-    fc.assert(
+  it('either parses a reference or refuses it, never anything else', async () => {
+    await fc.assert(
       fc.property(fc.string({ maxLength: 60 }), (value) => {
         try {
           const parsed = parseImageReference(value);
@@ -48,8 +48,8 @@ describe('parseImageReference fuzzing', () => {
 
   // An accepted reference is passed to `docker` as a bare argument. Anything docker would read as a
   // flag has to be refused, and there is no second line of defence behind this one.
-  it('never accepts a reference docker would read as a flag', () => {
-    fc.assert(
+  it('never accepts a reference docker would read as a flag', async () => {
+    await fc.assert(
       fc.property(fc.string({ maxLength: 60 }), (value) => {
         try {
           expect(parseImageReference(value).reference.startsWith('-')).toBe(false);
@@ -61,8 +61,8 @@ describe('parseImageReference fuzzing', () => {
     );
   });
 
-  it('accepts every well-formed reference', () => {
-    fc.assert(
+  it('accepts every well-formed reference', async () => {
+    await fc.assert(
       fc.property(wellFormed, (value) => {
         expect(parseImageReference(value).reference).toBe(value);
       }),
@@ -71,8 +71,8 @@ describe('parseImageReference fuzzing', () => {
 
   // The parts are what tells a port from a tag, and a wrong split is a reference that passes here
   // and fails against a registry. Reassembly is the cheapest statement that the split was faithful.
-  it('splits a well-formed reference into parts that reassemble into it', () => {
-    fc.assert(
+  it('splits a well-formed reference into parts that reassemble into it', async () => {
+    await fc.assert(
       fc.property(wellFormed, (value) => {
         const { name, tag: parsedTag, digest: parsedDigest } = parseImageReference(value);
         const rebuilt = `${name}${parsedTag === undefined ? '' : `:${parsedTag}`}${parsedDigest === undefined ? '' : `@${parsedDigest}`}`;

@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { matchesBranchPattern, verifyBranch } from './branch-verification.js';
@@ -12,16 +12,16 @@ function escapeRegex(value: string): string {
 }
 
 describe('matchesBranchPattern fuzzing', () => {
-  it('matches a branch against the escaped literal of itself', () => {
-    fc.assert(
+  it('matches a branch against the escaped literal of itself', async () => {
+    await fc.assert(
       fc.property(branchName, (branch) => {
         expect(matchesBranchPattern(`^${escapeRegex(branch)}$`, branch)).toBe(true);
       }),
     );
   });
 
-  it('is unanchored, so any substring pattern matches', () => {
-    fc.assert(
+  it('is unanchored, so any substring pattern matches', async () => {
+    await fc.assert(
       fc.property(branchName, fc.nat(), fc.nat(), (branch, start, length) => {
         const from = start % branch.length;
         const substring = branch.slice(from, from + (length % branch.length) + 1);
@@ -33,8 +33,8 @@ describe('matchesBranchPattern fuzzing', () => {
 });
 
 describe('verifyBranch fuzzing', () => {
-  it('holds the invariants: verified = pattern && fork, fork = repo inequality', () => {
-    fc.assert(
+  it('holds the invariants: verified = pattern && fork, fork = repo inequality', async () => {
+    await fc.assert(
       fc.property(
         fc.oneof(fc.constant(''), fc.constant('^feature/.*'), fc.constant('.*'), fc.constant('^main$')),
         branchName,
@@ -62,8 +62,8 @@ describe('verifyBranch fuzzing', () => {
     );
   });
 
-  it('never reports verified for a rejected fork', () => {
-    fc.assert(
+  it('never reports verified for a rejected fork', async () => {
+    await fc.assert(
       fc.property(repoName, repoName, (headRepoFullName, baseRepoFullName) => {
         fc.pre(headRepoFullName !== baseRepoFullName);
 
