@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.1.3](https://github.com/TimSchoenle/actions/compare/src-actions-terrace-setup-v4.1.2...src-actions-terrace-setup-v4.1.3) (2026-12-20)
+
+
+### Dependencies
+
+* **deps:** update dependency oras-project/oras to v1.5.0 ([#2491](https://github.com/TimSchoenle/actions/issues/2491)) ([f2109ae](https://github.com/TimSchoenle/actions/commit/f2109ae4a3712317d110032be6601b8e66f3d300))
+
 ## [4.1.2](https://github.com/TimSchoenle/actions/compare/src-actions-terrace-setup-v4.1.1...src-actions-terrace-setup-v4.1.2) (2026-12-14)
 
 
