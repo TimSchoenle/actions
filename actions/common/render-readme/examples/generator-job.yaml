@@ -14,4 +14,4 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
       - id: readme
-        uses: TimSchoenle/actions/actions/common/render-readme@4b317a52f9db0db863efd057354526598a0b59a0 # tag=actions-common-render-readme-v1.1.9
+        uses: TimSchoenle/actions/actions/common/render-readme@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-common-render-readme-v1.1.10

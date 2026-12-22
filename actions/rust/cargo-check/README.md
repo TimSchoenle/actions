@@ -35,7 +35,7 @@ jobs:
     permissions:
       contents: read # to fetch code
     steps:
-      - uses: TimSchoenle/actions/actions/rust/cargo-check@actions-rust-cargo-check-v2.0.1 # tag=actions-rust-cargo-check-v2.0.1
+      - uses: TimSchoenle/actions/actions/rust/cargo-check@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-rust-cargo-check-v2.0.1
 ```
 <!-- /docs:generated usage -->
 

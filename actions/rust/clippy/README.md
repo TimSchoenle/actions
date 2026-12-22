@@ -35,7 +35,7 @@ jobs:
     permissions:
       contents: read # to fetch code
     steps:
-      - uses: TimSchoenle/actions/actions/rust/clippy@actions-rust-clippy-v2.0.2 # tag=actions-rust-clippy-v2.0.2
+      - uses: TimSchoenle/actions/actions/rust/clippy@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-rust-clippy-v2.0.2
         with:
           clippy_arguments: '--all-features --all-targets -- -D warnings'
 ```

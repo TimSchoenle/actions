@@ -57,7 +57,7 @@ runs:
     # The caller checks out; this action never does. The patch must be computed against the exact
     # commit the commit job expects, and only the caller knows which commit that is.
     - name: Set up JDK
-      uses: TimSchoenle/actions/actions/java-gradle/setup-base-environment@54a4dc05fd351a9bf9e9638fa3ebbc572b5f2d7f # tag=actions-java-gradle-setup-base-environment-v1.2.16
+      uses: TimSchoenle/actions/actions/java-gradle/setup-base-environment@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-java-gradle-setup-base-environment-v1.2.17
       with:
         java_version: ${{ inputs.java_version }}
         java_distribution: ${{ inputs.java_distribution }}

@@ -51,7 +51,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: TimSchoenle/actions/actions/security/codeql@actions-security-codeql-v1.1.18 # tag=actions-security-codeql-v1.1.18
+      - uses: TimSchoenle/actions/actions/security/codeql@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-security-codeql-v1.1.18
         with:
           language: ${{ matrix.language }}
           paths-ignore: |
