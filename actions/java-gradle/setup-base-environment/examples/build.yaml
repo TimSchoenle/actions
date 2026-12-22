@@ -4,7 +4,7 @@
   with:
     persist-credentials: false
 
-- uses: TimSchoenle/actions/actions/java-gradle/setup-base-environment@dc5b395636dc1954383f11af4062a08814e9b15a # tag=actions-java-gradle-setup-base-environment-v1.2.15
+- uses: TimSchoenle/actions/actions/java-gradle/setup-base-environment@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-java-gradle-setup-base-environment-v1.2.17
   with:
     java_version: '21'
 

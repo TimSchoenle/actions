@@ -9,7 +9,7 @@ outside the markers.
 
 Auto approve Pull Requests with the given user ids and branches.
 
-[actions-maintenance-auto-approve-pr-v3.0.2](https://github.com/TimSchoenle/actions/releases/tag/actions-maintenance-auto-approve-pr-v3.0.2) · JavaScript action (node24)
+[actions-maintenance-auto-approve-pr-v3.0.14](https://github.com/TimSchoenle/actions/releases/tag/actions-maintenance-auto-approve-pr-v3.0.14) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -40,7 +40,7 @@ jobs:
     permissions:
       pull-requests: write # read the pull request and its commits, and approve it
     steps:
-      - uses: TimSchoenle/actions/actions/maintenance/auto-approve-pr@b37134ffa35b3ce98437447e3b4c76933eb65c04 # tag=actions-maintenance-auto-approve-pr-v3.0.2
+      - uses: TimSchoenle/actions/actions/maintenance/auto-approve-pr@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-maintenance-auto-approve-pr-v3.0.14
         with:
           token: ${{ github.token }}
           # Database IDs of the accounts whose pull requests may be approved; 29139614 is Renovate.
@@ -92,7 +92,7 @@ A job that runs `step-security/harden-runner` with `egress-policy: block` has to
 ## Reference
 
 - Changelog: [CHANGELOG.md](./CHANGELOG.md)
-- End-to-end tests: [`.github/workflows/verify-action-maintenance-auto-approve-pr.yaml`](../../../.github/workflows/verify-action-maintenance-auto-approve-pr.yaml)
+- End-to-end tests: [`.github/verify/maintenance-auto-approve-pr.yaml`](../../../.github/verify/maintenance-auto-approve-pr.yaml)
 - Called from this repository by:
   - [`.github/workflows/renovate-auto-approve.yml`](../../../.github/workflows/renovate-auto-approve.yml)
 <!-- /docs:generated reference -->

@@ -9,14 +9,14 @@ outside the markers.
 
 Fetches one commit into an empty repository and points HEAD at it without checking anything out, for steps that read only git objects.
 
-[actions-common-fetch-head-v1.1.1](https://github.com/TimSchoenle/actions/releases/tag/actions-common-fetch-head-v1.1.1) · JavaScript action (node24)
+[actions-common-fetch-head-v2.1.4](https://github.com/TimSchoenle/actions/releases/tag/actions-common-fetch-head-v2.1.4) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
 ## Usage
 
 ```yaml
-- uses: TimSchoenle/actions/actions/common/fetch-head@b37134ffa35b3ce98437447e3b4c76933eb65c04 # tag=actions-common-fetch-head-v1.1.1
+- uses: TimSchoenle/actions/actions/common/fetch-head@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-fetch-head-v2.1.4
   with:
     sha: # required, see Inputs
 ```
@@ -27,7 +27,7 @@ Fetches one commit into an empty repository and points HEAD at it without checki
 
 | Input        | Required | Default                    | Description                                                                                                                                                                                                                                                                         |
 | ------------ | -------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sha`        | yes      |                            | The commit to fetch, as a full 40-character SHA. Any other value fails the step before anything is fetched.                                                                                                                                                                         |
+| `sha`        | yes      |                            | The commit to fetch, as a full SHA: 40 hex characters for a SHA-1 repository, 64 for a SHA-256 one. Any other value fails the step before anything is fetched.                                                                                                                      |
 | `repository` | no       | `${{ github.repository }}` | Repository to fetch from, as owner/repo. A pull request from a fork is fetched from the base repository, which serves its head under refs/pull.                                                                                                                                     |
 | `token`      | no       | `${{ github.token }}`      | Token sent with the fetch, as actions/checkout sends it, so a private repository can be read. It reaches git through the environment only and is never written to the repository config. Empty fetches anonymously. A token is sent over https only, or plain http to this machine. |
 | `path`       | no       | `.`                        | Directory, relative to the workspace, to create the repository in. It must not exist yet or be empty. When git fails, the repository is removed again, so the step can be re-run.                                                                                                   |
@@ -64,9 +64,11 @@ A job that runs `step-security/harden-runner` with `egress-policy: block` has to
 ## Reference
 
 - Changelog: [CHANGELOG.md](./CHANGELOG.md)
-- End-to-end tests: [`.github/workflows/verify-action-common-fetch-head.yaml`](../../../.github/workflows/verify-action-common-fetch-head.yaml)
+- End-to-end tests: [`.github/verify/common-fetch-head.yaml`](../../../.github/verify/common-fetch-head.yaml)
 - Called from this repository by:
   - [`.github/workflows/auto-format-commit.yml`](../../../.github/workflows/auto-format-commit.yml)
+  - [`.github/workflows/release.yml`](../../../.github/workflows/release.yml)
   - [`.github/workflows/update-files-commit.yml`](../../../.github/workflows/update-files-commit.yml)
   - [`actions/common/commit-generated-files/action.yaml`](../../../actions/common/commit-generated-files/action.yaml)
+  - [`actions/common/prepare-generated-files/action.yaml`](../../../actions/common/prepare-generated-files/action.yaml)
 <!-- /docs:generated reference -->

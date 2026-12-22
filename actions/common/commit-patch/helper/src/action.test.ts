@@ -1,8 +1,8 @@
-import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import * as core from '@actions/core';
+import * as core from 'actions-util/core';
 import { describePatch, serializeMetadata } from 'actions-util/patch';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -11,7 +11,7 @@ import { run } from './action.js';
 import type { PatchGit } from './git.js';
 import type { CommitApi } from 'actions-util/commit-on-branch';
 
-vi.mock('@actions/core', async (importOriginal) => ({
+vi.mock('actions-util/core', async (importOriginal) => ({
   ...(await importOriginal<typeof core>()),
   debug: vi.fn(),
   info: vi.fn(),
@@ -21,6 +21,7 @@ vi.mock('@actions/core', async (importOriginal) => ({
 }));
 
 const SHA = 'a'.repeat(40);
+const OTHER_SHA = 'b'.repeat(40);
 const BLOB = 'b'.repeat(40);
 
 let root: string;
@@ -73,6 +74,8 @@ beforeEach(async () => {
   vi.stubEnv('INPUT_REPOSITORY', 'owner/repo');
   vi.stubEnv('INPUT_BRANCH', 'feature');
   vi.stubEnv('INPUT_EXPECTED_HEAD_SHA', SHA);
+  vi.stubEnv('INPUT_EVENT_BRANCH', 'main');
+  vi.stubEnv('INPUT_EVENT_HEAD_SHA', OTHER_SHA);
   vi.stubEnv('INPUT_MAX_PATCH_BYTES', '10485760');
   vi.stubEnv('INPUT_RUN_ID', '');
 });
@@ -88,6 +91,49 @@ describe('prepare', () => {
     vi.stubEnv('INPUT_MODE', 'prepare');
     vi.stubEnv('INPUT_DIRECTORY', '');
     vi.stubEnv('INPUT_TOKEN', '');
+    vi.stubEnv('INPUT_SOURCE_DIRECTORY', '');
+  });
+
+  // In a workflow_run job the event values name the default branch and its tip, not the pull request
+  // the artifact came from. Falling back to them would commit an untrusted patch to the default branch.
+  it.each([
+    ['branch', 'INPUT_BRANCH'],
+    ['expected_head_sha', 'INPUT_EXPECTED_HEAD_SHA'],
+  ])('requires %s when run_id is set, instead of falling back to the event', async (input, variable) => {
+    vi.stubEnv('INPUT_RUN_ID', '19284756301');
+    vi.stubEnv(variable, '');
+
+    await run({ temp, workspace: root });
+
+    expect(core.setFailed).toHaveBeenCalledWith(expect.stringContaining(`${input} must be set when run_id is set`));
+    expect(await readdir(temp)).toEqual([]);
+  });
+
+  it('falls back to the event branch and head when run_id is empty', async () => {
+    vi.stubEnv('INPUT_BRANCH', '');
+    vi.stubEnv('INPUT_EXPECTED_HEAD_SHA', '');
+
+    await run({ temp, workspace: root });
+
+    expect(core.setFailed).not.toHaveBeenCalled();
+  });
+
+  it('fails when neither the input nor the event names a branch', async () => {
+    vi.stubEnv('INPUT_BRANCH', '');
+    vi.stubEnv('INPUT_EVENT_BRANCH', '');
+
+    await run({ temp, workspace: root });
+
+    expect(core.setFailed).toHaveBeenCalledWith(expect.stringContaining('branch'));
+  });
+
+  it('validates an event branch like an explicit one', async () => {
+    vi.stubEnv('INPUT_BRANCH', '');
+    vi.stubEnv('INPUT_EVENT_BRANCH', 'refs/heads/main');
+
+    await run({ temp, workspace: root });
+
+    expect(core.setFailed).toHaveBeenCalledWith(expect.stringMatching(/branch must be a branch name/));
   });
 
   it('accepts a run ID from another run', async () => {
@@ -109,6 +155,75 @@ describe('prepare', () => {
     expect(await readdir(directory)).toEqual([]);
   });
 
+  // The checkout is `download` here: these cases keep the temporary directory outside it, as on a
+  // hosted runner.
+  describe('with a directory that already holds the artifact', () => {
+    it('returns that directory and creates none', async () => {
+      const source = await mkdtemp(path.join(temp, 'find-patch-'));
+      vi.stubEnv('INPUT_SOURCE_DIRECTORY', source);
+
+      await run({ temp, workspace: download });
+
+      expect(core.setFailed).not.toHaveBeenCalled();
+      expect(outputs()['directory']).toBe(await realpath(source));
+      expect(await readdir(temp)).toEqual([path.basename(source)]);
+    });
+
+    it('still validates every other input first', async () => {
+      vi.stubEnv('INPUT_SOURCE_DIRECTORY', await mkdtemp(path.join(temp, 'find-patch-')));
+      vi.stubEnv('INPUT_EXPECTED_HEAD_SHA', 'abc1234');
+
+      await run({ temp, workspace: download });
+
+      expect(core.setFailed).toHaveBeenCalledWith(expect.stringMatching(/expected_head_sha must be a full/));
+    });
+
+    it.each([
+      ['a relative path', () => 'temp/x', /must be an absolute path/],
+      ['a missing directory', () => path.join(temp, 'missing'), /does not exist/],
+      ['the temporary directory itself', () => temp, /below the runner temporary directory/],
+      ['a directory outside it', () => download, /below the runner temporary directory/],
+      ['a traversal out of it', () => `${temp}/../download`, /below the runner temporary directory/],
+    ])('refuses %s', async (_name, value, message) => {
+      vi.stubEnv('INPUT_SOURCE_DIRECTORY', value());
+
+      await run({ temp, workspace: download });
+
+      expect(core.setFailed).toHaveBeenCalledWith(expect.stringMatching(message));
+    });
+
+    it('refuses a file', async () => {
+      const file = path.join(temp, 'changes.patch');
+      await writeFile(file, '');
+      vi.stubEnv('INPUT_SOURCE_DIRECTORY', file);
+
+      await run({ temp, workspace: download });
+
+      expect(core.setFailed).toHaveBeenCalledWith(expect.stringMatching(/is not a directory/));
+    });
+
+    // A link inside the temporary directory that points into the checkout resolves to the checkout.
+    it('refuses a symbolic link that resolves outside it', async () => {
+      const link = path.join(temp, 'link');
+      await symlink(download, link);
+      vi.stubEnv('INPUT_SOURCE_DIRECTORY', link);
+
+      await run({ temp, workspace: download });
+
+      expect(core.setFailed).toHaveBeenCalledWith(expect.stringMatching(/below the runner temporary directory/));
+    });
+
+    // A self-hosted runner can keep its temporary directory inside the workspace.
+    it('refuses a directory inside the checkout', async () => {
+      const source = await mkdtemp(path.join(temp, 'find-patch-'));
+      vi.stubEnv('INPUT_SOURCE_DIRECTORY', source);
+
+      await run({ temp, workspace: temp });
+
+      expect(core.setFailed).toHaveBeenCalledWith(expect.stringMatching(/outside the checkout/));
+    });
+  });
+
   it.each([
     ['an unsafe artifact name', 'INPUT_ARTIFACT_NAME', '../x', /artifact_name must be/],
     ['an abbreviated expected head', 'INPUT_EXPECTED_HEAD_SHA', 'abc1234', /expected_head_sha must be a full/],
@@ -123,6 +238,8 @@ describe('prepare', () => {
     ['a whitespace-only run_id', 'INPUT_RUN_ID', ' ', /run_id must be/],
     ['a run_id with a trailing newline', 'INPUT_RUN_ID', '123\n', /run_id must be/],
     ['an expression that did not resolve to a number', 'INPUT_RUN_ID', '${{ github.run_id }}', /run_id must be/],
+    ['a full ref name as the branch', 'INPUT_BRANCH', 'refs/heads/main', /branch must be a branch name/],
+    ['a branch git would refuse', 'INPUT_BRANCH', 'a..b', /branch must be a branch name/],
   ])('fails on %s before anything is downloaded', async (_name, variable, value, message) => {
     vi.stubEnv(variable, value);
 

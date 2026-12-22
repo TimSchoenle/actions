@@ -1,0 +1,46 @@
+target: common/commit-prepared-files
+jobs:
+  # The action commits only from a workflow_run job, which runs the default branch's copy of the
+  # workflow. Started by anything else it must stop before it touches the App key, so the inputs here
+  # are placeholders that are never read.
+  commit-prepared-files-verify:
+    name: 'Test Commit Prepared Files: refuses a non-workflow_run event'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read # to fetch code
+    steps:
+      - name: Harden Runner
+        uses: pinned:hardenRunner
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+
+      - name: Checkout
+        uses: pinned:checkout
+        with:
+          persist-credentials: false
+
+      - name: Run commit-prepared-files
+        id: run
+        continue-on-error: true
+        uses: ./actions/common/commit-prepared-files # zizmor: ignore[self-repository] -- actionlint rejects the $/ syntax as an action without a ref.
+        with:
+          directory: placeholder-never-read
+          client_id: placeholder-never-read
+          private_key: placeholder-never-read
+          allowed_paths: README.md
+
+      - name: Assert The Step Failed Before Doing Anything
+        env:
+          OUTCOME: ${{ steps.run.outcome }}
+          RESULT: ${{ steps.run.outputs.outcome }}
+          COMMIT_SHA: ${{ steps.run.outputs.commit_sha }}
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$1"; exit 1; }
+          [ "$OUTCOME" = "failure" ] || fail "the step ended '$OUTCOME' outside a workflow_run job"
+          [ -z "$RESULT" ] || fail "outcome '$RESULT' set by a step that should have stopped first"
+          [ -z "$COMMIT_SHA" ] || fail "commit_sha '$COMMIT_SHA' set outside a workflow_run job"
+          echo "Refused a ${GITHUB_EVENT_NAME} event without minting a token"

@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.2.17](https://github.com/TimSchoenle/actions/compare/src-actions-java-gradle-setup-base-environment-v1.2.16...src-actions-java-gradle-setup-base-environment-v1.2.17) (2026-12-19)
+
+
+### Dependencies
+
+* **deps:** update all non-major action updates ([#2476](https://github.com/TimSchoenle/actions/issues/2476)) ([d64a862](https://github.com/TimSchoenle/actions/commit/d64a8624143c70805990647ec421efbc94d75447))
+
+## [1.2.16](https://github.com/TimSchoenle/actions/compare/src-actions-java-gradle-setup-base-environment-v1.2.15...src-actions-java-gradle-setup-base-environment-v1.2.16) (2026-11-18)
+
+
+### Dependencies
+
+* **deps:** update actions/setup-java action to v6.3.0 ([#2330](https://github.com/TimSchoenle/actions/issues/2330)) ([f81a2d9](https://github.com/TimSchoenle/actions/commit/f81a2d9482feca718ba67ba171f536ff1b721f56))
+
 ## [1.2.15](https://github.com/TimSchoenle/actions/compare/actions-java-gradle-setup-base-environment-v1.2.14...actions-java-gradle-setup-base-environment-v1.2.15) (2026-11-01)
 
 

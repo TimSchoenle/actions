@@ -24,14 +24,23 @@ jobs:
   # findings, writes a summary, uploads the SARIF to code scanning under the category jactionlint and
   # fails on findings. It runs the pedantic profile, the counterpart of the zizmor pedantic persona;
   # .github/jactionlint.yaml turns off the rules this repository does not want and lists the accepted
-  # findings. It runs online, so the checks that ask GitHub, Docker Hub and ghcr.io about the actions
-  # and images in use (impostor commits, vulnerable action versions, moved tags, archived repositories)
-  # gate every pull request; the weekly run catches advisories published since the last change. online
-  # is `true` rather than `strict`, so a GitHub lookup that does not answer does not block a pull
-  # request. strict-exit makes warning and info findings fail the job too. The job keeps the name
-  # "Action Lint" because the branch ruleset requires that context (see scripts/lib/required-checks.ts).
+  # findings. Off pull requests it runs online, so the checks that ask GitHub, Docker Hub and ghcr.io
+  # about the actions and images in use (impostor commits, vulnerable action versions, moved tags,
+  # archived repositories) run on the push to main and weekly, which catches advisories published
+  # since the last change. online is `true` rather than `strict`, so a GitHub lookup that does not
+  # answer does not block. strict-exit makes warning and info findings fail the job too. The job keeps
+  # the name "Action Lint" because the branch ruleset requires that context (see
+  # scripts/lib/required-checks.ts).
   action-lint:
     name: Action Lint
+    # Skipped on release-please pull requests, which only change changelogs, the manifest and generated
+    # docs: Update Files still checks those. All three conditions are needed, since a skipped required
+    # job reports success: the branch name alone is chosen by whoever opens the pull request.
+    # Anyone with write access can still push to that branch; the required approval and
+    # timed-auto-merge's commit author check are what cover that. 248313786 is
+    # automatic-release-manager[bot].
+    if: >-
+      !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.id == 248313786)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -39,7 +48,7 @@ jobs:
       security-events: write # to upload SARIF results
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@46b06cea07f9e64621fdf066ba77ac6915163d43 # v2.22.3
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: block
           allowed-endpoints: >
@@ -52,12 +61,16 @@ jobs:
             registry-1.docker.io:443
 
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Run jactionlint
-        uses: TimSchoenle/actions/actions/security/jactionlint@1d886b5eba61b249cb506ac35e8b6ab460a0ed2a # tag=actions-security-jactionlint-v1.1.2
+        uses: TimSchoenle/actions/actions/security/jactionlint@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-security-jactionlint-v1.1.13
         with:
-          online: 'true'
+          # Offline on pull requests: every run in the repository shares the job token's 1,000 API
+          # requests an hour, a stack of pull requests exhausts them, and a lookup skipped for the
+          # rate limit turns the run red. The push to the default branch, the weekly run and a
+          # manual run still check online.
+          online: ${{ github.event_name == 'pull_request' && 'false' || 'true' }}
           strict-exit: 'true'

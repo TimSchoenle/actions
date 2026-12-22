@@ -9,7 +9,7 @@ outside the markers.
 
 Resolves the git identity (username, email, user ID) for a GitHub App bot.
 
-[actions-common-get-app-git-identity-v2.0.2](https://github.com/TimSchoenle/actions/releases/tag/actions-common-get-app-git-identity-v2.0.2) · JavaScript action (node24)
+[actions-common-get-app-git-identity-v2.0.14](https://github.com/TimSchoenle/actions/releases/tag/actions-common-get-app-git-identity-v2.0.14) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -31,7 +31,7 @@ jobs:
     permissions: {}
     steps:
       - id: bot
-        uses: TimSchoenle/actions/actions/common/get-app-git-identity@b37134ffa35b3ce98437447e3b4c76933eb65c04 # tag=actions-common-get-app-git-identity-v2.0.2
+        uses: TimSchoenle/actions/actions/common/get-app-git-identity@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-get-app-git-identity-v2.0.14
         with:
           app-slug: my-app
           token: ${{ github.token }}
@@ -82,6 +82,6 @@ A job that runs `step-security/harden-runner` with `egress-policy: block` has to
 ## Reference
 
 - Changelog: [CHANGELOG.md](./CHANGELOG.md)
-- End-to-end tests: [`.github/workflows/verify-action-common-get-app-git-identity.yaml`](../../../.github/workflows/verify-action-common-get-app-git-identity.yaml)
+- End-to-end tests: [`.github/verify/common-get-app-git-identity.yaml`](../../../.github/verify/common-get-app-git-identity.yaml)
 - Not called from anywhere else in this repository.
 <!-- /docs:generated reference -->

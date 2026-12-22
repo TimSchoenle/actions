@@ -29,19 +29,19 @@ jobs:
           persist-credentials: false
           ref: ${{ github.event.workflow_run.head_sha }}
       - id: token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ secrets.APP_CLIENT_ID }}
           private-key: ${{ secrets.PRIVATE_KEY }}
           permission-contents: write
-      - uses: TimSchoenle/actions/actions/common/commit-patch@b37134ffa35b3ce98437447e3b4c76933eb65c04 # tag=actions-common-commit-patch-v1.3.1
+      - uses: TimSchoenle/actions/actions/common/commit-patch@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-commit-patch-v3.2.6
         with:
           token: ${{ steps.token.outputs.token }}
           run_id: ${{ github.event.workflow_run.id }}
           artifact_name: format-patch
           allowed_paths: 'src/** README.md'
           commit_message: 'style: auto-format code'
-          # Both have to be set: their defaults read the pull_request and push payloads, which a
-          # workflow_run event does not carry.
+          # Both are required with run_id: the event of a workflow_run job names the default branch
+          # and its tip, so the step fails rather than fall back to them.
           branch: ${{ github.event.workflow_run.head_branch }}
           expected_head_sha: ${{ github.event.workflow_run.head_sha }}

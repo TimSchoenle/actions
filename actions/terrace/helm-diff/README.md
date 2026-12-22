@@ -9,7 +9,7 @@ outside the markers.
 
 Reports how the vendored configuration contracts changed against a base revision and what each change costs the charts, with terrace-contract diff. The report goes to the job summary and, given a token, into one pull request comment that later runs update. Never fails on differences.
 
-[actions-terrace-helm-diff-v1.1.1](https://github.com/TimSchoenle/actions/releases/tag/actions-terrace-helm-diff-v1.1.1) · Composite action
+[actions-terrace-helm-diff-v1.1.13](https://github.com/TimSchoenle/actions/releases/tag/actions-terrace-helm-diff-v1.1.13) · Composite action
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -39,7 +39,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: TimSchoenle/actions/actions/terrace/helm-diff@b37134ffa35b3ce98437447e3b4c76933eb65c04 # tag=actions-terrace-helm-diff-v1.1.1
+      - uses: TimSchoenle/actions/actions/terrace/helm-diff@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-terrace-helm-diff-v1.1.13
         with:
           token: ${{ github.token }}
           # Only the comment this token posted is updated.
@@ -97,6 +97,6 @@ A job that runs `step-security/harden-runner` with `egress-policy: block` has to
 ## Reference
 
 - Changelog: [CHANGELOG.md](./CHANGELOG.md)
-- End-to-end tests: [`.github/workflows/verify-action-terrace-helm-diff.yaml`](../../../.github/workflows/verify-action-terrace-helm-diff.yaml)
+- End-to-end tests: [`.github/verify/terrace-helm-diff.yaml`](../../../.github/verify/terrace-helm-diff.yaml)
 - Not called from anywhere else in this repository.
 <!-- /docs:generated reference -->

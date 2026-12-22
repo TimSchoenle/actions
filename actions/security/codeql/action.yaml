@@ -6,7 +6,7 @@ inputs:
     description: 'CodeQL language identifier, one per job: actions, c-cpp, csharp, java-kotlin, javascript-typescript, python, ruby or rust. Languages that need a build (go, swift) are refused. See Languages below.'
     required: true
   exclude-test-paths:
-    description: 'Exclude the shared test locations: Cargo tests and benches, Rust test modules in their own file, Gradle and Maven test source sets, and Vitest and Jest suites. The patterns are listed under Excluded paths below.'
+    description: 'Exclude the shared test locations: Cargo tests and benches, Rust test modules in their own file, Gradle and Maven test source sets, and Vitest and Jest suites. The patterns are listed under Excluded paths below. Ignored for actions, whose workflows are never tests.'
     required: false
     default: 'true'
   paths-ignore:
@@ -53,7 +53,7 @@ runs:
       run: node "$GITHUB_ACTION_PATH/helper/dist/index.js"
 
     - name: Initialize CodeQL
-      uses: github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+      uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
       with:
         languages: ${{ steps.prepare.outputs.language }}
         build-mode: none
@@ -61,7 +61,7 @@ runs:
 
     - name: Perform CodeQL Analysis
       id: analyze
-      uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+      uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
       with:
         category: ${{ steps.prepare.outputs.category }}
         upload: ${{ steps.prepare.outputs.upload }}

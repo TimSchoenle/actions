@@ -1,0 +1,86 @@
+# Jobs of this target beyond its end-to-end cases.
+#
+# The end-to-end cases hold no App key, so they stop at validation or at GitHub refusing an App that
+# does not exist. This job mints real tokens from both test Apps, which are installed on the test
+# repository, and checks that the chosen one works and names its App. Every request it makes is
+# authenticated as an App or reads GET /rate_limit, apart from one repository read with the chosen
+# token, so it costs each installation's hourly budget at most two requests.
+
+target: common/rotate-app-token
+# The cases hold no token and no App key. The tokenless group's allowlist has no api.github.com, so
+# the case whose App produces no token fails at the connection there rather than at GitHub's 401.
+e2e: {}
+
+jobs:
+  rotate-real-apps:
+    name: Rotate Between The Test Apps
+    environment:
+      name: ci-e2e
+      deployment: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read # to fetch code
+    env:
+      TEST_REPO: TimSchoenle/actions-testing
+    steps:
+      - name: Harden Runner
+        uses: pinned:hardenRunner
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            *.actions.githubusercontent.com:443
+            *.blob.core.windows.net:443
+
+      - name: Checkout
+        uses: pinned:checkout
+        with:
+          persist-credentials: false
+
+      # Installs the bundles the build job built from this commit; dist/ is not committed.
+      - name: Install Built Actions
+        uses: pinned:installBuiltActions
+        with:
+          artifact-id: ${{ inputs.artifact-id }}
+          expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
+
+      - name: Run Test (Two Apps)
+        id: rotate
+        uses: ./actions/common/rotate-app-token # zizmor: ignore[self-repository] -- actionlint rejects the $/ syntax as an action without a ref.
+        with:
+          app_ids: |
+            ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
+            ${{ secrets.ACTIONS_TEST_BOT2_APP_ID }}
+          private_keys: |
+            ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
+            ${{ secrets.ACTIONS_TEST_BOT2_PRIVATE_KEY }}
+          owner: TimSchoenle
+          repositories: actions-testing
+          permissions: |
+            metadata: read
+
+      - name: Assert Chosen Token
+        shell: bash
+        env:
+          TOKEN: ${{ steps.rotate.outputs.token }}
+          APP_SLUG: ${{ steps.rotate.outputs.app_slug }}
+          INSTALLATION_ID: ${{ steps.rotate.outputs.installation_id }}
+          REMAINING: ${{ steps.rotate.outputs.remaining }}
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$1"; exit 1; }
+
+          [ -n "$TOKEN" ] || fail "no token was output"
+          [[ "$APP_SLUG" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || fail "app_slug '$APP_SLUG' is not an App slug"
+          [[ "$INSTALLATION_ID" =~ ^[1-9][0-9]*$ ]] || fail "installation_id '$INSTALLATION_ID' is not an id"
+          [[ "$REMAINING" =~ ^[0-9]+$ ]] || fail "remaining '$REMAINING' is not a count"
+
+          name="$(curl -fsS --max-time 30 \
+            -H "Authorization: Bearer $TOKEN" \
+            -H 'Accept: application/vnd.github+json' \
+            "https://api.github.com/repos/$TEST_REPO" | jq -r '.full_name')" || fail "the chosen token cannot read $TEST_REPO"
+          [ "$name" = "$TEST_REPO" ] || fail "the chosen token read '$name', not $TEST_REPO"
+
+          echo "✅ ${APP_SLUG}[bot] was chosen with $REMAINING requests left, and its token reads $TEST_REPO"

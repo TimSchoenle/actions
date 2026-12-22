@@ -9,7 +9,7 @@ outside the markers.
 
 Runs Gradle spotlessApply and uploads the changes as a patch artifact for common/commit-patch to commit from a separate job. Holds no token.
 
-[actions-java-gradle-auto-spotless-v2.0.2](https://github.com/TimSchoenle/actions/releases/tag/actions-java-gradle-auto-spotless-v2.0.2) · Composite action
+[actions-java-gradle-auto-spotless-v2.0.12](https://github.com/TimSchoenle/actions/releases/tag/actions-java-gradle-auto-spotless-v2.0.12) · Composite action
 <!-- /docs:generated header -->
 
 The action runs `spotlessApply` in the caller's checkout and uploads what it changed as a
@@ -56,7 +56,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
 
       - id: spotless
-        uses: TimSchoenle/actions/actions/java-gradle/auto-spotless@c13315fe3d8db7f1de82306a9d56b35c4fbf0fbb # tag=actions-java-gradle-auto-spotless-v2.0.2
+        uses: TimSchoenle/actions/actions/java-gradle/auto-spotless@de616093f226522e616d8a332562ef486b46e597 # tag=actions-java-gradle-auto-spotless-v2.0.12
         with:
           java_version: '21'
           artifact_name: auto-spotless
@@ -78,7 +78,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
 
       - id: token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ secrets.BOT_APP_CLIENT_ID }}
           private-key: ${{ secrets.BOT_PRIVATE_KEY }}
@@ -86,7 +86,7 @@ jobs:
           permission-pull-requests: write # only for the comment below
 
       - id: commit
-        uses: TimSchoenle/actions/actions/common/commit-patch@b37134ffa35b3ce98437447e3b4c76933eb65c04 # tag=actions-common-commit-patch-v1.3.1
+        uses: TimSchoenle/actions/actions/common/commit-patch@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-commit-patch-v3.2.6
         with:
           token: ${{ steps.token.outputs.token }}
           artifact_name: auto-spotless
@@ -95,7 +95,7 @@ jobs:
 
       # Optional. v1 posted this comment itself.
       - if: steps.commit.outputs.changes_committed == 'true'
-        uses: TimSchoenle/actions/actions/common/upsert-pr-comment@b37134ffa35b3ce98437447e3b4c76933eb65c04 # tag=actions-common-upsert-pr-comment-v2.0.2
+        uses: TimSchoenle/actions/actions/common/upsert-pr-comment@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-upsert-pr-comment-v3.0.9
         with:
           token: ${{ steps.token.outputs.token }}
           identifier: 'java-gradle-auto-spotless'
@@ -207,6 +207,6 @@ v1 was one step that checked out, formatted, committed and commented. v2 is the 
 ## Reference
 
 - Changelog: [CHANGELOG.md](./CHANGELOG.md)
-- End-to-end tests: [`.github/workflows/verify-action-java-gradle-auto-spotless.yaml`](../../../.github/workflows/verify-action-java-gradle-auto-spotless.yaml)
+- End-to-end tests: [`.github/verify/java-gradle-auto-spotless.yaml`](../../../.github/verify/java-gradle-auto-spotless.yaml)
 - Not called from anywhere else in this repository.
 <!-- /docs:generated reference -->

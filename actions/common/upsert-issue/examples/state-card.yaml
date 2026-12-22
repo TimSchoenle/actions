@@ -1,4 +1,4 @@
-- uses: TimSchoenle/actions/actions/common/upsert-issue@b37134ffa35b3ce98437447e3b4c76933eb65c04 # tag=actions-common-upsert-issue-v2.0.2
+- uses: TimSchoenle/actions/actions/common/upsert-issue@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-upsert-issue-v3.0.9
   with:
     token: ${{ steps.token.outputs.token }}
     identifier: repo-state-TimSchoenle-TankoVault

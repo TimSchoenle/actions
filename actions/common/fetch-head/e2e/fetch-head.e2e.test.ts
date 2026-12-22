@@ -219,6 +219,38 @@ describe('fetch-head', () => {
     expect((await target.git(['-C', 'nested/head', 'rev-parse', 'HEAD'])).trim()).toBe(tip);
   });
 
+  it('fetches from a SHA-256 repository into a SHA-256 repository', async () => {
+    const sha256Source = await Workspace.create({ 'README.md': '# SHA-256\n' });
+    try {
+      await sha256Source.git(['init', '--quiet', '--object-format=sha256', '--initial-branch=main']);
+      await sha256Source.git(['add', '--all']);
+      await sha256Source.git([
+        '-c',
+        'user.email=e2e@example.com',
+        '-c',
+        'user.name=e2e',
+        'commit',
+        '--quiet',
+        '-m',
+        'sha256',
+      ]);
+      const sha256Tip = (await sha256Source.git(['rev-parse', 'HEAD'])).trim();
+      expect(sha256Tip).toMatch(/^[0-9a-f]{64}$/);
+
+      const mirror = path.join(root, 'server', 'owner', 'sha256.git');
+      await sha256Source.git(['clone', '--quiet', '--mirror', sha256Source.path, mirror]);
+      await sha256Source.git(['-C', mirror, 'config', 'uploadpack.allowAnySHA1InWant', 'true']);
+
+      const result = await fetch({ repository: 'owner/sha256', sha: sha256Tip });
+
+      expect(result.outputs.sha).toBe(sha256Tip);
+      expect((await target.git(['rev-parse', '--show-object-format'])).trim()).toBe('sha256');
+      expect((await target.git(['show', `${sha256Tip}:README.md`])).trim()).toBe('# SHA-256');
+    } finally {
+      await sha256Source.dispose();
+    }
+  });
+
   describe('over HTTP, from a server that requires the token', () => {
     const TOKEN = 'e2e-token';
     const EXPECTED = `basic ${basicCredentials(TOKEN)}`;
@@ -285,8 +317,8 @@ describe('fetch-head', () => {
   });
 
   it.each([
-    { description: 'an abbreviated SHA', inputs: { sha: 'abc1234' }, reason: /sha must be a full 40-character/ },
-    { description: 'a branch name', inputs: { sha: 'main' }, reason: /sha must be a full 40-character/ },
+    { description: 'an abbreviated SHA', inputs: { sha: 'abc1234' }, reason: /sha must be a full commit SHA/ },
+    { description: 'a branch name', inputs: { sha: 'main' }, reason: /sha must be a full commit SHA/ },
     {
       description: 'a repository that is not owner/repo',
       inputs: { repository: 'owner', sha: 'a'.repeat(40) },

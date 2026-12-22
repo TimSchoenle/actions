@@ -9,7 +9,7 @@ outside the markers.
 
 Updates a Helm chart's image tags, version and appVersion, then opens a Pull Request. Every image carries its own version and digest, so one call can move a chart with many services. This action requires a bot account with access to the charts repo.
 
-[actions-helm-update-chart-version-v1.7.3](https://github.com/TimSchoenle/actions/releases/tag/actions-helm-update-chart-version-v1.7.3) · Composite action
+[actions-helm-update-chart-version-v1.8.12](https://github.com/TimSchoenle/actions/releases/tag/actions-helm-update-chart-version-v1.8.12) · Composite action
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -48,7 +48,7 @@ jobs:
     steps:
       # The action checks the charts repository out over the workspace, so it needs no checkout of
       # its own and anything already in the workspace is replaced.
-      - uses: TimSchoenle/actions/actions/helm/update-chart-version@b37134ffa35b3ce98437447e3b4c76933eb65c04 # tag=actions-helm-update-chart-version-v1.7.3
+      - uses: TimSchoenle/actions/actions/helm/update-chart-version@de616093f226522e616d8a332562ef486b46e597 # tag=actions-helm-update-chart-version-v1.8.12
         with:
           app-id: ${{ vars.CHARTS_BOT_APP_ID }}
           private-key: ${{ secrets.charts-bot-private-key }}
@@ -67,7 +67,7 @@ jobs:
 # With pull-contracts, the charts repository needs a terrace.yaml at its root and the images must be
 # pullable without credentials.
 - id: chart
-  uses: TimSchoenle/actions/actions/helm/update-chart-version@b37134ffa35b3ce98437447e3b4c76933eb65c04 # tag=actions-helm-update-chart-version-v1.7.3
+  uses: TimSchoenle/actions/actions/helm/update-chart-version@de616093f226522e616d8a332562ef486b46e597 # tag=actions-helm-update-chart-version-v1.8.12
   with:
     app-id: ${{ vars.CHARTS_BOT_APP_ID }}
     private-key: ${{ secrets.CHARTS_BOT_PRIVATE_KEY }}
@@ -82,7 +82,9 @@ jobs:
     version-bump: minor
     pull-contracts: 'true'
 
-- run: echo "Opened $PR_URL for chart version $VERSION"
+# A re-run with every image already at its target opens no pull request and reports changed false.
+- if: steps.chart.outputs.changed == 'true'
+  run: echo "Opened $PR_URL for chart version $VERSION"
   env:
     PR_URL: ${{ steps.chart.outputs.pr-url }}
     VERSION: ${{ steps.chart.outputs.chart-version }}
@@ -98,7 +100,7 @@ jobs:
 | `private-key`         | yes      |                                                              | GitHub App Private Key                                                                                                                                                                                                                                                                                                                                                           |
 | `helm-repo`           | yes      |                                                              | Repository name of the helm charts (e.g. owner/repo)                                                                                                                                                                                                                                                                                                                             |
 | `base_branch`         | no       |                                                              | The branch to merge into (defaults to repository default branch)                                                                                                                                                                                                                                                                                                                 |
-| `chart-path`          | yes      |                                                              | Path of the chart inside the repo (e.g. charts/my-app)                                                                                                                                                                                                                                                                                                                           |
+| `chart-path`          | yes      |                                                              | Path of the chart inside the repo (e.g. charts/my-app). Letters, digits, ".", "_", "-" and "/" only.                                                                                                                                                                                                                                                                             |
 | `images`              | yes      |                                                              | JSON object mapping a dot-notation key in values.yaml to that image's own variables, e.g. {"services.api.image.tag": {"tag": "v1.2.3", "digest": "sha256:..."}}. Every key must already exist in values.yaml and must match key-pattern.                                                                                                                                         |
 | `value-template`      | no       | `${tag}@${digest}`                                           | Template for the value written at each key. Supports ${name} placeholders only, resolved against the entry's own variables layered over `variables`. An undefined placeholder is an error.                                                                                                                                                                                       |
 | `variables`           | no       | `{}`                                                         | JSON object of default template variables, shared by every entry. An entry's own variables always win. Optional: images that move independently carry their versions per entry.                                                                                                                                                                                                  |
@@ -116,14 +118,15 @@ jobs:
 <!-- docs:generated outputs -->
 ## Outputs
 
-| Output                   | Description                                                               |
-| ------------------------ | ------------------------------------------------------------------------- |
-| `pr-url`                 | The URL of the created Pull Request                                       |
-| `pr_number`              | The id of the created Pull Request                                        |
-| `chart-version`          | The chart version written to Chart.yaml                                   |
-| `previous-chart-version` | The chart version that was in Chart.yaml before the update                |
-| `updated-count`          | Number of image keys updated in values.yaml                               |
-| `changes`                | JSON array of {key, old, new} for every image key updated, in input order |
+| Output                   | Description                                                                                                                                                                                                                                          |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `changed`                | true when an image or the app version moved and a pull request was opened or updated. false when everything was already at its target: nothing is written, the chart version is kept, no pull request is opened, and pr-url and pr_number are empty. |
+| `pr-url`                 | The URL of the created Pull Request                                                                                                                                                                                                                  |
+| `pr_number`              | The id of the created Pull Request                                                                                                                                                                                                                   |
+| `chart-version`          | The chart version written to Chart.yaml                                                                                                                                                                                                              |
+| `previous-chart-version` | The chart version that was in Chart.yaml before the update                                                                                                                                                                                           |
+| `updated-count`          | Number of image keys updated in values.yaml                                                                                                                                                                                                          |
+| `changes`                | JSON array of {key, old, new} for every image key updated, in input order                                                                                                                                                                            |
 <!-- /docs:generated outputs -->
 
 <!-- docs:generated permissions -->
@@ -152,6 +155,6 @@ A job that runs `step-security/harden-runner` with `egress-policy: block` has to
 ## Reference
 
 - Changelog: [CHANGELOG.md](./CHANGELOG.md)
-- End-to-end tests: [`.github/workflows/verify-action-helm-update-chart-version.yaml`](../../../.github/workflows/verify-action-helm-update-chart-version.yaml)
+- End-to-end tests: [`.github/verify/helm-update-chart-version.yaml`](../../../.github/verify/helm-update-chart-version.yaml)
 - Not called from anywhere else in this repository.
 <!-- /docs:generated reference -->

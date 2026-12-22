@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import * as core from '@actions/core';
+import * as core from 'actions-util/core';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { run } from './action.js';
@@ -12,10 +12,10 @@ import type { ActionDependencies } from './action.js';
 import type { CommandResult } from './docker.js';
 
 /**
- * Only the reporting side of `@actions/core` is mocked. Input reading and the step summary stay
+ * Only the reporting side of `actions-util/core` is mocked. Input reading and the step summary stay
  * real, so these exercise the manifest's own input names and what actually lands in the summary.
  */
-vi.mock('@actions/core', async (importOriginal) => ({
+vi.mock('actions-util/core', async (importOriginal) => ({
   ...(await importOriginal<typeof core>()),
   info: vi.fn(),
   notice: vi.fn(),
@@ -184,6 +184,23 @@ describe('measure', () => {
 
     const sarifPath = outputs()['sarif_path'];
     expect(path.relative(deps.context.runnerTemp, sarifPath).startsWith('..')).toBe(false);
+  });
+
+  it("points Trivy at a config and an ignore file of its own, never the workspace's", async () => {
+    const deps = await dependencies();
+    await writeFile(path.join(deps.context.workspace, 'trivy.yaml'), 'severity: [LOW]\n');
+    await writeFile(path.join(deps.context.workspace, '.trivyignore'), 'CVE-2024-0001\n');
+    setInputs({ ...MEASURE_INPUTS, phase: 'measure' });
+
+    await run(deps);
+
+    const { trivy_config: config = '', empty_ignore_file: ignore = '' } = outputs();
+    for (const file of [config, ignore]) {
+      expect(path.isAbsolute(file)).toBe(true);
+      expect(path.relative(deps.context.runnerTemp, file).startsWith('..')).toBe(false);
+    }
+    expect(await readFile(config, 'utf8')).toBe('{}\n');
+    expect(await readFile(ignore, 'utf8')).toBe('');
   });
 
   it('fails before the scan on an invalid input, and runs nothing', async () => {

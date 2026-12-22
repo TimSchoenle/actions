@@ -15,26 +15,37 @@ permissions: {}
 jobs:
   lint-and-test:
     name: Lint & Test
+    # Skipped on release-please pull requests, which only change changelogs, the manifest and generated
+    # docs: Update Files still checks those. All three conditions are needed, since a skipped required
+    # job reports success: the branch name alone is chosen by whoever opens the pull request.
+    # Anyone with write access can still push to that branch; the required approval and
+    # timed-auto-merge's commit author check are what cover that. 248313786 is
+    # automatic-release-manager[bot].
+    if: >-
+      !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.id == 248313786)
     permissions:
       contents: read # to fetch code
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    # The test step's outcome, which the coverage job keys on: `skipped` when an earlier step failed.
+    outputs:
+      tests: ${{ steps.test.outcome }}
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@46b06cea07f9e64621fdf066ba77ac6915163d43 # v2.22.3
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      # The bundle check below compares committed bytes against a fresh build, so the Bun that builds
-      # here must be the Bun that built what was committed. An empty bun-version makes setup-bun fall
-      # through to bun-version-file; setup-cached defaults it to 'latest', which would win otherwise.
+      # The Bun that builds here must be the Bun the release builds with. An empty bun-version makes
+      # setup-bun fall through to bun-version-file; setup-cached defaults it to 'latest', which would
+      # win otherwise.
       - name: Setup Bun
-        uses: TimSchoenle/actions/actions/bun/setup-cached@9d5cb31939ace7a3d3d7f452052724337c65f153 # tag=actions-bun-setup-cached-v2.0.0
+        uses: TimSchoenle/actions/actions/bun/setup-cached@49acdef9979f343817ec2a85ddd25e5f34befc8b # tag=actions-bun-setup-cached-v4.0.0
         with:
           bun-version: ''
           bun-version-file: '.bun-version'
@@ -50,92 +61,81 @@ jobs:
       - name: Check Generated Action Sources
         run: bun run check-action-sources
 
-      # GitHub runs the committed bundle at runs.main, not these sources. Without this step a pull
-      # request that changes an action but does not rebuild its bundle passes every other check while
-      # shipping code that matches no source tree.
-      - name: Check Action Bundles
-        run: bun run check-action-dist
+      # Bundles are no longer committed: the release builds them from the merged commit. Building
+      # every one here keeps a change that breaks a build from merging and stalling the next release.
+      - name: Build Action Bundles
+        run: bun run build:actions --all
 
-      # The verify-action-* workflows for actions with e2e cases are generated. A hand-edited one
-      # would be silently overwritten on the next run of the generator, taking its edit with it.
-      - name: Check Generated E2E Workflows
-        run: bun run check-e2e-workflows
+      # The Verify workflows and their plan file are generated from .github/verify/. A hand-edited
+      # one would be silently overwritten on the next run of the generator, taking its edit with it.
+      - name: Check Generated Verify Workflows
+        run: bun run check-verify
 
       - name: Typecheck
         run: bun run typecheck
 
-      - name: Test
-        run: bun run test
-
-  # Coverage is measured and uploaded in two jobs, so the OIDC token Codecov authenticates with never
-  # shares a job with pull request code. `coverage-tests` runs the suite, which is code the pull request
-  # controls, with nothing more than a read-only token, and hands the two report files over as an
-  # artifact. `coverage` holds `id-token: write`, executes no repository code, and only uploads those
-  # files. Both are kept apart from `lint-and-test`, so a Codecov outage fails the upload alone and the
-  # required `Lint & Test` check never holds `id-token: write`. `.github/codecov.yml` decides what the
-  # Codecov statuses check.
-  coverage-tests:
-    name: Coverage Tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: read # Required to checkout the code
-    steps:
-      - name: Harden Runner
-        uses: step-security/harden-runner@46b06cea07f9e64621fdf066ba77ac6915163d43 # v2.22.3
-        with:
-          egress-policy: audit
-
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-
-      - name: Setup Bun
-        uses: TimSchoenle/actions/actions/bun/setup-cached@9d5cb31939ace7a3d3d7f452052724337c65f153 # tag=actions-bun-setup-cached-v2.0.0
-        with:
-          bun-version: ''
-          bun-version-file: '.bun-version'
-          cache-mode: none
-
       # Writes coverage/lcov.info and coverage/junit.xml, the two files the coverage job uploads.
       # Vitest writes lcov.info only when the suite passes, junit.xml either way.
       - name: Test
+        id: test
         run: bun run test
 
-      # Runs after a failed test step too: the failing cases are what Test Analytics records.
+      # Runs after a failed test step too: the failing cases are what Test Analytics records. Not
+      # after an earlier step failed, when the suite never ran and there is nothing to hand over.
       - name: Upload coverage reports
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.test.outcome != 'skipped' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-reports
           path: |
             coverage/lcov.info
             coverage/junit.xml
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 1
 
+  # Coverage is uploaded in a job of its own, so the OIDC token Codecov authenticates with never shares
+  # a job with pull request code. `lint-and-test` runs the suite, which is code the pull request
+  # controls, with nothing more than a read-only token, and hands the two report files over as an
+  # artifact. `coverage` holds `id-token: write`, executes no repository code, and only uploads those
+  # files, so a Codecov outage fails the upload alone and the required `Lint & Test` check never holds
+  # `id-token: write`. The suite used to run a second time in a separate Coverage Tests job; it now
+  # runs once, here. `.github/codecov.yml` decides what the Codecov statuses check.
   coverage:
     name: Coverage
-    needs: coverage-tests
-    # Runs when the tests failed too, so the failing cases still reach Test Analytics.
-    if: ${{ !cancelled() }}
+    needs: lint-and-test
+    # Runs when the tests failed too, so the failing cases still reach Test Analytics, but not when the
+    # suite never ran: the job was skipped on a release-please pull request, or a step before Test
+    # failed. The output is empty for a skipped job.
+    if: >-
+      !cancelled() && (needs.lint-and-test.outputs.tests == 'success' || needs.lint-and-test.outputs.tests == 'failure')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read # Required to checkout the code
       id-token: write # Required to authenticate the Codecov upload with OIDC
     steps:
+      # Blocked: this job holds id-token: write. github.com for the checkout, the artifact hosts for the
+      # report download and the OIDC token, the four Codecov hosts as actions/rust/coverage-codecov
+      # lists them (CLI download, its verification key, the upload and the storage it hands off to).
       - name: Harden Runner
-        uses: step-security/harden-runner@46b06cea07f9e64621fdf066ba77ac6915163d43 # v2.22.3
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
-          egress-policy: audit
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            *.actions.githubusercontent.com:443
+            *.blob.core.windows.net:443
+            cli.codecov.io:443
+            keybase.io:443
+            ingest.codecov.io:443
+            storage.googleapis.com:443
 
       # The Codecov CLI lists the repository's files to map report paths onto them, so the tree has
       # to be present. It is only read: no step below runs anything from it, and the uploads pass
       # `plugins: noop`, which stops the CLI from running gcov, xcode or coverage.py over it.
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -146,7 +146,7 @@ jobs:
           path: coverage
 
       - name: Upload coverage to Codecov
-        if: ${{ needs.coverage-tests.result == 'success' }}
+        if: ${{ needs.lint-and-test.outputs.tests == 'success' }}
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           files: coverage/lcov.info
@@ -171,10 +171,10 @@ jobs:
 
       # Keeps the Coverage check red whenever the suite failed, as it was when one job did both.
       - name: Fail if the tests failed
-        if: ${{ needs.coverage-tests.result != 'success' }}
+        if: ${{ needs.lint-and-test.outputs.tests != 'success' }}
         env:
-          TESTS_RESULT: ${{ needs.coverage-tests.result }}
+          TESTS_RESULT: ${{ needs.lint-and-test.outputs.tests }}
         run: |
           set -euo pipefail
-          echo "::error::Coverage Tests finished as '${TESTS_RESULT}', so no coverage was uploaded."
+          echo "::error::The test step finished as '${TESTS_RESULT}', so no coverage was uploaded."
           exit 1

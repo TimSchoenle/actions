@@ -3,20 +3,21 @@
   "description": "Default configuration for Renovate",
   "extends": [
     "config:best-practices",
-    "helpers:pinGitHubActionDigests",
+    "helpers:pinGitHubActionDigestsToSemver",
     "workarounds:all",
     "github>TimSchoenle/actions//configs/renovate/base",
     "github>TimSchoenle/actions//configs/renovate/ci-automerge"
   ],
   "dependencyDashboardApproval": false,
   "dependencyDashboard": true,
+  "dependencyDashboardOSVVulnerabilitySummary": "all",
   "semanticCommits": "enabled",
   "semanticCommitType": "deps",
   "labels": ["dependencies"],
   "rebaseWhen": "behind-base-branch",
   "prCreation": "immediate",
   "timezone": "Europe/Berlin",
-  "schedule": ["* 22-23 * * 0,3", "* 0-5 * * 1,4"],
+  "schedule": ["* 0-5,22-23 * * *"],
   "updateNotScheduled": true,
   "minimumReleaseAge": "3 days",
   "ignoreUnstable": true,
@@ -41,10 +42,9 @@
     "schedule": ["before 4am on monday"],
     "automerge": true
   },
-  "dependencyDashboardOSVVulnerabilitySummary": "all",
   "osvVulnerabilityAlerts": true,
   "commitHourlyLimit": 0,
-  "prHourlyLimit": 2,
+  "prHourlyLimit": 4,
   "prConcurrentLimit": 0,
   "branchConcurrentLimit": 0,
   "gitIgnoredAuthors": [
@@ -57,6 +57,13 @@
       "description": "Auto-merge all non-major updates",
       "matchUpdateTypes": ["minor", "patch", "digest", "pin", "lockFileMaintenance"],
       "automerge": true
+    },
+    {
+      "description": "Never move a GitHub Action digest under a floating tag such as `# v6` without also writing an exact release. helpers:pinGitHubActionDigestsToSemver above makes every version update write an exact `x.y.z`, but a digest update keeps the current value, so it would refresh the digest under `# v6` and leave a comment that goes stale the next time upstream moves the tag, which jactionlint reports as a version comment that does not match its pin. With digest updates off for these, a pin under a floating tag moves only through a version update, which rewrites the comment to the exact release of the new digest. A lookup fixture in scripts/__fixtures__/renovate/floating-action-pins fails if a floating value is ever proposed.",
+      "matchDepTypes": ["action", "workflow"],
+      "matchCurrentValue": "/^v?\\d+(?:\\.\\d+)?$/",
+      "matchUpdateTypes": ["digest"],
+      "enabled": false
     },
     {
       "description": "Disable dependency dashboard approval for all packages",
@@ -106,6 +113,27 @@
       "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
       "groupName": "ci dependencies",
       "groupSlug": "ci"
+    },
+    {
+      "description": "Keeps a terrace pin under .github/, such as the terrace-contract version a workflow gives terrace/setup, in the terrace group above instead of the ci dependencies group, so a terrace-contract release reaches every workflow in the same pull request as the terrace-config crate and the other terrace pins. After the .github/ rules, because a later rule wins.",
+      "matchFileNames": [".github/**"],
+      "matchPackageNames": ["/^(?:https://github\\.com/)?TimSchoenle/terrace-(?:config|legal)(?:\\.git)?$/i"],
+      "groupName": "terrace-config and terrace-legal",
+      "groupSlug": "terrace"
+    }
+  ],
+  "customManagers": [
+    {
+      "description": "The terrace-contract version a workflow under .github/workflows/ or a local composite under .github/actions/ gives terrace/setup (or another terrace pin passed as a literal action input), under a `# renovate:` comment naming the datasource and depName TimSchoenle/terrace-config or TimSchoenle/terrace-legal on the line above, as the terrace/setup examples show. No built-in manager reads an input value, so without this the pin keeps the version it was written with. Limited to the terrace repositories on purpose: consumers already read their other `# renovate:` input pins with managers of their own, and a second manager matching the same line would extract it twice. Only lowercase keys match, which is how action inputs are spelled.",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/(^|/)\\.github/workflows/[^/]+\\.ya?ml$/",
+        "/(^|/)\\.github/actions/[^/]+/action\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>github-releases|github-tags|docker) depName=(?<depName>TimSchoenle/terrace-(?:config|legal))(?: extractVersion=(?<extractVersion>\\S+))?\\s+[a-z][a-z0-9_-]*: [\"']?(?<currentValue>[^\"'\\s]+)[\"']?"
+      ],
+      "extractVersionTemplate": "{{#if extractVersion}}{{{extractVersion}}}{{else}}^(?<version>.*)${{/if}}"
     }
   ]
 }

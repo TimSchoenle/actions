@@ -1,12 +1,13 @@
-import { mkdtemp } from 'node:fs/promises';
+import { mkdtemp, realpath, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import * as core from '@actions/core';
 import { parseRepository, runAction } from 'actions-util';
 import { createCommitApi } from 'actions-util/commit-on-branch';
+import * as core from 'actions-util/core';
 import { isCommitSha, parseByteLimit, validateArtifactName } from 'actions-util/patch';
 
+import { validateBranchName } from './branch-name.js';
 import { commitPatch } from './commit.js';
 import { ActionInput, ActionOutput, getBooleanInput, getInput, setOutput } from './generated/action-io.js';
 import { createPatchGit } from './git.js';
@@ -40,11 +41,42 @@ function validateRunId(value: string): void {
   }
 }
 
+/**
+ * An input whose default is a value of the triggering event.
+ *
+ * Without `run_id` the event is the one that produced the patch, so its value is the right default.
+ * With `run_id` the job is typically a `workflow_run` job, whose event values name the default branch
+ * and its tip: a fallback there would commit another run's patch to the default branch.
+ */
+function readEventDefault(input: ActionInput, eventInput: ActionInput, runId: string): string {
+  const explicit = getInput(input);
+
+  if (explicit !== '') {
+    return explicit;
+  }
+
+  if (runId !== '') {
+    throw new Error(
+      `${input} must be set when run_id is set: the triggering event does not describe the run the patch came from.`,
+    );
+  }
+
+  const fallback = getInput(eventInput);
+
+  if (fallback === '') {
+    throw new Error(`${input} is empty, and the triggering event names none.`);
+  }
+
+  return fallback;
+}
+
 /** The inputs both modes validate, so a misconfiguration fails before anything is downloaded. */
 function readRequest(directory: string): CommitPatchRequest {
-  validateRunId(getInput(ActionInput.run_id, { trimWhitespace: false }));
+  const runId = getInput(ActionInput.run_id, { trimWhitespace: false });
+  validateRunId(runId);
 
-  const expectedHeadSha = getInput(ActionInput.expected_head_sha, { required: true });
+  const branch = validateBranchName(readEventDefault(ActionInput.branch, ActionInput.event_branch, runId));
+  const expectedHeadSha = readEventDefault(ActionInput.expected_head_sha, ActionInput.event_head_sha, runId);
   if (!isCommitSha(expectedHeadSha)) {
     throw new Error(`expected_head_sha must be a full lowercase commit SHA; got ${JSON.stringify(expectedHeadSha)}.`);
   }
@@ -53,7 +85,7 @@ function readRequest(directory: string): CommitPatchRequest {
   parseRepository(repository);
 
   return {
-    branch: getInput(ActionInput.branch, { required: true }),
+    branch,
     directory,
     expectedHeadSha,
     maxPatchBytes: parseByteLimit(getInput(ActionInput.max_patch_bytes), ActionInput.max_patch_bytes),
@@ -65,6 +97,52 @@ function readRequest(directory: string): CommitPatchRequest {
     },
     repository,
   };
+}
+
+/** Whether `child` is `parent` itself or lies below it. Both must be resolved, absolute paths. */
+function isWithin(parent: string, child: string): boolean {
+  const relative = path.relative(parent, child);
+
+  return relative === '' || (!relative.startsWith('..') && !path.isAbsolute(relative));
+}
+
+/**
+ * Checks a `source_directory`: an existing directory strictly below the runner temporary directory
+ * and outside the checkout, after symbolic links are resolved. That is where find-patch and
+ * download-artifact leave an artifact, and where no pull request file lands. Its contents are still
+ * untrusted and validated in commit mode like a fresh download.
+ *
+ * @returns the resolved path.
+ */
+async function validateSourceDirectory(value: string, context: RunnerContext): Promise<string> {
+  if (!path.isAbsolute(value)) {
+    throw new Error(`directory must be an absolute path; got ${JSON.stringify(value)}.`);
+  }
+
+  let resolved: string;
+
+  try {
+    resolved = await realpath(value);
+  } catch {
+    throw new Error(`directory ${JSON.stringify(value)} does not exist.`);
+  }
+
+  if (!(await stat(resolved)).isDirectory()) {
+    throw new Error(`directory ${JSON.stringify(value)} is not a directory.`);
+  }
+
+  const temp = await realpath(context.temp);
+  const workspace = await realpath(context.workspace).catch(() => path.resolve(context.workspace));
+
+  if (resolved === temp || !isWithin(temp, resolved)) {
+    throw new Error(`directory must lie below the runner temporary directory; got ${JSON.stringify(value)}.`);
+  }
+
+  if (isWithin(workspace, resolved)) {
+    throw new Error(`directory must lie outside the checkout; got ${JSON.stringify(value)}.`);
+  }
+
+  return resolved;
 }
 
 /** Publishes the commit-mode outputs. */
@@ -84,7 +162,9 @@ function report(result: CommitPatchResult): void {
  *
  * `prepare` validates every input and creates a fresh, empty directory under `RUNNER_TEMP` for
  * download-artifact, so the artifact lands outside the checkout and in a directory nothing else has
- * written to. `commit` then validates what was downloaded and commits it.
+ * written to. Given a `source_directory` that already holds the artifact, it checks that directory
+ * and returns it instead, and the composite downloads nothing. `commit` then validates what is in
+ * the directory and commits it.
  *
  * @param overrides injection seam for tests; each collaborator defaults to the real git executable
  * and GitHub API.
@@ -99,7 +179,12 @@ export function run(
 
     if (mode === 'prepare') {
       readRequest('');
-      setOutput(ActionOutput.directory, await mkdtemp(path.join(context.temp, `commit-patch-${artifactName}-`)));
+      const source = getInput(ActionInput.source_directory);
+      const directory =
+        source === ''
+          ? await mkdtemp(path.join(context.temp, `commit-patch-${artifactName}-`))
+          : await validateSourceDirectory(source, context);
+      setOutput(ActionOutput.directory, directory);
       return;
     }
 

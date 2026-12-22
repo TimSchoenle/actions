@@ -9,7 +9,7 @@ outside the markers.
 
 Runs cargo fmt and uploads the changes as a patch artifact for common/commit-patch to commit from a separate job. Holds no token.
 
-[actions-rust-auto-format-v2.0.2](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-auto-format-v2.0.2) · Composite action
+[actions-rust-auto-format-v2.0.11](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-auto-format-v2.0.11) · Composite action
 <!-- /docs:generated header -->
 
 The action runs `cargo fmt` in the caller's checkout and uploads what it changed as a
@@ -56,7 +56,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
 
       - id: format
-        uses: TimSchoenle/actions/actions/rust/auto-format@be7a69175612d9de514acc14bf55dda8e7ad2e57 # tag=actions-rust-auto-format-v2.0.2
+        uses: TimSchoenle/actions/actions/rust/auto-format@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-rust-auto-format-v2.0.11
         with:
           artifact_name: rust-auto-format
 
@@ -77,13 +77,13 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
 
       - id: token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ secrets.BOT_APP_CLIENT_ID }}
           private-key: ${{ secrets.BOT_PRIVATE_KEY }}
           permission-contents: write
 
-      - uses: TimSchoenle/actions/actions/common/commit-patch@b37134ffa35b3ce98437447e3b4c76933eb65c04 # tag=actions-common-commit-patch-v1.3.1
+      - uses: TimSchoenle/actions/actions/common/commit-patch@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-commit-patch-v3.2.6
         with:
           token: ${{ steps.token.outputs.token }}
           artifact_name: rust-auto-format
@@ -148,11 +148,11 @@ The commit job's permissions are listed in [`common/commit-patch`](../../common/
 
 A job that runs `step-security/harden-runner` with `egress-policy: block` has to allow:
 
-| Endpoint                              | For                                               |
-| ------------------------------------- | ------------------------------------------------- |
-| `static.rust-lang.org:443`            | the toolchain and the rustfmt component           |
-| `*.actions.githubusercontent.com:443` | the patch artifact upload and the toolchain cache |
-| `*.blob.core.windows.net:443`         | the patch artifact upload and the toolchain cache |
+| Endpoint                              | For                                     |
+| ------------------------------------- | --------------------------------------- |
+| `static.rust-lang.org:443`            | the toolchain and the rustfmt component |
+| `*.actions.githubusercontent.com:443` | the patch artifact upload               |
+| `*.blob.core.windows.net:443`         | the patch artifact upload               |
 <!-- /docs:generated egress -->
 
 ## Behaviour
@@ -186,6 +186,6 @@ v1 was one step that checked out, formatted and committed. v2 is the first job o
 ## Reference
 
 - Changelog: [CHANGELOG.md](./CHANGELOG.md)
-- End-to-end tests: [`.github/workflows/verify-action-rust-auto-format.yaml`](../../../.github/workflows/verify-action-rust-auto-format.yaml)
+- End-to-end tests: [`.github/verify/rust-auto-format.yaml`](../../../.github/verify/rust-auto-format.yaml)
 - Not called from anywhere else in this repository.
 <!-- /docs:generated reference -->

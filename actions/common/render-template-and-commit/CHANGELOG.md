@@ -1,5 +1,83 @@
 # Changelog
 
+## [1.1.30](https://github.com/TimSchoenle/actions/compare/src-actions-common-render-template-and-commit-v1.1.29...src-actions-common-render-template-and-commit-v1.1.30) (2026-12-19)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2471](https://github.com/TimSchoenle/actions/issues/2471)) ([1e86425](https://github.com/TimSchoenle/actions/commit/1e864251016501e76baa02d2924ed8ce2a657518))
+
+## [1.1.29](https://github.com/TimSchoenle/actions/compare/src-actions-common-render-template-and-commit-v1.1.28...src-actions-common-render-template-and-commit-v1.1.29) (2026-12-11)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2439](https://github.com/TimSchoenle/actions/issues/2439)) ([9aaf0bb](https://github.com/TimSchoenle/actions/commit/9aaf0bb25f4fa2215513860630689147cec4b9ab))
+
+## [1.1.28](https://github.com/TimSchoenle/actions/compare/src-actions-common-render-template-and-commit-v1.1.27...src-actions-common-render-template-and-commit-v1.1.28) (2026-12-09)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2432](https://github.com/TimSchoenle/actions/issues/2432)) ([92f32ae](https://github.com/TimSchoenle/actions/commit/92f32ae08bb29eadfa44eb686c32e2a8bb31ec4e))
+
+## [1.1.27](https://github.com/TimSchoenle/actions/compare/src-actions-common-render-template-and-commit-v1.1.26...src-actions-common-render-template-and-commit-v1.1.27) (2026-12-09)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2379](https://github.com/TimSchoenle/actions/issues/2379)) ([1636779](https://github.com/TimSchoenle/actions/commit/16367795604a9a191be4a9712ed6ece8c65eaf8e))
+
+## [1.1.26](https://github.com/TimSchoenle/actions/compare/src-actions-common-render-template-and-commit-v1.1.25...src-actions-common-render-template-and-commit-v1.1.26) (2026-11-29)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2370](https://github.com/TimSchoenle/actions/issues/2370)) ([7077744](https://github.com/TimSchoenle/actions/commit/7077744cce578090672827b07697cd479a7c7a27))
+
+## [1.1.25](https://github.com/TimSchoenle/actions/compare/src-actions-common-render-template-and-commit-v1.1.24...src-actions-common-render-template-and-commit-v1.1.25) (2026-11-19)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2338](https://github.com/TimSchoenle/actions/issues/2338)) ([803464d](https://github.com/TimSchoenle/actions/commit/803464dece9ebdd3341948b1c3f93612cc1d0d43))
+
+## [1.1.24](https://github.com/TimSchoenle/actions/compare/src-actions-common-render-template-and-commit-v1.1.23...src-actions-common-render-template-and-commit-v1.1.24) (2026-11-18)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2323](https://github.com/TimSchoenle/actions/issues/2323)) ([0ea3603](https://github.com/TimSchoenle/actions/commit/0ea36037ebd58eea970a0a70786498717a2824f6))
+
+## [1.1.23](https://github.com/TimSchoenle/actions/compare/src-actions-common-render-template-and-commit-v1.1.22...src-actions-common-render-template-and-commit-v1.1.23) (2026-11-13)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2296](https://github.com/TimSchoenle/actions/issues/2296)) ([824ced1](https://github.com/TimSchoenle/actions/commit/824ced17427f0b74d5b82dadca737f43732def82))
+
+## [1.1.22](https://github.com/TimSchoenle/actions/compare/src-actions-common-render-template-and-commit-v1.1.21...src-actions-common-render-template-and-commit-v1.1.22) (2026-11-12)
+
+
+### Bug Fixes
+
+* **render-template-and-commit:** commit the rendered path as one literal path ([#2286](https://github.com/TimSchoenle/actions/issues/2286)) ([2e56686](https://github.com/TimSchoenle/actions/commit/2e56686b90af1bb48666e14d9bdfc2a3799e737f))
+
+## [1.1.21](https://github.com/TimSchoenle/actions/compare/src-actions-common-render-template-and-commit-v1.1.20...src-actions-common-render-template-and-commit-v1.1.21) (2026-11-11)
+
+
+### Dependencies
+
+* **deps:** update timschoenle/actions/actions/common/commit-changes to vactions-common-commit-changes-v3.0.4 ([#2079](https://github.com/TimSchoenle/actions/issues/2079)) ([d998e81](https://github.com/TimSchoenle/actions/commit/d998e81b6db4e6d09b72dacf9ec5d100627b389d))
+* **deps:** update timschoenle/actions/actions/common/render-template to vactions-common-render-template-v3.0.4 ([#2087](https://github.com/TimSchoenle/actions/issues/2087)) ([80deb57](https://github.com/TimSchoenle/actions/commit/80deb5700f5c18506ee15f5c07c54fe12f2d0f38))
+
+## [1.1.20](https://github.com/TimSchoenle/actions/compare/actions-common-render-template-and-commit-v1.1.19...actions-common-render-template-and-commit-v1.1.20) (2026-11-09)
+
+
+### Dependencies
+
+* **deps:** update typescript-eslint monorepo to v8.72.1 ([#2021](https://github.com/TimSchoenle/actions/issues/2021)) ([ad426da](https://github.com/TimSchoenle/actions/commit/ad426da610d733784d0b1b40a4f616ccc804cf08))
+
 ## [1.1.19](https://github.com/TimSchoenle/actions/compare/actions-common-render-template-and-commit-v1.1.18...actions-common-render-template-and-commit-v1.1.19) (2026-11-09)
 
 

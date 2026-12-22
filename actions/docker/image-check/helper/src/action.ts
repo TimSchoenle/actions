@@ -1,8 +1,8 @@
 import { readFile, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 
-import * as core from '@actions/core';
 import { quoteForLog, resolveWithinWorkspace, runAction, workspaceRoot } from 'actions-util';
+import * as core from 'actions-util/core';
 
 import { createCommandRunner, measureImageSize } from './docker.js';
 import { GateError, InvalidInputError, PlanError } from './errors.js';
@@ -193,6 +193,8 @@ async function measure(dependencies: ActionDependencies): Promise<void> {
   setOutput(ActionOutput.ignore_unfixed, String(options.ignoreUnfixed));
   setOutput(ActionOutput.ignore_file, options.ignoreFile);
   setOutput(ActionOutput.sarif_path, location.sarifPath);
+  setOutput(ActionOutput.trivy_config, location.trivyConfigPath);
+  setOutput(ActionOutput.empty_ignore_file, location.emptyIgnorePath);
   setOutput(ActionOutput.sarif_category, options.sarifCategory);
   setOutput(ActionOutput.upload_sarif, String(publish.uploadSarif));
   setOutput(ActionOutput.comment_identifier, options.commentIdentifier);

@@ -1,5 +1,24 @@
 # Changelog
 
+## [2.0.1](https://github.com/TimSchoenle/actions/compare/src-actions-rust-cargo-check-v2.0.0...src-actions-rust-cargo-check-v2.0.1) (2026-12-19)
+
+
+### Dependencies
+
+* **deps:** update actions-rust-lang/setup-rust-toolchain action to v2.0.2 ([#2484](https://github.com/TimSchoenle/actions/issues/2484)) ([80bea84](https://github.com/TimSchoenle/actions/commit/80bea84683a44db3db6d65e57ae4577e90fab18f))
+
+## [2.0.0](https://github.com/TimSchoenle/actions/compare/src-actions-rust-cargo-check-v1.1.8...src-actions-rust-cargo-check-v2.0.0) (2026-11-12)
+
+
+### ⚠ BREAKING CHANGES
+
+* **rust-cargo-check:** check out the event's commit, not the head branch by name ([#2219](https://github.com/TimSchoenle/actions/issues/2219))
+
+### Bug Fixes
+
+* **rust-cargo-check:** check out the event's commit, not the head branch by name ([#2219](https://github.com/TimSchoenle/actions/issues/2219)) ([17fc040](https://github.com/TimSchoenle/actions/commit/17fc0408ec21a8d0e555c52a906d6ccf694a8dff))
+* save the Rust cache from the default branch only, and skip it in rust auto-format ([#2238](https://github.com/TimSchoenle/actions/issues/2238)) ([ab9a54e](https://github.com/TimSchoenle/actions/commit/ab9a54ea7c6804c7663de48ade7f8e12cacf88ad))
+
 ## [1.1.8](https://github.com/TimSchoenle/actions/compare/actions-rust-cargo-check-v1.1.7...actions-rust-cargo-check-v1.1.8) (2026-11-09)
 
 

@@ -9,7 +9,7 @@ outside the markers.
 
 Brings every file derived from the vendored configuration contracts up to date with terrace-contract sync: pulls each contract from the image its chart pins, then rewrites the value schemas and README credential references. Given a token, commits the result to the branch as a verified commit.
 
-[actions-terrace-helm-sync-v1.1.1](https://github.com/TimSchoenle/actions/releases/tag/actions-terrace-helm-sync-v1.1.1) · Composite action
+[actions-terrace-helm-sync-v1.1.13](https://github.com/TimSchoenle/actions/releases/tag/actions-terrace-helm-sync-v1.1.13) · Composite action
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -37,7 +37,7 @@ jobs:
       # An App token, so the commit is verified and starts workflows. github.token's would not.
       - name: Generate Token
         id: token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ secrets.MAINTENANCE_APP_CLIENT_ID }}
           private-key: ${{ secrets.MAINTENANCE_PRIVATE_KEY }}
@@ -47,7 +47,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: TimSchoenle/actions/actions/terrace/helm-sync@b37134ffa35b3ce98437447e3b4c76933eb65c04 # tag=actions-terrace-helm-sync-v1.1.1
+      - uses: TimSchoenle/actions/actions/terrace/helm-sync@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-terrace-helm-sync-v1.1.13
         with:
           token: ${{ steps.token.outputs.token }}
           file_pattern: charts
@@ -59,7 +59,7 @@ jobs:
 # Only the value schemas and README references are rewritten from the contracts already vendored,
 # and with no token nothing is committed: a later step decides what to do with changed.
 - id: sync
-  uses: TimSchoenle/actions/actions/terrace/helm-sync@b37134ffa35b3ce98437447e3b4c76933eb65c04 # tag=actions-terrace-helm-sync-v1.1.1
+  uses: TimSchoenle/actions/actions/terrace/helm-sync@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-terrace-helm-sync-v1.1.13
   with:
     pull: 'false'
 
@@ -120,6 +120,6 @@ A job that runs `step-security/harden-runner` with `egress-policy: block` has to
 ## Reference
 
 - Changelog: [CHANGELOG.md](./CHANGELOG.md)
-- End-to-end tests: [`.github/workflows/verify-action-terrace-helm-sync.yaml`](../../../.github/workflows/verify-action-terrace-helm-sync.yaml)
+- End-to-end tests: [`.github/verify/terrace-helm-sync.yaml`](../../../.github/verify/terrace-helm-sync.yaml)
 - Not called from anywhere else in this repository.
 <!-- /docs:generated reference -->

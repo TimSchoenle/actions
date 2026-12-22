@@ -5,8 +5,8 @@
 - id: release
   env:
     # renovate: datasource=github-release-attachments depName=jdx/jactionlint
-    JACTIONLINT_VERSION: 'v2.5.0'
-    JACTIONLINT_SHA256: '5cbf573f7d3828a6e679c35520f1bd00c512ec7bde31a281e40808ba68c8225c'
+    JACTIONLINT_VERSION: 'v2.7.2'
+    JACTIONLINT_SHA256: '05302d9fff2215874942b7c99526844d568a8d42ff5fbc6f3f83a4f6f6274aff'
   run: |
     version="${JACTIONLINT_VERSION#v}"
     {
@@ -17,7 +17,7 @@
     } >> "$GITHUB_OUTPUT"
 
 - id: download
-  uses: TimSchoenle/actions/actions/common/download-release-asset@b37134ffa35b3ce98437447e3b4c76933eb65c04 # tag=actions-common-download-release-asset-v1.1.1
+  uses: TimSchoenle/actions/actions/common/download-release-asset@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-download-release-asset-v1.1.10
   with:
     repository: jdx/jactionlint
     tag: ${{ steps.release.outputs.tag }}

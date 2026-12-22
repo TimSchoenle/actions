@@ -1,10 +1,10 @@
-import * as github from '@actions/github';
+import * as github from 'actions-util/octokit';
 import { fetchPullRequestCommits } from 'actions-util/commits';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createAutoApproveApi } from './github-api.js';
 
-vi.mock('@actions/github');
+vi.mock('actions-util/octokit');
 vi.mock('actions-util/commits', () => ({ fetchPullRequestCommits: vi.fn() }));
 
 interface OctokitMock {
@@ -114,7 +114,13 @@ describe('createAutoApproveApi', () => {
 
   describe('fetchCommits', () => {
     it('delegates to the shared pull-request commit fetch', async () => {
-      vi.mocked(fetchPullRequestCommits).mockResolvedValue({ commits: [], headOid: 'abc1234', totalCount: 0 });
+      vi.mocked(fetchPullRequestCommits).mockResolvedValue({
+        commits: [],
+        headOid: 'abc1234',
+        headRepository: 'owner/repo',
+        isCrossRepository: false,
+        totalCount: 0,
+      });
 
       await createAutoApproveApi('token').fetchCommits('https://github.com/owner/repo/pull/7');
 

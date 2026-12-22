@@ -78,7 +78,7 @@ runs:
         INPUT_STRICT_COLLECTION: ${{ inputs.strict-collection }}
         INPUT_UPLOAD: ${{ inputs.upload }}
         INPUT_TOKEN: ${{ inputs.token }}
-        INPUT_IMAGE: ghcr.io/zizmorcore/zizmor:1.32.0@sha256:3014cc8f68f663935f69b3c3e0e41f5ce102b268d97db13db0f62208747f860d
+        INPUT_IMAGE: ghcr.io/zizmorcore/zizmor:1.33.1@sha256:ecd3ffe6158de1322e05a044ed43749bee12b1dccb7e1a7859bc6ac4b2a1c516
       run: node "$GITHUB_ACTION_PATH/helper/dist/index.js"
 
     # Reached only when zizmor loaded every input: a failed run leaves no SARIF, and uploading an
@@ -86,7 +86,7 @@ runs:
     - name: Upload SARIF
       id: upload
       if: steps.scan.outputs.upload == 'true'
-      uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+      uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
       with:
         sarif_file: ${{ steps.scan.outputs.sarif_file }}
         category: zizmor

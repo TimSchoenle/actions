@@ -36,6 +36,8 @@ A `node24` action needs Node 24 first on `PATH`; see *Fidelity, and its limits*.
 | `E2E_GITHUB_TOKEN_SECONDARY` | `auto-approve-pr` only | A second identity. See *Two identities*, below. |
 | `E2E_APP_SLUG_SECONDARY` | CI only | Slug of the app behind the secondary token. |
 | `E2E_KEEP_WORKSPACE` | no | Keeps each run's scratch directory for inspection. |
+| `BUILT_ACTIONS_MANIFEST` | CI only | The `bundles.json` `release/install-built-actions` exported. See *Which bundle runs*, below. |
+| `E2E_NO_AUTOBUILD` | no | `1` skips rebuilding stale bundles before a local run. |
 
 A CI run without `E2E_GITHUB_TOKEN` **fails before any file loads**; it does not skip. Locally the
 check is relaxed, so the suites that never reach GitHub — `read-yaml`, `modify-yaml`,
@@ -168,7 +170,7 @@ without `fail-on-cache-miss`.
 Every generated workflow declares explicit `permission-*` inputs on `create-github-app-token`.
 Without at least one, that action hands over the installation's **entire** permission set — a suite
 that only reads a YAML file would be given a token that can rewrite branches. The scopes live in
-`TOKEN_PERMISSIONS` in `scripts/lib/e2e-workflow.ts` and are the union of what an action's fixtures
+the `e2e.token-permissions` of the action's source in `.github/verify/` and are the union of what an action's fixtures
 need and what the action itself needs; a contract test fails any workflow that mints an unscoped
 token.
 
@@ -176,10 +178,15 @@ token.
 
 Teardown removes every branch a suite reserved and closes every pull request it opened, and **throws**
 if anything survives — teardown that fails quietly is indistinguishable from teardown that worked.
-It cannot survive a cancelled run, so `.github/workflows/e2e-janitor.yaml` sweeps stale `test/**` refs
-and stale pull requests on a schedule as the backstop. A pull request is only swept when the e2e app's
-bot account opened it from a `test/` branch of the scratch repository; anything else there is left
-alone, however old.
+It cannot survive a cancelled run, so `.github/workflows/e2e-janitor.yaml` sweeps stale `test/**` refs,
+pull requests and issues on a schedule as the backstop. A pull request is only swept when the e2e app's
+bot account opened it from a `test/` branch of the scratch repository, and an issue only when that bot
+account opened it; anything else there is left alone, however old.
+
+Every name the harness generates has the form `test/<suite>/<created>-<run>/<case>`, where `<created>`
+is the run's start in epoch seconds. The janitor reads a ref's age from that prefix rather than from
+the commit the ref points at, because a case can branch from an old commit and would otherwise be
+swept while it runs. Refs without the prefix fall back to the commit date.
 
 Check runs are the one resource that cannot be cleaned up: GitHub offers no delete endpoint. Each CI
 run of `ensure-actions-are-executed` leaves four behind on an orphaned commit.
@@ -189,9 +196,23 @@ run of `ensure-actions-are-executed` leaves four behind on an orphaned commit.
 The harness reproduces the runner's contract: `INPUT_*` naming (including that a hyphen is *not*
 translated), `action.yaml` defaults, the `GITHUB_OUTPUT` heredoc encoding, `GITHUB_ENV`,
 `GITHUB_STATE`, the `::command::` stream, and starting the process in `GITHUB_WORKSPACE`. The default
-`entry: 'dist'` runs the committed bundle under node, which is the artifact GitHub runs;
-`entry: 'source'` runs `src/generated/index.ts` under bun for a faster edit loop, at the cost of
-testing a different runtime.
+`entry: 'dist'` runs the bundle under node, which is the artifact GitHub runs; `entry: 'source'`
+runs `src/generated/index.ts` under bun for a faster edit loop, at the cost of testing a different
+runtime.
+
+### Which bundle runs
+
+In CI, the generated verify workflow builds every bundle the suite needs in a `build` job, from the
+commit under test, and the `e2e` job installs them with `release/install-built-actions` before the
+cases run. A committed bundle never reaches a case. The harness checks each bundle it is about to run
+against the installed manifest (`BUILT_ACTIONS_MANIFEST`): an unlisted bundle or one with other bytes
+fails the run, and so does a CI run without the variable. A case that reaches another action's
+bundle must do so through a literal `new URL('<path>', import.meta.url)`, which is how the generator
+finds it; anything computed at run time fails this check and names the fix.
+
+Locally, `bun run e2e` first rebuilds every bundle older than its sources (the action, its workspace
+dependencies, the lockfile, the Bun pin) with `bun run build:actions`. Set `E2E_NO_AUTOBUILD=1` to
+run on the bundles as they are.
 
 The node is the first one on `PATH`, and for a `node24` manifest it must be Node 24: the run fails
 naming the version it found rather than testing the bundle under a runtime GitHub never uses. The
@@ -208,5 +229,5 @@ What this does **not** cover, and still needs a workflow:
 - `post:` steps, matrix expansion, `if:` conditions and step outputs feeding a later step.
 - Composite actions — seven verify workflows remain hand-written for exactly this reason.
 - An `action.yaml` default that is a `${{ }}` expression. `verify-branch-name` keeps one job in YAML
-  to cover its payload fallback; see `actions/helper/verify-branch-name/e2e/extra-jobs.yaml`, whose
+  to cover its payload fallback; see `.github/verify/helper-verify-branch-name.yaml`, whose
   contents the generator appends to the generated workflow.

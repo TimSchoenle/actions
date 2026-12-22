@@ -7,9 +7,9 @@ outside the markers.
 <!-- docs:generated header -->
 # Maintenance Trigger-coderabbit-review
 
-Posts a CodeRabbit review command on a pull request as a user account, for repositories CodeRabbit no longer reviews automatically. Skips drafts, closed pull requests, forks and bot authors, and refuses a token that is not a user token.
+Posts a CodeRabbit review command on a pull request as a user account, for repositories CodeRabbit no longer reviews automatically. Skips drafts, closed pull requests, forks and bot authors, and refuses a token that is not a user token. On a schedule, it can instead ask again on every open pull request CodeRabbit turned down on its review allowance once the cooldown has passed.
 
-[actions-maintenance-trigger-coderabbit-review-v1.1.1](https://github.com/TimSchoenle/actions/releases/tag/actions-maintenance-trigger-coderabbit-review-v1.1.1) · JavaScript action (node24)
+[actions-maintenance-trigger-coderabbit-review-v3.1.1](https://github.com/TimSchoenle/actions/releases/tag/actions-maintenance-trigger-coderabbit-review-v3.1.1) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 CodeRabbit does not review public repositories with fewer than 10 stars on its own. On every pull request it posts
@@ -24,17 +24,25 @@ start without anyone typing it.
 <!-- docs:generated usage -->
 ## Usage
 
-### Review every pull request and push
+### Review after the Generate workflow (.github/workflows/coderabbit-review.yaml)
 
 ```yaml
 name: CodeRabbit Review
 
+# workflow_run, not pull_request_target: GitHub runs this file from the default branch, so a pull
+# request cannot rewrite the job that receives the token, and nothing from the pull request is
+# checked out or run. It follows the pull_request workflow that generates files, so CodeRabbit
+# reviews the head after the generated files are committed. pr_url is left empty: the action reads
+# the pull request from the event and skips it when its head has moved since.
 on:
-  pull_request:
-    types: [opened, reopened, ready_for_review, synchronize]
+  workflow_run:
+    workflows: [Generate]
+    types: [completed]
 
+# A newer push to the same branch supersedes a run that has not posted yet. The head repository is
+# part of the group, so a fork branch with the same name cannot cancel a run of this repository.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  group: ${{ github.workflow }}-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: true
 
 permissions: {}
@@ -42,43 +50,253 @@ permissions: {}
 jobs:
   trigger:
     name: Trigger CodeRabbit Review
-    # A pull request from a fork runs without secrets, so the token would be empty.
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    # Only a successful run on a branch of this repository. A failed run usually means a generated
+    # patch is about to be committed, and the run on that commit asks instead. A fork's run is
+    # skipped here, before the job enters the environment that holds the token.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # An environment restricted to the default branch keeps the token out of every other workflow.
+    environment:
+      name: coderabbit
+      deployment: false
     permissions: {}
     steps:
-      - uses: TimSchoenle/actions/actions/maintenance/trigger-coderabbit-review@b37134ffa35b3ce98437447e3b4c76933eb65c04 # tag=actions-maintenance-trigger-coderabbit-review-v1.1.1
+      - uses: TimSchoenle/actions/actions/maintenance/trigger-coderabbit-review@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-maintenance-trigger-coderabbit-review-v3.1.1
         with:
           token: ${{ secrets.CODERABBIT_TRIGGER_TOKEN }}
 ```
+
+### Or review after a request workflow (.github/workflows/coderabbit-review.yaml)
+
+```yaml
+name: CodeRabbit Review
+
+# workflow_run, not pull_request_target: GitHub runs this file from the default branch, so a pull
+# request cannot rewrite the job that receives the token, and nothing from the pull request is
+# checked out or run. It follows CodeRabbit Request, a pull_request workflow that only completes, for
+# a repository without a generator workflow to follow. pr_url is left empty: the action reads the
+# pull request from the event and skips it when its head has moved since.
+on:
+  workflow_run:
+    workflows: [CodeRabbit Request]
+    types: [completed]
+
+# A newer push to the same branch supersedes a run that has not posted yet. The head repository is
+# part of the group, so a fork branch with the same name cannot cancel a run of this repository.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  trigger:
+    name: Trigger CodeRabbit Review
+    # Only a successful run on a branch of this repository. A fork's run is skipped here, before the
+    # job enters the environment that holds the token.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # An environment restricted to the default branch keeps the token out of every other workflow.
+    environment:
+      name: coderabbit
+      deployment: false
+    permissions: {}
+    steps:
+      - uses: TimSchoenle/actions/actions/maintenance/trigger-coderabbit-review@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-maintenance-trigger-coderabbit-review-v3.1.1
+        with:
+          token: ${{ secrets.CODERABBIT_TRIGGER_TOKEN }}
+```
+
+### Retry rate-limited reviews on a schedule (.github/workflows/coderabbit-retry.yaml)
+
+```yaml
+name: CodeRabbit Retry
+
+# Asks CodeRabbit again on every open pull request it turned down on the review allowance, once the
+# cooldown it named has passed. A schedule runs this file from the default branch, so no pull request
+# can change the job that holds the token, and nothing from a pull request is checked out or run.
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+# One sweep at a time, so two runs cannot both post on the same pull request.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  retry:
+    name: Retry Rate-Limited CodeRabbit Reviews
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # The same environment as the review job: it holds the token and deploys from the default branch only.
+    environment:
+      name: coderabbit
+      deployment: false
+    permissions: {}
+    steps:
+      - uses: TimSchoenle/actions/actions/maintenance/trigger-coderabbit-review@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-maintenance-trigger-coderabbit-review-v3.1.1
+        with:
+          token: ${{ secrets.CODERABBIT_TRIGGER_TOKEN }}
+          retry_rate_limited: 'true'
+          # The workflows the review job's workflow_run trigger follows: a stacked pull request gets
+          # its first request from the sweep only after one of them succeeded on its head.
+          required_workflows: Generate
+```
 <!-- /docs:generated usage -->
 
-`synchronize` makes each push ask for an incremental review of the new commits, which is what automatic review did.
-Each push therefore adds one comment to the pull request. Drop it to review only when the pull request opens or
-leaves draft, and start later reviews by hand.
+No `pull_request_target` workflow is needed, which GitHub blocks by default on public repositories. The example
+follows `Generate`, the `pull_request` workflow that produces generated files and holds no secret. Any `pull_request`
+workflow that runs on every pull request into the default branch can take its place.
+
+Following the generator means CodeRabbit sees the final files. When `Generate` leaves a patch to commit, its run
+fails, the job is skipped, and the commit starts the run that asks for the review. A run whose head has moved by the
+time the job starts is skipped as `outdated`. A generator that keeps failing on the final head gets no automatic
+review until it passes.
+
+`CodeRabbit Review` is a `workflow_run` workflow: GitHub always runs its default-branch copy, so a pull request cannot
+change the job that holds the token, and nothing from the pull request is checked out. With `pr_url` empty, the
+action reads the pull request from the event of the run that finished, takes the one into `base_branch` (the default
+branch when it is empty) whose head is the commit that run ran on, and skips it as `outdated` when its head has moved
+since. Keep the `coderabbit` environment restricted to the default branch, so no workflow a pull request adds can read
+the token.
+
+Each push to the pull request runs `Generate` again and asks for an incremental review of the new commits, which is
+what automatic review did. A draft is skipped. To have it reviewed when it is marked ready, add `ready_for_review` to
+the `pull_request` types of the triggering workflow.
+
+### The request workflow for the alternative
+
+The alternative example follows `CodeRabbit Request` instead, a `pull_request` workflow that holds nothing and only
+completes. It reviews each push as soon as it lands, without waiting for generated files:
+
+```yaml
+name: CodeRabbit Request
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, synchronize]
+
+permissions: {}
+
+jobs:
+  request:
+    name: Request A CodeRabbit Review
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Record The Request
+        run: echo "CodeRabbit Review runs when this run completes."
+```
+
+### Duplicates and old comments
+
+Each command ends with a hidden marker naming the head commit it asked about, which CodeRabbit ignores. With
+`skip_duplicates`, the action reads the latest 100 comments and reviews first and posts nothing when CodeRabbit already
+submitted a review on the head commit, or when the token's account already asked about it. A re-run of the workflow
+or a second `ready_for_review` therefore costs nothing. When CodeRabbit answered that request with "Action not
+completed", for example because it was rate limited, the next run asks again. Only markers in comments by the token's
+account count, so pasting one into a comment does not suppress a review. Two runs for the same head that start
+within a second or two of each other can both read before either posts, which costs one extra command.
+
+With `collapse_outdated`, the action then collapses as outdated its earlier commands and every CodeRabbit reply to a
+review command, including replies to commands typed by hand. The pull request keeps one expanded command, and
+CodeRabbit's answer to it. A comment that cannot be collapsed is reported as a warning; the command is already posted.
+
+### Retrying rate-limited reviews
+
+CodeRabbit reviews a public repository on a free allowance. When it is used up, CodeRabbit answers a review command
+with "Action not completed" and "Review rate limited. More included reviews will be available in 31 minutes.", and
+holds an automatic review back with "Next included review available in 30 minutes." in its summary comment. It does
+not come back on its own, and the job above asks again only on the next push.
+
+With `retry_rate_limited: 'true'`, a scheduled job goes through every open pull request into `base_branch`, the
+default branch when it is empty, and posts the command again where the cooldown has passed. The cooldown counts from
+the last edit of CodeRabbit's latest rate-limit notice, plus one minute because CodeRabbit rounds it. A notice is
+settled, and the pull request left alone, once CodeRabbit submitted a review or carried out a command after it. Every
+other rule applies as for a single pull request, so a pending retry is not posted twice and drafts, forks and bots
+are skipped before their comments are read. `max_retries`, 1 by default, caps the posts per run, those whose cooldown
+ended first going first: CodeRabbit usually frees one review at a time, and every extra post earns another
+rate-limit reply. A notice whose cooldown the action cannot read is reported as a warning and not retried, and so is
+a pull request GitHub lists without its author or head repository; neither stops the rest of the sweep.
+
+Each run costs one REST call for the token check, one for the list of pull requests (and one for the default branch
+when `base_branch` is empty), and one GraphQL query per pull request that passes the skip rules. With
+`stacked_pull_requests` the list holds every open pull request, and those into branches that are not stacked on
+`base_branch` are left out without a query.
+
+### Stacked pull requests
+
+A stacked pull request targets the head branch of another open pull request instead of `base_branch`, for example
+`feat-b` into `feat-a`, with `feat-a` into `main`. CodeRabbit reviews it against `feat-a`, so a review asked for
+while `feat-a` is still unreviewed is often spent twice. With `stacked_pull_requests`, on by default, the action
+follows such a chain of base branches through the open pull requests of the repository, and accepts the pull request
+when the chain reaches `base_branch`. Only branches of the repository itself count as parents, never a fork's
+branch of the same name.
+
+A stacked pull request is asked for only once every pull request below it is settled: CodeRabbit submitted a review
+on its current head, or a skip rule excludes it (a draft, a bot's pull request), so a parent that will never be
+reviewed does not hold the stack back. Until then the push run skips it as `parent-pending` and logs which pull
+request it waits for. A parent counts by its head at the moment its reviews are read, so a parent pushed meanwhile
+holds the child back again. The `retry_rate_limited` sweep then goes through the stacks too, bottom first: it asks
+for a stacked pull request that was never asked about on its head once the pull requests below it are settled, and
+it retries a rate-limited one only then. A request CodeRabbit refused for another reason than the allowance is not
+posted again by the sweep; the next push asks again. Set `required_workflows` to the workflows the review job's `workflow_run`
+trigger follows, `Generate` in the examples, and the sweep asks for a stacked pull request only once one of them has
+a successful `pull_request` run on its head, the same gate a push passes; until then it is left alone as
+`workflow-pending`, one REST call per such pull request. Without it the sweep may ask while a run that is about to
+commit a generated patch is still going. `max_retries` counts both, lower pull requests going first, so a sweep asks
+for at most one level of a stack. A push to a parent therefore holds its children back until CodeRabbit has
+reviewed the new head.
+
+A chain is not followed when it leaves the open pull requests (the parent was merged or closed and the child not yet
+retargeted), when two open pull requests come from the same branch on the way, or past 20 levels; such a pull
+request is skipped as `other-base`, and the sweep leaves it out. Placing a pull request into another branch costs
+one more REST call for the list of open pull requests, and one GraphQL query per unsettled pull request below it.
 
 <!-- docs:generated inputs -->
 ## Inputs
 
-| Input          | Required | Default                                     | Description                                                                                                                                                                                                                                       |
-| -------------- | -------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `token`        | yes      |                                             | Personal access token of a user account, with Pull requests: write on the repository. CodeRabbit ignores commands posted by a GitHub App, so github.token and app installation tokens are refused before anything is posted. See The token below. |
-| `pr_url`       | no       | `${{ github.event.pull_request.html_url }}` | URL of the pull request to comment on (e.g. "https://github.com/owner/repo/pull/123").                                                                                                                                                            |
-| `command`      | no       | `review`                                    | CodeRabbit command to post: "review" for an incremental review of the commits it has not reviewed yet, or "full review" to review every file again.                                                                                               |
-| `skip_drafts`  | no       | `true`                                      | Skip a draft pull request. Mark it ready for review to have the next run, started by the ready_for_review event, trigger one.                                                                                                                     |
-| `skip_bots`    | no       | `true`                                      | Skip a pull request opened by a bot account (Renovate, a release app). Matches on the account type GitHub reports (`Bot`), not on the login.                                                                                                      |
-| `skip_authors` | no       |                                             | Logins whose pull requests are skipped, separated by commas or newlines, compared case-insensitively. A bot is listed by its full login, e.g. "renovate[bot]".                                                                                    |
-| `reject_forks` | no       | `true`                                      | Skip a pull request whose head branch lives in another repository, so a fork cannot spend the review allowance of the token owner.                                                                                                                |
+| Input                   | Required | Default                                     | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ----------------------- | -------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `token`                 | yes      |                                             | Personal access token of a user account, with Pull requests: write on the repository. CodeRabbit ignores commands posted by a GitHub App, so github.token and app installation tokens are refused before anything is posted. See The token below.                                                                                                                                                                                                                                                                                                                                                                                         |
+| `pr_url`                | no       | `${{ github.event.pull_request.html_url }}` | URL of the pull request to comment on (e.g. "https://github.com/owner/repo/pull/123"). Leave it empty in a workflow_run job: the pull request is then read from the event of the run that finished, and skipped when its head has moved since. See Usage below.                                                                                                                                                                                                                                                                                                                                                                           |
+| `base_branch`           | no       |                                             | Base branch a pull request must target to be reviewed. When empty, a workflow_run job reviews only pull requests into the default branch of the repository, and a job with pr_url set reviews pull requests into any branch.                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `stacked_pull_requests` | no       | `true`                                      | Also review pull requests stacked on base_branch (the default branch when empty): a pull request into the head branch of another open pull request of this repository, whose own chain of base branches reaches base_branch. A stacked pull request is asked for only once every pull request below it is reviewed by CodeRabbit on its current head, or excluded by the skip rules; until then it is skipped as parent-pending, and the retry_rate_limited sweep asks for it later, bottom of the stack first. Has no effect when base_branch is empty and pr_url is set. See Stacked pull requests below.                               |
+| `command`               | no       | `review`                                    | CodeRabbit command to post: "review" for an incremental review of the commits it has not reviewed yet, or "full review" to review every file again.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `skip_drafts`           | no       | `true`                                      | Skip a draft pull request. Mark it ready for review to have the next run, started by the ready_for_review event, trigger one.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `skip_bots`             | no       | `true`                                      | Skip a pull request opened by a bot account (Renovate, a release app). Matches on the account type GitHub reports (`Bot`), not on the login.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `skip_authors`          | no       |                                             | Logins whose pull requests are skipped, separated by commas or newlines, compared case-insensitively. A bot is listed by its full login, e.g. "renovate[bot]".                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `reject_forks`          | no       | `true`                                      | Skip a pull request whose head branch lives in another repository, so a fork cannot spend the review allowance of the token owner. A workflow_run job always skips a fork, whatever this is set to.                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `skip_duplicates`       | no       | `true`                                      | Skip when CodeRabbit already submitted a review on the head commit, or when a command this action posted for the head commit is still unanswered or was carried out. A command CodeRabbit answered with "Action not completed", such as a rate-limited one, is posted again on the next run. Only the latest 100 comments and reviews are read.                                                                                                                                                                                                                                                                                           |
+| `retry_rate_limited`    | no       | `false`                                     | Instead of one pull request, go through every open pull request into base_branch (the default branch when empty), and with stacked_pull_requests every pull request stacked on it, and post the command again on those where CodeRabbit turned a review down on its review allowance and the cooldown it named, plus one minute, has passed. A stacked pull request that was never asked about on its head gets its first command here once every pull request below it is settled. Meant for a scheduled job; pr_url must be empty. Every other skip rule applies as for a single pull request. See Retrying rate-limited reviews below. |
+| `max_retries`           | no       | `1`                                         | With retry_rate_limited, at most this many pull requests get the command per run: those lowest in their stack first, then those whose cooldown ended first. CodeRabbit usually frees one review at a time, so a higher number mostly earns more rate-limit replies.                                                                                                                                                                                                                                                                                                                                                                       |
+| `required_workflows`    | no       |                                             | With retry_rate_limited and stacked_pull_requests, workflow names, one per line, of which at least one must have a successful pull_request run on the head of a stacked pull request before the sweep asks for its first review; until then it is left alone as workflow-pending. Set it to the workflows the workflow_run trigger of the review job follows, so the sweep holds the same gate as a push. Runs are matched by the name GitHub reports, which is the run-name when the workflow sets one. Empty asks without looking at workflow runs.                                                                                     |
+| `collapse_outdated`     | no       | `true`                                      | After posting, collapse as outdated the earlier commands this action posted and every CodeRabbit reply to a review command, so the pull request shows only the latest. A comment that cannot be collapsed is reported as a warning and does not fail the step.                                                                                                                                                                                                                                                                                                                                                                            |
 <!-- /docs:generated inputs -->
 
 <!-- docs:generated outputs -->
 ## Outputs
 
-| Output        | Description                                                                                                                                                                                              |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `triggered`   | "true" when the command was posted, "false" when the pull request was skipped.                                                                                                                           |
-| `skip_reason` | Why the pull request was skipped: closed, draft, fork, bot-author or skipped-author. Empty when the command was posted. The rules are checked in this order, and the first one that applies is reported. |
-| `comment_url` | URL of the posted comment. Empty when the pull request was skipped.                                                                                                                                      |
+| Output                  | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `triggered`             | "true" when the command was posted, "false" when the pull request was skipped. With retry_rate_limited, "true" when it was posted on at least one pull request.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `skip_reason`           | Why the pull request was skipped. Empty when the command was posted. In a workflow_run job the run is checked first: not-pull-request (it was not started by a pull_request event), fork (it ran on a branch of another repository), no-pull-request (it belongs to no pull request into base_branch, or with stacked_pull_requests into any branch, whose head is the commit it ran on). The pull request is checked next: closed, other-base (it targets another branch than base_branch and, with stacked_pull_requests, is not stacked on it), outdated (its head moved after the triggering run), draft, fork (only with reject_forks), bot-author, skipped-author, then with skip_duplicates already-reviewed (CodeRabbit reviewed the head commit) and already-requested (a command for the head commit is pending or was carried out), then parent-pending (it is stacked and a pull request below it is not reviewed on its head yet). The first rule that applies is reported; for a pull request into another branch with stacked_pull_requests, other-base comes after skipped-author. Empty with retry_rate_limited, which logs the reason for each pull request instead. |
+| `comment_url`           | URL of the posted comment. Empty when the pull request was skipped. With retry_rate_limited, the URLs of every posted comment, one per line.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `collapsed_comments`    | How many outdated comments were collapsed. "0" when the pull request was skipped. With retry_rate_limited, the total over every pull request.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `retried_pull_requests` | With retry_rate_limited, JSON array of the numbers of the pull requests the command was posted on, e.g. "[12]", including stacked pull requests asked for the first time. "[]" otherwise.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 <!-- /docs:generated outputs -->
 
 A skipped pull request is not a failure.
@@ -86,9 +304,10 @@ A skipped pull request is not a failure.
 <!-- docs:generated permissions -->
 ## Permissions
 
-| Permission             | Held by              | Needed when |
-| ---------------------- | -------------------- | ----------- |
-| `pull-requests: write` | the token in `token` | always      |
+| Permission             | Held by              | Needed when                                               |
+| ---------------------- | -------------------- | --------------------------------------------------------- |
+| `pull-requests: write` | the token in `token` | always                                                    |
+| `actions: read`        | the token in `token` | `required_workflows` is set and the repository is private |
 <!-- /docs:generated permissions -->
 
 The job needs no `permissions`: the comment is posted with `token`, not `github.token`.
@@ -99,11 +318,14 @@ A fine-grained personal access token of the account that should appear as the au
 
 - **Resource owner:** the account that owns the repositories.
 - **Repository access:** only the repositories that run this workflow.
-- **Permissions:** Pull requests, read and write. Nothing else.
+- **Permissions:** Pull requests, read and write. On a private repository with `required_workflows` set, also
+  Actions, read. Nothing else.
 
-Store it as a repository secret, `CODERABBIT_TRIGGER_TOKEN` in the example. GitHub does not hand secrets to a run
-started from a fork, so a fork cannot use it, and `reject_forks` skips a fork pull request even when the job is
-started some other way.
+Store it as a secret of the `coderabbit` environment, `CODERABBIT_TRIGGER_TOKEN` in the example, and allow only the
+default branch to deploy to that environment. A `workflow_run` job runs with the secrets of the base repository even
+when a fork started the run, so forks are kept out by the job's `if`, which skips a run from another repository before
+the job enters the environment, and by the action, which skips it again as `fork`. With `pr_url` set, `reject_forks`
+does the same.
 
 Before reading the pull request, the action calls `GET /user` with the token and fails unless the token authenticates
 as an account of type `User`. `github.token` and app installation tokens cannot call that endpoint, so passing one
@@ -115,9 +337,9 @@ with its own message, since it needs replacing rather than a different kind of t
 
 A job that runs `step-security/harden-runner` with `egress-policy: block` has to allow:
 
-| Endpoint             | For                                                                             |
-| -------------------- | ------------------------------------------------------------------------------- |
-| `api.github.com:443` | the REST calls that check the token, read the pull request and post the comment |
+| Endpoint             | For                                                                                                              |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `api.github.com:443` | the REST and GraphQL calls that check the token, read the pull requests and their comments, and post the comment |
 <!-- /docs:generated egress -->
 
 ## What it refuses
@@ -127,7 +349,10 @@ The step fails without posting anything when:
 - the token does not authenticate as a user account;
 - `command` is anything other than `review` or `full review`. The comment body is built from it, so a value with a
   second line could otherwise post a second CodeRabbit command;
-- `pr_url` does not contain `owner/repo/pull/<number>`;
+- `pr_url` does not contain `owner/repo/pull/<number>`, or is empty outside a `workflow_run` job, or is set together
+  with `retry_rate_limited`;
+- `max_retries` is not a positive integer;
+- the event payload of a `workflow_run` job cannot be read, or carries no `workflow_run`;
 - GitHub returns the pull request without an author or without its head or base repository. The fork and bot checks
   would otherwise pass by default.
 
@@ -135,7 +360,8 @@ The step fails without posting anything when:
 ## Reference
 
 - Changelog: [CHANGELOG.md](./CHANGELOG.md)
-- End-to-end tests: [`.github/workflows/verify-action-maintenance-trigger-coderabbit-review.yaml`](../../../.github/workflows/verify-action-maintenance-trigger-coderabbit-review.yaml)
+- End-to-end tests: [`.github/verify/maintenance-trigger-coderabbit-review.yaml`](../../../.github/verify/maintenance-trigger-coderabbit-review.yaml)
 - Called from this repository by:
+  - [`.github/workflows/coderabbit-retry.yml`](../../../.github/workflows/coderabbit-retry.yml)
   - [`.github/workflows/coderabbit-review.yml`](../../../.github/workflows/coderabbit-review.yml)
 <!-- /docs:generated reference -->

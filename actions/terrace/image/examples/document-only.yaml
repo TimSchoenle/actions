@@ -1,6 +1,6 @@
 # No image: the committed document is held to what the configuration types print, to the
 # specification, and to the label block of the Dockerfile.
-- uses: TimSchoenle/actions/actions/terrace/image@b37134ffa35b3ce98437447e3b4c76933eb65c04 # tag=actions-terrace-image-v1.1.1
+- uses: TimSchoenle/actions/actions/terrace/image@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-terrace-image-v1.1.14
   with:
     contract: config/contract.json
     generate: cargo run -q --example contract -- --format contract

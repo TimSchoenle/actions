@@ -1,0 +1,36 @@
+name: 'Common Rotate-app-token'
+description: 'Mints an installation token for each of several GitHub Apps and returns the one whose installation has the most REST budget left, revoking the others.'
+
+inputs:
+  app_ids:
+    description: 'The App ID or client ID of each GitHub App, one per line or comma-separated, in the same order as private_keys.'
+    required: true
+  private_keys:
+    description: "The private key of each App as a PEM block, in the same order as app_ids. Pass each from a secret, one after the other; literal \\n sequences are read as line breaks."
+    required: true
+  owner:
+    description: 'Account whose installation of each App is used. Every App must be installed on it.'
+    required: false
+    default: ${{ github.repository_owner }}
+  repositories:
+    description: 'Repositories of owner the token is limited to, one per line or comma-separated. Empty grants every repository the installation can reach.'
+    required: false
+    default: ''
+  permissions:
+    description: 'Permissions the token is limited to, one name: access pair per line, such as contents: write. Names use the REST API spelling; hyphens are read as underscores. Empty grants every permission the installation has.'
+    required: false
+    default: ''
+
+outputs:
+  token:
+    description: 'The installation token with the most REST budget left. It is not revoked when the job ends and expires after one hour.'
+  app_slug:
+    description: 'Slug of the App that minted token; its bot user is <app_slug>[bot].'
+  installation_id:
+    description: 'Id of the installation token belongs to.'
+  remaining:
+    description: "REST requests left in token's installation when it was chosen."
+
+runs:
+  using: 'node24'
+  main: 'dist/index.js'

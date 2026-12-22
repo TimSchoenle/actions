@@ -9,7 +9,7 @@ outside the markers.
 
 Setup Java and Gradle environment for building, with opinionated default settings
 
-[actions-java-gradle-setup-base-environment-v1.2.15](https://github.com/TimSchoenle/actions/releases/tag/actions-java-gradle-setup-base-environment-v1.2.15) · Composite action
+[actions-java-gradle-setup-base-environment-v1.2.17](https://github.com/TimSchoenle/actions/releases/tag/actions-java-gradle-setup-base-environment-v1.2.17) · Composite action
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -24,7 +24,7 @@ Setup Java and Gradle environment for building, with opinionated default setting
   with:
     persist-credentials: false
 
-- uses: TimSchoenle/actions/actions/java-gradle/setup-base-environment@dc5b395636dc1954383f11af4062a08814e9b15a # tag=actions-java-gradle-setup-base-environment-v1.2.15
+- uses: TimSchoenle/actions/actions/java-gradle/setup-base-environment@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-java-gradle-setup-base-environment-v1.2.17
   with:
     java_version: '21'
 
@@ -82,7 +82,7 @@ A job that runs `step-security/harden-runner` with `egress-policy: block` has to
 ## Reference
 
 - Changelog: [CHANGELOG.md](./CHANGELOG.md)
-- End-to-end tests: [`.github/workflows/verify-action-java-gradle-setup-base-environment.yaml`](../../../.github/workflows/verify-action-java-gradle-setup-base-environment.yaml)
+- End-to-end tests: [`.github/verify/java-gradle-setup-base-environment.yaml`](../../../.github/verify/java-gradle-setup-base-environment.yaml)
 - Called from this repository by:
   - [`actions/java-gradle/auto-spotless/action.yaml`](../../../actions/java-gradle/auto-spotless/action.yaml)
 <!-- /docs:generated reference -->

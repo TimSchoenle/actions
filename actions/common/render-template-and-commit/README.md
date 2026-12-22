@@ -9,7 +9,7 @@ outside the markers.
 
 Renders a Handlebars template to a file and commits the result as a verified bot commit, skipping the commit when the render changed nothing.
 
-[actions-common-render-template-and-commit-v1.1.19](https://github.com/TimSchoenle/actions/releases/tag/actions-common-render-template-and-commit-v1.1.19) · Composite action
+[actions-common-render-template-and-commit-v1.1.30](https://github.com/TimSchoenle/actions/releases/tag/actions-common-render-template-and-commit-v1.1.30) · Composite action
 <!-- /docs:generated header -->
 
 Regenerating a checked-in file always needs the same two steps, render and commit. This action is that pairing in
@@ -33,14 +33,14 @@ over unchanged inputs makes no commit and no API call.
 
 # The commit needs a GitHub App installation token with contents: write.
 - name: Create an app token
-  uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+  uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
   id: token
   with:
     client-id: ${{ secrets.BOT_APP_CLIENT_ID }}
     private-key: ${{ secrets.BOT_PRIVATE_KEY }}
     permission-contents: write
 
-- uses: TimSchoenle/actions/actions/common/render-template-and-commit@b37134ffa35b3ce98437447e3b4c76933eb65c04 # tag=actions-common-render-template-and-commit-v1.1.19
+- uses: TimSchoenle/actions/actions/common/render-template-and-commit@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-common-render-template-and-commit-v1.1.30
   id: docs
   with:
     template: docs/README.hbs
@@ -85,7 +85,8 @@ resolution. Every rendering input behaves exactly as it does there.
 ### `file_pattern`
 
 By default only the rendered file is committed, not the whole workspace. That is the difference that matters when a
-build step left artefacts behind: a documentation commit stays a documentation commit.
+build step left artefacts behind: a documentation commit stays a documentation commit. The rendered path is passed to
+`commit-changes` as one literal path, so an output path with spaces or glob characters is committed as named.
 
 Override it to commit more, using the same pathspec syntax `commit-changes` accepts:
 
@@ -138,6 +139,6 @@ Nothing is reached when the render changed nothing, because the commit step is s
 ## Reference
 
 - Changelog: [CHANGELOG.md](./CHANGELOG.md)
-- End-to-end tests: [`.github/workflows/verify-action-common-render-template-and-commit.yaml`](../../../.github/workflows/verify-action-common-render-template-and-commit.yaml)
+- End-to-end tests: [`.github/verify/common-render-template-and-commit.yaml`](../../../.github/verify/common-render-template-and-commit.yaml)
 - Not called from anywhere else in this repository.
 <!-- /docs:generated reference -->

@@ -9,7 +9,7 @@ outside the markers.
 
 Fails a pull request while a generator job failed or left changes uncommitted, and merges every pending generator patch into one artifact for common/commit-patch.
 
-[actions-common-generated-files-verdict-v1.2.1](https://github.com/TimSchoenle/actions/releases/tag/actions-common-generated-files-verdict-v1.2.1) · Composite action
+[actions-common-generated-files-verdict-v1.2.14](https://github.com/TimSchoenle/actions/releases/tag/actions-common-generated-files-verdict-v1.2.14) · Composite action
 <!-- /docs:generated header -->
 
 The required check of a repository's Generate workflow. It fails a pull request while any generator job failed or
@@ -46,13 +46,13 @@ jobs:
       has_changes: ${{ steps.patch.outputs.has_changes }}
       artifact_name: ${{ steps.patch.outputs.artifact_name }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha }} # the head, not the merge commit
           persist-credentials: false
       - run: ./scripts/render-docs.sh
       - id: patch
-        uses: TimSchoenle/actions/actions/common/create-patch@b37134ffa35b3ce98437447e3b4c76933eb65c04 # tag=actions-common-create-patch-v1.1.2
+        uses: TimSchoenle/actions/actions/common/create-patch@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-create-patch-v2.1.6
         with:
           artifact_name: docs
           paths: README.md docs
@@ -68,7 +68,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: TimSchoenle/actions/actions/common/generated-files-verdict@b37134ffa35b3ce98437447e3b4c76933eb65c04 # tag=actions-common-generated-files-verdict-v1.2.1
+      - uses: TimSchoenle/actions/actions/common/generated-files-verdict@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-common-generated-files-verdict-v1.2.14
         with:
           needs: ${{ toJSON(needs) }}
 ```
@@ -148,8 +148,9 @@ A job that runs `step-security/harden-runner` with `egress-policy: block` has to
   filter of its own. Where the fork does not allow it, the error names the remedy (regenerate locally, or apply this
   run's merged patch) instead of a commit that will not come; where it does, the error names that remedy as the
   fallback.
-- **The merged patch is uploaded on every run**: empty when nothing is pending, and empty, from a clean checkout of
-  the head, when the merge itself failed. Artifacts belong to the run, not to the attempt, so a re-run that uploaded
+- **The merged patch is uploaded on every run**: empty when nothing is pending, and empty when the merge itself
+  failed. Both empty patches name the pull request head and are written without a checkout; with nothing pending,
+  the workspace is left as it was. Artifacts belong to the run, not to the attempt, so a re-run that uploaded
   nothing would leave an earlier attempt's patch for the commit job to commit.
 - **No generator artifact may have the merged patch's name**, pending or not; the step fails instead.
 - **Each generator patch is read with commit-patch's strict reader**: exactly `changes.patch` and `metadata.json`,
@@ -161,6 +162,6 @@ A job that runs `step-security/harden-runner` with `egress-policy: block` has to
 ## Reference
 
 - Changelog: [CHANGELOG.md](./CHANGELOG.md)
-- End-to-end tests: [`.github/workflows/verify-action-common-generated-files-verdict.yaml`](../../../.github/workflows/verify-action-common-generated-files-verdict.yaml)
+- End-to-end tests: [`.github/verify/common-generated-files-verdict.yaml`](../../../.github/verify/common-generated-files-verdict.yaml)
 - Not called from anywhere else in this repository.
 <!-- /docs:generated reference -->

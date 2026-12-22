@@ -73,8 +73,8 @@ runs:
       shell: bash
       env:
         # renovate: datasource=github-release-attachments depName=jdx/jactionlint
-        JACTIONLINT_VERSION: 'v2.5.0'
-        JACTIONLINT_SHA256: '5cbf573f7d3828a6e679c35520f1bd00c512ec7bde31a281e40808ba68c8225c'
+        JACTIONLINT_VERSION: 'v2.7.2'
+        JACTIONLINT_SHA256: '05302d9fff2215874942b7c99526844d568a8d42ff5fbc6f3f83a4f6f6274aff'
       run: |
         set -euo pipefail
 
@@ -99,7 +99,7 @@ runs:
 
     - name: Download jactionlint
       id: download
-      uses: TimSchoenle/actions/actions/common/download-release-asset@927daf80ad493b627b7384abf496d83abbac5f43 # tag=actions-common-download-release-asset-v1.1.0
+      uses: TimSchoenle/actions/actions/common/download-release-asset@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-download-release-asset-v1.1.10
       with:
         repository: jdx/jactionlint
         tag: ${{ steps.release.outputs.tag }}
@@ -233,7 +233,7 @@ runs:
     - name: Upload SARIF
       id: upload
       if: ${{ steps.run.outputs.upload == 'true' }}
-      uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+      uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
       with:
         sarif_file: ${{ steps.run.outputs.sarif-file }}
         category: jactionlint

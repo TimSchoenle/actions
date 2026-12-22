@@ -2,16 +2,16 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import * as core from '@actions/core';
+import * as core from 'actions-util/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { run } from './action.js';
 
 /**
- * Only the reporting side of `@actions/core` is mocked. Input reading stays real, so the tests
+ * Only the reporting side of `actions-util/core` is mocked. Input reading stays real, so the tests
  * exercise the `INPUT_*` semantics the runner actually uses rather than a stand-in for them.
  */
-vi.mock('@actions/core', async (importOriginal) => ({
+vi.mock('actions-util/core', async (importOriginal) => ({
   ...(await importOriginal<typeof core>()),
   info: vi.fn(),
   setFailed: vi.fn(),
@@ -89,6 +89,7 @@ describe('apply-chart-updates action', () => {
     expect(published['chart-version']).toBe('1.2.4');
     expect(published['previous-chart-version']).toBe('1.2.3');
     expect(published['updated-count']).toBe('2');
+    expect(published.changed).toBe('true');
     expect(published.files).toBe(`${CHART_PATH}/Chart.yaml ${CHART_PATH}/values.yaml`);
     expect(JSON.parse(published.changes)).toHaveLength(2);
     expect(published['summary-markdown']).toContain('services.worker.image.tag');
@@ -149,6 +150,34 @@ describe('apply-chart-updates action', () => {
     expect(core.setFailed).toHaveBeenCalledWith(expect.stringContaining('services.absent.image.tag'));
     expect(await readFile(join(workspace, CHART_PATH, 'values.yaml'), 'utf8')).toBe(VALUES);
     expect(await readFile(join(workspace, CHART_PATH, 'Chart.yaml'), 'utf8')).toBe(CHART);
+  });
+
+  it('publishes changed false and keeps the chart version when a re-run finds nothing to update', async () => {
+    setInputs();
+    await run();
+    vi.mocked(core.setOutput).mockClear();
+    const chart = await readFile(join(workspace, CHART_PATH, 'Chart.yaml'), 'utf8');
+
+    await run();
+
+    expect(core.setFailed).not.toHaveBeenCalled();
+    expect(outputs()).toMatchObject({
+      changed: 'false',
+      'updated-count': '0',
+      changes: '[]',
+      files: '',
+    });
+    expect(outputs()['chart-version']).toBe(outputs()['previous-chart-version']);
+    expect(await readFile(join(workspace, CHART_PATH, 'Chart.yaml'), 'utf8')).toBe(chart);
+  });
+
+  it('fails on a chart-path with a space, before writing or publishing anything', async () => {
+    setInputs({ 'chart-path': 'charts/my app' });
+
+    await run();
+
+    expect(core.setFailed).toHaveBeenCalledWith(expect.stringContaining('chart-path must not contain whitespace'));
+    expect(core.setOutput).not.toHaveBeenCalledWith('files', expect.anything());
   });
 
   it('fails on a chart-path that leaves the workspace', async () => {

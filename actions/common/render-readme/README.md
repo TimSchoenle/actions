@@ -9,7 +9,7 @@ outside the markers.
 
 Renders README.md from its Handlebars template with the shared README payload, and either uploads the result as a create-patch artifact or fails when the committed file is stale.
 
-[actions-common-render-readme-v1.1.0](https://github.com/TimSchoenle/actions/releases/tag/actions-common-render-readme-v1.1.0) · Composite action
+[actions-common-render-readme-v1.1.10](https://github.com/TimSchoenle/actions/releases/tag/actions-common-render-readme-v1.1.10) · Composite action
 <!-- /docs:generated header -->
 
 It is the README job every repository repeats, in one step: [`common/readme-variables`](../readme-variables) collects
@@ -36,19 +36,19 @@ jobs:
       has_changes: ${{ steps.readme.outputs.has_changes }}
       artifact_name: ${{ steps.readme.outputs.artifact_name }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
       - id: readme
-        uses: TimSchoenle/actions/actions/common/render-readme@be7a69175612d9de514acc14bf55dda8e7ad2e57 # tag=actions-common-render-readme-v1.1.0
+        uses: TimSchoenle/actions/actions/common/render-readme@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-common-render-readme-v1.1.10
 ```
 
 ### Drift gate on the default branch
 
 ```yaml
 # The drift gate on the default branch. Give it the same inputs as the generator job.
-- uses: TimSchoenle/actions/actions/common/render-readme@be7a69175612d9de514acc14bf55dda8e7ad2e57 # tag=actions-common-render-readme-v1.1.0
+- uses: TimSchoenle/actions/actions/common/render-readme@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-common-render-readme-v1.1.10
   with:
     check: 'true'
 ```
@@ -115,6 +115,6 @@ Neither is reached with `check: true`, which uploads nothing.
 ## Reference
 
 - Changelog: [CHANGELOG.md](./CHANGELOG.md)
-- End-to-end tests: [`.github/workflows/verify-action-common-render-readme.yaml`](../../../.github/workflows/verify-action-common-render-readme.yaml)
+- End-to-end tests: [`.github/verify/common-render-readme.yaml`](../../../.github/verify/common-render-readme.yaml)
 - Not called from anywhere else in this repository.
 <!-- /docs:generated reference -->

@@ -4,7 +4,7 @@ strategy:
   matrix:
     platform: [linux/amd64, linux/arm64]
 steps:
-  - uses: TimSchoenle/actions/actions/docker/image-check@b37134ffa35b3ce98437447e3b4c76933eb65c04 # tag=actions-docker-image-check-v1.1.12
+  - uses: TimSchoenle/actions/actions/docker/image-check@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-docker-image-check-v1.1.26
     with:
       image: app:test
       platform: ${{ matrix.platform }}

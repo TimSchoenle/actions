@@ -1,0 +1,54 @@
+name: 'Maintenance Rerun-rate-limited'
+description: "Re-runs the failed jobs of recent runs of one workflow when a failed job carries a GitHub API rate limit annotation, optionally only once a token's REST budget has reset."
+
+inputs:
+  token:
+    description: 'GitHub token with actions: write and checks: read on the repository. In a workflow that runs on the repository itself, github.token with those permissions is enough.'
+    required: true
+  repository:
+    description: 'Repository whose workflow runs are re-run, in owner/repo format.'
+    required: false
+    default: ${{ github.repository }}
+  workflow:
+    description: 'The workflow whose runs are examined, as its file name under .github/workflows (verify.yaml) or its numeric id.'
+    required: true
+  lookback_hours:
+    description: 'Only runs created within this many hours are examined.'
+    required: false
+    default: '6'
+  max_attempts:
+    description: 'A run already at this attempt number is left failed, so a job that keeps hitting the limit is not re-run forever.'
+    required: false
+    default: '3'
+  max_reruns:
+    description: 'At most this many runs are re-run per invocation, newest first, so a backlog does not spend the restored budget all at once.'
+    required: false
+    default: '2'
+  match:
+    description: "Text that marks a rate-limit failure, matched case-insensitively against the title and message of each failed job's annotations."
+    required: false
+    default: 'API rate limit'
+  budget_token:
+    description: 'Token whose REST budget the re-run jobs spend, such as a GitHub App installation token. When set, nothing is re-run while fewer than min_remaining requests are left in its window. Empty skips the check.'
+    required: false
+    default: ''
+  min_remaining:
+    description: 'Requests budget_token must have left before anything is re-run. Ignored without budget_token.'
+    required: false
+    default: '1000'
+  dry_run:
+    description: 'Report the runs that would be re-run without re-running any.'
+    required: false
+    default: 'false'
+
+outputs:
+  rerun_count:
+    description: 'How many runs had their failed jobs re-run. On a dry run, how many would have been.'
+  rerun_run_ids:
+    description: 'JSON array of the ids of those runs.'
+  skipped_reason:
+    description: 'budget when budget_token had fewer than min_remaining requests left and no run was examined; empty otherwise.'
+
+runs:
+  using: 'node24'
+  main: 'dist/index.js'

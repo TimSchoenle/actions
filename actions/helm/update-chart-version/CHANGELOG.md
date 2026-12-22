@@ -1,5 +1,128 @@
 # Changelog
 
+## [1.8.12](https://github.com/TimSchoenle/actions/compare/src-actions-helm-update-chart-version-v1.8.11...src-actions-helm-update-chart-version-v1.8.12) (2026-12-20)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2487](https://github.com/TimSchoenle/actions/issues/2487)) ([827f6e4](https://github.com/TimSchoenle/actions/commit/827f6e4e24387bd70a57c5a14f4a0511913cd12c))
+
+## [1.8.11](https://github.com/TimSchoenle/actions/compare/src-actions-helm-update-chart-version-v1.8.10...src-actions-helm-update-chart-version-v1.8.11) (2026-12-19)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2471](https://github.com/TimSchoenle/actions/issues/2471)) ([1e86425](https://github.com/TimSchoenle/actions/commit/1e864251016501e76baa02d2924ed8ce2a657518))
+
+## [1.8.10](https://github.com/TimSchoenle/actions/compare/src-actions-helm-update-chart-version-v1.8.9...src-actions-helm-update-chart-version-v1.8.10) (2026-12-14)
+
+
+### Dependencies
+
+* **deps:** update all non-major action updates ([#2465](https://github.com/TimSchoenle/actions/issues/2465)) ([bde68bb](https://github.com/TimSchoenle/actions/commit/bde68bb61f80740529d2b0c236582623692dd99b))
+
+## [1.8.9](https://github.com/TimSchoenle/actions/compare/src-actions-helm-update-chart-version-v1.8.8...src-actions-helm-update-chart-version-v1.8.9) (2026-12-12)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2457](https://github.com/TimSchoenle/actions/issues/2457)) ([572f00a](https://github.com/TimSchoenle/actions/commit/572f00a21f2a251929a9d27a409e1d35b2c3c21d))
+
+## [1.8.8](https://github.com/TimSchoenle/actions/compare/src-actions-helm-update-chart-version-v1.8.7...src-actions-helm-update-chart-version-v1.8.8) (2026-12-11)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2439](https://github.com/TimSchoenle/actions/issues/2439)) ([9aaf0bb](https://github.com/TimSchoenle/actions/commit/9aaf0bb25f4fa2215513860630689147cec4b9ab))
+* **deps:** update internal action pins ([#2446](https://github.com/TimSchoenle/actions/issues/2446)) ([5b057e8](https://github.com/TimSchoenle/actions/commit/5b057e8b30256613198044840adfdcd47401318e))
+
+## [1.8.7](https://github.com/TimSchoenle/actions/compare/src-actions-helm-update-chart-version-v1.8.6...src-actions-helm-update-chart-version-v1.8.7) (2026-12-09)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2432](https://github.com/TimSchoenle/actions/issues/2432)) ([92f32ae](https://github.com/TimSchoenle/actions/commit/92f32ae08bb29eadfa44eb686c32e2a8bb31ec4e))
+
+## [1.8.6](https://github.com/TimSchoenle/actions/compare/src-actions-helm-update-chart-version-v1.8.5...src-actions-helm-update-chart-version-v1.8.6) (2026-12-09)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2379](https://github.com/TimSchoenle/actions/issues/2379)) ([1636779](https://github.com/TimSchoenle/actions/commit/16367795604a9a191be4a9712ed6ece8c65eaf8e))
+
+## [1.8.5](https://github.com/TimSchoenle/actions/compare/src-actions-helm-update-chart-version-v1.8.4...src-actions-helm-update-chart-version-v1.8.5) (2026-11-29)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2370](https://github.com/TimSchoenle/actions/issues/2370)) ([7077744](https://github.com/TimSchoenle/actions/commit/7077744cce578090672827b07697cd479a7c7a27))
+
+## [1.8.4](https://github.com/TimSchoenle/actions/compare/src-actions-helm-update-chart-version-v1.8.3...src-actions-helm-update-chart-version-v1.8.4) (2026-11-23)
+
+
+### Dependencies
+
+* **deps:** update actions/create-github-app-token action to v3.4.0 ([#2353](https://github.com/TimSchoenle/actions/issues/2353)) ([a115f35](https://github.com/TimSchoenle/actions/commit/a115f35c431e190fd4a657b85bd6def6e38bdd51))
+* **deps:** update timschoenle/actions/actions/common/create-pull-request to vactions-common-create-pull-request-v1.0.34 ([#2349](https://github.com/TimSchoenle/actions/issues/2349)) ([303e0b2](https://github.com/TimSchoenle/actions/commit/303e0b2f2fee305602fc2ca56ed51f01afe1f7dd))
+
+## [1.8.3](https://github.com/TimSchoenle/actions/compare/src-actions-helm-update-chart-version-v1.8.2...src-actions-helm-update-chart-version-v1.8.3) (2026-11-19)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2338](https://github.com/TimSchoenle/actions/issues/2338)) ([803464d](https://github.com/TimSchoenle/actions/commit/803464dece9ebdd3341948b1c3f93612cc1d0d43))
+
+## [1.8.2](https://github.com/TimSchoenle/actions/compare/src-actions-helm-update-chart-version-v1.8.1...src-actions-helm-update-chart-version-v1.8.2) (2026-11-18)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2323](https://github.com/TimSchoenle/actions/issues/2323)) ([0ea3603](https://github.com/TimSchoenle/actions/commit/0ea36037ebd58eea970a0a70786498717a2824f6))
+
+## [1.8.1](https://github.com/TimSchoenle/actions/compare/src-actions-helm-update-chart-version-v1.8.0...src-actions-helm-update-chart-version-v1.8.1) (2026-11-13)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2296](https://github.com/TimSchoenle/actions/issues/2296)) ([824ced1](https://github.com/TimSchoenle/actions/commit/824ced17427f0b74d5b82dadca737f43732def82))
+* **deps:** update timschoenle/actions/actions/terrace/setup to vactions-terrace-setup-v4.0.1 ([#2304](https://github.com/TimSchoenle/actions/issues/2304)) ([39f9ffe](https://github.com/TimSchoenle/actions/commit/39f9ffee759c9fbcc1d9a42f4bb61b6929ed70c1))
+
+## [1.8.0](https://github.com/TimSchoenle/actions/compare/src-actions-helm-update-chart-version-v1.7.6...src-actions-helm-update-chart-version-v1.8.0) (2026-11-12)
+
+
+### Features
+
+* **update-chart-version:** open no pull request when nothing moved ([#2287](https://github.com/TimSchoenle/actions/issues/2287)) ([bd66c31](https://github.com/TimSchoenle/actions/commit/bd66c31ed63d6e2b19705ab5d583cc9ff2236334))
+
+## [1.7.6](https://github.com/TimSchoenle/actions/compare/src-actions-helm-update-chart-version-v1.7.5...src-actions-helm-update-chart-version-v1.7.6) (2026-11-12)
+
+
+### Bug Fixes
+
+* **update-chart-version:** check the charts repository out without its history ([#2273](https://github.com/TimSchoenle/actions/issues/2273)) ([fa84010](https://github.com/TimSchoenle/actions/commit/fa840108386e25d8d8728429d8cef8ab585ff550))
+* **update-chart-version:** refuse a chart path that could forge step outputs ([#2236](https://github.com/TimSchoenle/actions/issues/2236)) ([9900676](https://github.com/TimSchoenle/actions/commit/990067680041dfc227ba734a28bccac52cf35700))
+
+
+### Dependencies
+
+* **deps:** update timschoenle/actions/actions/common/create-pull-request to vactions-common-create-pull-request-v1.0.29 ([#2107](https://github.com/TimSchoenle/actions/issues/2107)) ([b5f90d0](https://github.com/TimSchoenle/actions/commit/b5f90d07641e0522c98b782ed61ccb2913490de1))
+
+## [1.7.5](https://github.com/TimSchoenle/actions/compare/src-actions-helm-update-chart-version-v1.7.4...src-actions-helm-update-chart-version-v1.7.5) (2026-11-11)
+
+
+### Dependencies
+
+* **deps:** update timschoenle/actions/actions/helm/apply-chart-updates to vactions-helm-apply-chart-updates-v2.0.4 ([#2089](https://github.com/TimSchoenle/actions/issues/2089)) ([aadc625](https://github.com/TimSchoenle/actions/commit/aadc6257ec155ef8ba584c4b5bd66f6c4c4808dc))
+* **deps:** update timschoenle/actions/actions/helper/resolve-base-branch to vactions-helper-resolve-base-branch-v2.0.4 ([#2090](https://github.com/TimSchoenle/actions/issues/2090)) ([dd42b2a](https://github.com/TimSchoenle/actions/commit/dd42b2a78536dc46e25d339024d97b3773774ff6))
+* **deps:** update timschoenle/actions/actions/terrace/setup to vactions-terrace-setup-v3.1.3 ([#2091](https://github.com/TimSchoenle/actions/issues/2091)) ([f6ef4bf](https://github.com/TimSchoenle/actions/commit/f6ef4bfffd8250e6f4de76eafefd39bd1bd5f192))
+
+## [1.7.4](https://github.com/TimSchoenle/actions/compare/actions-helm-update-chart-version-v1.7.3...actions-helm-update-chart-version-v1.7.4) (2026-11-09)
+
+
+### Dependencies
+
+* **deps:** update typescript-eslint monorepo to v8.72.1 ([#2021](https://github.com/TimSchoenle/actions/issues/2021)) ([ad426da](https://github.com/TimSchoenle/actions/commit/ad426da610d733784d0b1b40a4f616ccc804cf08))
+
 ## [1.7.3](https://github.com/TimSchoenle/actions/compare/actions-helm-update-chart-version-v1.7.2...actions-helm-update-chart-version-v1.7.3) (2026-11-09)
 
 

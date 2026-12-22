@@ -1,5 +1,98 @@
 # Changelog
 
+## [1.0.41](https://github.com/TimSchoenle/actions/compare/src-actions-common-create-pull-request-v1.0.40...src-actions-common-create-pull-request-v1.0.41) (2026-12-19)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2471](https://github.com/TimSchoenle/actions/issues/2471)) ([1e86425](https://github.com/TimSchoenle/actions/commit/1e864251016501e76baa02d2924ed8ce2a657518))
+
+## [1.0.40](https://github.com/TimSchoenle/actions/compare/src-actions-common-create-pull-request-v1.0.39...src-actions-common-create-pull-request-v1.0.40) (2026-12-11)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2439](https://github.com/TimSchoenle/actions/issues/2439)) ([9aaf0bb](https://github.com/TimSchoenle/actions/commit/9aaf0bb25f4fa2215513860630689147cec4b9ab))
+
+## [1.0.39](https://github.com/TimSchoenle/actions/compare/src-actions-common-create-pull-request-v1.0.38...src-actions-common-create-pull-request-v1.0.39) (2026-12-09)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2432](https://github.com/TimSchoenle/actions/issues/2432)) ([92f32ae](https://github.com/TimSchoenle/actions/commit/92f32ae08bb29eadfa44eb686c32e2a8bb31ec4e))
+
+## [1.0.38](https://github.com/TimSchoenle/actions/compare/src-actions-common-create-pull-request-v1.0.37...src-actions-common-create-pull-request-v1.0.38) (2026-12-09)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2379](https://github.com/TimSchoenle/actions/issues/2379)) ([1636779](https://github.com/TimSchoenle/actions/commit/16367795604a9a191be4a9712ed6ece8c65eaf8e))
+
+## [1.0.37](https://github.com/TimSchoenle/actions/compare/src-actions-common-create-pull-request-v1.0.36...src-actions-common-create-pull-request-v1.0.37) (2026-12-05)
+
+
+### Bug Fixes
+
+* support SHA-256 repositories in fetch-head, create-pull-request and publish-build-commit ([#2402](https://github.com/TimSchoenle/actions/issues/2402)) ([0832f20](https://github.com/TimSchoenle/actions/commit/0832f202ac5db9dec7303832339fb735ed169601))
+
+## [1.0.36](https://github.com/TimSchoenle/actions/compare/src-actions-common-create-pull-request-v1.0.35...src-actions-common-create-pull-request-v1.0.36) (2026-11-29)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2370](https://github.com/TimSchoenle/actions/issues/2370)) ([7077744](https://github.com/TimSchoenle/actions/commit/7077744cce578090672827b07697cd479a7c7a27))
+
+## [1.0.35](https://github.com/TimSchoenle/actions/compare/src-actions-common-create-pull-request-v1.0.34...src-actions-common-create-pull-request-v1.0.35) (2026-11-23)
+
+
+### Dependencies
+
+* **deps:** update actions/create-github-app-token action to v3.4.0 ([#2353](https://github.com/TimSchoenle/actions/issues/2353)) ([a115f35](https://github.com/TimSchoenle/actions/commit/a115f35c431e190fd4a657b85bd6def6e38bdd51))
+
+## [1.0.34](https://github.com/TimSchoenle/actions/compare/src-actions-common-create-pull-request-v1.0.33...src-actions-common-create-pull-request-v1.0.34) (2026-11-19)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2338](https://github.com/TimSchoenle/actions/issues/2338)) ([803464d](https://github.com/TimSchoenle/actions/commit/803464dece9ebdd3341948b1c3f93612cc1d0d43))
+
+## [1.0.33](https://github.com/TimSchoenle/actions/compare/src-actions-common-create-pull-request-v1.0.32...src-actions-common-create-pull-request-v1.0.33) (2026-11-18)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2323](https://github.com/TimSchoenle/actions/issues/2323)) ([0ea3603](https://github.com/TimSchoenle/actions/commit/0ea36037ebd58eea970a0a70786498717a2824f6))
+
+## [1.0.32](https://github.com/TimSchoenle/actions/compare/src-actions-common-create-pull-request-v1.0.31...src-actions-common-create-pull-request-v1.0.32) (2026-11-13)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2296](https://github.com/TimSchoenle/actions/issues/2296)) ([824ced1](https://github.com/TimSchoenle/actions/commit/824ced17427f0b74d5b82dadca737f43732def82))
+
+## [1.0.31](https://github.com/TimSchoenle/actions/compare/src-actions-common-create-pull-request-v1.0.30...src-actions-common-create-pull-request-v1.0.31) (2026-11-12)
+
+
+### Bug Fixes
+
+* **create-pull-request:** leave the branch untouched until the commit exists ([#2290](https://github.com/TimSchoenle/actions/issues/2290)) ([9342e71](https://github.com/TimSchoenle/actions/commit/9342e71fadc596410b4852c2316615c82886e424))
+
+## [1.0.30](https://github.com/TimSchoenle/actions/compare/src-actions-common-create-pull-request-v1.0.29...src-actions-common-create-pull-request-v1.0.30) (2026-11-12)
+
+
+### Bug Fixes
+
+* **create-pull-request:** report only this repository's pull request ([#2226](https://github.com/TimSchoenle/actions/issues/2226)) ([c4d8d15](https://github.com/TimSchoenle/actions/commit/c4d8d1573fbecefd5ba520718c6c6d1067618e5f))
+* **create-pull-request:** skip the branch comparison after a commit ([#2239](https://github.com/TimSchoenle/actions/issues/2239)) ([6d2b80b](https://github.com/TimSchoenle/actions/commit/6d2b80b378a589a663f9b6832f954aa3e3618f22))
+
+## [1.0.29](https://github.com/TimSchoenle/actions/compare/src-actions-common-create-pull-request-v1.0.28...src-actions-common-create-pull-request-v1.0.29) (2026-11-11)
+
+
+### Dependencies
+
+* **deps:** update timschoenle/actions/actions/common/commit-changes to vactions-common-commit-changes-v3.0.4 ([#2079](https://github.com/TimSchoenle/actions/issues/2079)) ([d998e81](https://github.com/TimSchoenle/actions/commit/d998e81b6db4e6d09b72dacf9ec5d100627b389d))
+* **deps:** update timschoenle/actions/actions/common/create-branch to vactions-common-create-branch-v2.0.4 ([#2081](https://github.com/TimSchoenle/actions/issues/2081)) ([1dbcf90](https://github.com/TimSchoenle/actions/commit/1dbcf9084c25f7a3cfef65c08380e9f1e938dc7f))
+
 ## [1.0.28](https://github.com/TimSchoenle/actions/compare/actions-common-create-pull-request-v1.0.27...actions-common-create-pull-request-v1.0.28) (2026-10-19)
 
 

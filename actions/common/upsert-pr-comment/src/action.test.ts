@@ -1,4 +1,4 @@
-import * as core from '@actions/core';
+import * as core from 'actions-util/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { run } from './action.js';
@@ -6,7 +6,7 @@ import { run } from './action.js';
 import type { CommentApi, ExistingComment } from './comment-api.js';
 import type { Mock } from 'vitest';
 
-vi.mock('@actions/core', async (importOriginal) => ({
+vi.mock('actions-util/core', async (importOriginal) => ({
   ...(await importOriginal<typeof core>()),
   info: vi.fn(),
   setFailed: vi.fn(),
@@ -93,6 +93,7 @@ describe('upsert-pr-comment action', () => {
         author: 'app[bot]',
         body: '<!-- timschoenle/actions:pr-comment:docker-image-size -->\n\nan older report',
         id: 5,
+        postedByApp: true,
         url: 'https://example.test/5',
       },
     ]);
@@ -200,6 +201,7 @@ describe('upsert-pr-comment action', () => {
         author: 'app[bot]',
         body: '<!-- timschoenle/actions:pr-comment:docker-image-size -->\n\nan older report',
         id: 5,
+        postedByApp: true,
         url: 'https://example.test/5',
       },
     ]);

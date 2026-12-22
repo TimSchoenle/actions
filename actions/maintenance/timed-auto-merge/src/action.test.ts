@@ -1,4 +1,4 @@
-import * as core from '@actions/core';
+import * as core from 'actions-util/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { run } from './action.js';
@@ -7,13 +7,13 @@ import { createTimedAutoMergeApi } from './github-api.js';
 import type { OpenPullRequest, TimedAutoMergeApi } from './github-api.js';
 
 /**
- * Only the reporting side of `@actions/core` is mocked. Input reading stays real, so the tests
+ * Only the reporting side of `actions-util/core` is mocked. Input reading stays real, so the tests
  * exercise `getInput` and `getBooleanInput` as the runner would drive them.
  */
 const summaryWrite = vi.fn(async () => {});
 const summaryAddRaw = vi.fn((_text: string) => ({ write: summaryWrite }));
 
-vi.mock('@actions/core', async (importOriginal) => ({
+vi.mock('actions-util/core', async (importOriginal) => ({
   ...(await importOriginal<typeof core>()),
   debug: vi.fn(),
   endGroup: vi.fn(),
@@ -42,6 +42,7 @@ const defaultInputs: Record<string, string> = {
   minimum_age: '1h',
   pattern_mode: 'legacy',
   repository: 'owner/repo',
+  soak_from: 'opened',
   time_elapsed: '1d',
   token: 'ghs_test_token',
   trusted_authors: '1001',
@@ -55,6 +56,9 @@ function setInputs(overrides: Record<string, string> = {}): void {
 
 function pullRequest(number: number, overrides: Partial<OpenPullRequest> = {}): OpenPullRequest {
   return {
+    authorId: 1001,
+    baseRef: 'main',
+    baseSha: 'c'.repeat(40),
     baseRepoFullName: 'owner/repo',
     createdAt: '2026-10-20T00:00:00Z',
     draft: false,
@@ -64,6 +68,7 @@ function pullRequest(number: number, overrides: Partial<OpenPullRequest> = {}): 
     nodeId: `PR_${number}`,
     number,
     url: `https://github.com/owner/repo/pull/${number}`,
+    autoMergeEnabled: false,
     ...overrides,
   };
 }
@@ -72,12 +77,22 @@ function fakeApi(pullRequests: OpenPullRequest[]): TimedAutoMergeApi {
   return {
     approve: vi.fn(async () => {}),
     enableAutoMerge: vi.fn(async () => {}),
-    getMergeState: vi.fn(async () => ({ headOid: HEAD, status: 'BLOCKED' })),
+    getMergeState: vi.fn(async () => ({
+      autoMergeEnabled: false,
+      headOid: HEAD,
+      status: 'BLOCKED',
+      viewerApprovedOid: null,
+    })),
     merge: vi.fn(async () => {}),
+    createComment: vi.fn(async () => {}),
+    updateComment: vi.fn(async () => {}),
+    fetchDiff: vi.fn(async () => ({ files: [], truncated: false })),
+    findOwnComment: vi.fn(async () => undefined),
     fetchCommits: vi.fn(async () => ({
       commits: [
         {
           authorIds: [1001],
+          committedDate: '2026-10-20T00:00:00Z',
           committerId: 1001,
           oid: HEAD,
           signatureState: 'VALID',
@@ -87,6 +102,8 @@ function fakeApi(pullRequests: OpenPullRequest[]): TimedAutoMergeApi {
         },
       ],
       headOid: HEAD,
+      headRepository: 'owner/repo',
+      isCrossRepository: false,
       totalCount: 1,
     })),
     listOpenPullRequests: vi.fn(async () => pullRequests),
@@ -113,6 +130,37 @@ describe('timed-auto-merge action', () => {
     vi.unstubAllEnvs();
   });
 
+  it('measures the wait from the content when soak_from is content', async () => {
+    setInputs({ soak_from: 'content' });
+    const api = fakeApi([pullRequest(1)]);
+
+    await run({ api, now: () => NOW });
+
+    expect(api.fetchDiff).toHaveBeenCalledTimes(1);
+    expect(api.createComment).toHaveBeenCalledTimes(1);
+    expect(output('skipped')).toBe('[{"number":1,"reason":"too-young"}]');
+    expect(vi.mocked(core.info)).toHaveBeenCalledWith('Changes unchanged for at least: 1d');
+  });
+
+  it('reads base_branch and pr_author_ids, falling back to trusted_authors for the latter', async () => {
+    setInputs({ base_branch: 'main' });
+    const api = fakeApi([pullRequest(1), pullRequest(2, { baseRef: 'develop' }), pullRequest(3, { authorId: 42 })]);
+
+    await run({ api, now: () => NOW });
+
+    expect(output('approved')).toBe('[1]');
+    expect(output('skipped')).toBe('[{"number":2,"reason":"base-mismatch"},{"number":3,"reason":"author-untrusted"}]');
+  });
+
+  it('accepts a pull request author listed in pr_author_ids', async () => {
+    setInputs({ pr_author_ids: '42' });
+    const api = fakeApi([pullRequest(1, { authorId: 42 })]);
+
+    await run({ api, now: () => NOW });
+
+    expect(output('approved')).toBe('[1]');
+  });
+
   it('approves eligible pull requests and publishes every outcome', async () => {
     setInputs();
     const api = fakeApi([
@@ -137,7 +185,12 @@ describe('timed-auto-merge action', () => {
     setInputs();
     const api = fakeApi([pullRequest(1)]);
     vi.mocked(api.enableAutoMerge).mockRejectedValueOnce(new Error('Pull request Pull request is in clean status'));
-    vi.mocked(api.getMergeState).mockResolvedValueOnce({ headOid: HEAD, status: 'CLEAN' });
+    vi.mocked(api.getMergeState).mockResolvedValueOnce({
+      autoMergeEnabled: false,
+      headOid: HEAD,
+      status: 'CLEAN',
+      viewerApprovedOid: null,
+    });
 
     await run({ api, now: () => NOW });
 
@@ -187,12 +240,14 @@ describe('timed-auto-merge action', () => {
 
   it.each([
     ['an unknown merge method', { merge_method: 'admin' }, /Invalid 'merge_method' "admin"/],
+    ['an unknown soak_from', { soak_from: 'commit' }, /Invalid 'soak_from' "commit"/],
     [
       'time_elapsed below minimum_age',
       { time_elapsed: '0s' },
       /'time_elapsed' "0s" is shorter than 'minimum_age' "1h"/,
     ],
     ['a malformed time_elapsed', { time_elapsed: '1 day' }, /Invalid 'time_elapsed'/],
+    ['a malformed pr_author_ids', { pr_author_ids: 'renovate' }, /Invalid 'pr_author_ids'/],
     ['a malformed minimum_age', { minimum_age: '' }, /Invalid 'minimum_age'/],
     ['an unknown pattern mode', { pattern_mode: 'glob' }, /Invalid 'pattern_mode'/],
     ['an empty branch pattern', { branch_pattern: '' }, /must not be empty/],

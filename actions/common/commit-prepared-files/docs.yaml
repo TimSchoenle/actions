@@ -1,0 +1,8 @@
+permissions:
+  - scope: contents
+    access: read
+    when: always
+
+egress:
+  - endpoint: api.github.com:443
+    for: minting the App token and the GraphQL branch head lookup and commit

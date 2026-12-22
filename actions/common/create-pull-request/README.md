@@ -9,7 +9,7 @@ outside the markers.
 
 Creates or updates a pull request using GitHub App authentication with optional branch reset.
 
-[actions-common-create-pull-request-v1.0.28](https://github.com/TimSchoenle/actions/releases/tag/actions-common-create-pull-request-v1.0.28) · Composite action
+[actions-common-create-pull-request-v1.0.41](https://github.com/TimSchoenle/actions/releases/tag/actions-common-create-pull-request-v1.0.41) · Composite action
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -43,7 +43,7 @@ jobs:
       - run: ./scripts/update-data.sh
 
       - id: pr
-        uses: TimSchoenle/actions/actions/common/create-pull-request@81e4009704e0963651bbd8275e31244c1d1e220d # tag=actions-common-create-pull-request-v1.0.28
+        uses: TimSchoenle/actions/actions/common/create-pull-request@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-common-create-pull-request-v1.0.41
         with:
           app-id: ${{ secrets.APP_ID }}
           private-key: ${{ secrets.PRIVATE_KEY }}
@@ -63,20 +63,20 @@ jobs:
 <!-- docs:generated inputs -->
 ## Inputs
 
-| Input            | Required | Default                    | Description                                                                   |
-| ---------------- | -------- | -------------------------- | ----------------------------------------------------------------------------- |
-| `app-id`         | yes      |                            | GitHub App ID                                                                 |
-| `private-key`    | yes      |                            | GitHub App Private Key                                                        |
-| `repository`     | no       | `${{ github.repository }}` | Repository name to create PR in (e.g. owner/repo)                             |
-| `branch_name`    | yes      |                            | The branch name to use for the pull request                                   |
-| `base_branch`    | no       |                            | The branch to merge into (defaults to repository default branch)              |
-| `title`          | yes      |                            | Pull request title                                                            |
-| `body`           | no       |                            | Pull request body/description                                                 |
-| `reset_branch`   | no       | `true`                     | Whether to reset the branch to the base branch before committing (force push) |
-| `commit_changes` | no       | `true`                     | Whether to commit local changes to the branch before creating PR              |
-| `commit_message` | no       |                            | Commit message for changes (required if commit_changes is true)               |
-| `file_pattern`   | no       | `.`                        | File pattern to commit (used when commit_changes is true)                     |
-| `empty_commit`   | no       | `false`                    | Allow making an empty commit if there are no changes                          |
+| Input            | Required | Default                    | Description                                                                                                                                                                                                                                                                                                                           |
+| ---------------- | -------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app-id`         | yes      |                            | GitHub App ID                                                                                                                                                                                                                                                                                                                         |
+| `private-key`    | yes      |                            | GitHub App Private Key                                                                                                                                                                                                                                                                                                                |
+| `repository`     | no       | `${{ github.repository }}` | Repository name to create PR in (e.g. owner/repo)                                                                                                                                                                                                                                                                                     |
+| `branch_name`    | yes      |                            | The branch name to use for the pull request                                                                                                                                                                                                                                                                                           |
+| `base_branch`    | no       |                            | The branch to merge into (defaults to repository default branch)                                                                                                                                                                                                                                                                      |
+| `title`          | yes      |                            | Pull request title                                                                                                                                                                                                                                                                                                                    |
+| `body`           | no       |                            | Pull request body/description                                                                                                                                                                                                                                                                                                         |
+| `reset_branch`   | no       | `true`                     | Whether to replace the branch with the base branch plus this run's commit (force push). The commit is built on a temporary branch and the target is moved only once it exists, so a failed run leaves the branch as it was. With commit_changes on and nothing to commit, the branch and any pull request from it are left untouched. |
+| `commit_changes` | no       | `true`                     | Whether to commit local changes to the branch before creating PR                                                                                                                                                                                                                                                                      |
+| `commit_message` | no       |                            | Commit message for changes (required if commit_changes is true)                                                                                                                                                                                                                                                                       |
+| `file_pattern`   | no       | `.`                        | File pattern to commit (used when commit_changes is true)                                                                                                                                                                                                                                                                             |
+| `empty_commit`   | no       | `false`                    | Ignored. It never had an effect: commit-changes cannot make an empty commit.                                                                                                                                                                                                                                                          |
 <!-- /docs:generated inputs -->
 
 <!-- docs:generated outputs -->
@@ -108,7 +108,7 @@ A job that runs `step-security/harden-runner` with `egress-policy: block` has to
 ## Reference
 
 - Changelog: [CHANGELOG.md](./CHANGELOG.md)
-- End-to-end tests: [`.github/workflows/verify-action-common-create-pull-request.yaml`](../../../.github/workflows/verify-action-common-create-pull-request.yaml)
+- End-to-end tests: [`.github/verify/common-create-pull-request.yaml`](../../../.github/verify/common-create-pull-request.yaml)
 - Called from this repository by:
   - [`actions/helm/update-chart-version/action.yaml`](../../../actions/helm/update-chart-version/action.yaml)
 <!-- /docs:generated reference -->

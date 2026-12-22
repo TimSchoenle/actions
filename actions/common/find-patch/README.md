@@ -9,7 +9,7 @@ outside the markers.
 
 Reports whether a run uploaded a non-empty common/create-patch artifact, without any secret, so a workflow_run job can skip minting a write token when there is nothing to commit.
 
-[actions-common-find-patch-v1.1.1](https://github.com/TimSchoenle/actions/releases/tag/actions-common-find-patch-v1.1.1) · Composite action
+[actions-common-find-patch-v1.2.4](https://github.com/TimSchoenle/actions/releases/tag/actions-common-find-patch-v1.2.4) · Composite action
 <!-- /docs:generated header -->
 
 The artifact is the one [`common/create-patch`](../create-patch) uploads. A `workflow_run` workflow runs this action
@@ -24,6 +24,12 @@ checked out, not the branch as it is now. A branch that moved on after a non-emp
 The artifact is validated exactly as `commit-patch` validates it. A malformed one fails the step instead of reading as
 "nothing to commit", so a broken producer shows up as a red run, not as a pull request that silently never gets its
 commit.
+
+GitHub can list an artifact a few seconds after the upload that created it finished. When `run_id` is empty or names
+this run, an artifact a job of this run just uploaded may not be listed yet, so the action lists again after 1, 2, 3
+and 4 seconds before it settles on `missing`: at most five listings and 10 seconds, and only when the artifact is not
+there. Expect that wait when the producing job of this run was skipped. Another run's listing, such as the
+`workflow_run` producer's, is read once and never waited on.
 
 <!-- docs:generated usage -->
 ## Usage
@@ -58,7 +64,7 @@ jobs:
       has_changes: ${{ steps.patch.outputs.has_changes }}
     steps:
       - id: patch
-        uses: TimSchoenle/actions/actions/common/find-patch@b37134ffa35b3ce98437447e3b4c76933eb65c04 # tag=actions-common-find-patch-v1.1.1
+        uses: TimSchoenle/actions/actions/common/find-patch@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-find-patch-v1.2.4
         with:
           run_id: ${{ github.event.workflow_run.id }}
           artifact_name: format-patch
@@ -149,11 +155,17 @@ A job that runs `step-security/harden-runner` with `egress-policy: block` has to
 ## Reference
 
 - Changelog: [CHANGELOG.md](./CHANGELOG.md)
-- End-to-end tests: [`.github/workflows/verify-action-common-find-patch.yaml`](../../../.github/workflows/verify-action-common-find-patch.yaml)
-- Called from this repository by:
-  - [`.github/workflows/auto-format-commit.yml`](../../../.github/workflows/auto-format-commit.yml)
-  - [`.github/workflows/update-files-commit.yml`](../../../.github/workflows/update-files-commit.yml)
-  - [`.github/workflows/verify-action-common-generated-files-verdict.yaml`](../../../.github/workflows/verify-action-common-generated-files-verdict.yaml)
-  - [`.github/workflows/verify-action-common-render-readme.yaml`](../../../.github/workflows/verify-action-common-render-readme.yaml)
-  - [`actions/common/commit-generated-files/action.yaml`](../../../actions/common/commit-generated-files/action.yaml)
+- End-to-end tests: [`.github/verify/common-find-patch.yaml`](../../../.github/verify/common-find-patch.yaml)
+
+<details>
+<summary>Called from 6 files in this repository</summary>
+
+- [`.github/verify/common-generated-files-verdict.yaml`](../../../.github/verify/common-generated-files-verdict.yaml)
+- [`.github/verify/common-render-readme.yaml`](../../../.github/verify/common-render-readme.yaml)
+- [`.github/workflows/auto-format-commit.yml`](../../../.github/workflows/auto-format-commit.yml)
+- [`.github/workflows/update-files-commit.yml`](../../../.github/workflows/update-files-commit.yml)
+- [`actions/common/commit-generated-files/action.yaml`](../../../actions/common/commit-generated-files/action.yaml)
+- [`actions/common/prepare-generated-files/action.yaml`](../../../actions/common/prepare-generated-files/action.yaml)
+
+</details>
 <!-- /docs:generated reference -->

@@ -1,4 +1,4 @@
-- uses: TimSchoenle/actions/actions/maintenance/wipe-cache@b37134ffa35b3ce98437447e3b4c76933eb65c04 # tag=actions-maintenance-wipe-cache-v3.0.2
+- uses: TimSchoenle/actions/actions/maintenance/wipe-cache@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-maintenance-wipe-cache-v3.1.9
   with:
     token: ${{ github.token }}
     branch: ${{ inputs.branch }}

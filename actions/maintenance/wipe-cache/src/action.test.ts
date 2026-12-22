@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import * as core from '@actions/core';
+import * as core from 'actions-util/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readEventContext, run } from './action.js';
@@ -12,10 +12,10 @@ import type { EventContext } from './action.js';
 import type { CacheApi, CacheEntry } from './github-api.js';
 
 /**
- * Only the reporting side of `@actions/core` is mocked. Input reading stays real so the tests
+ * Only the reporting side of `actions-util/core` is mocked. Input reading stays real so the tests
  * exercise the actual `getInput` semantics, including `required` and boolean parsing.
  */
-vi.mock('@actions/core', async (importOriginal) => ({
+vi.mock('actions-util/core', async (importOriginal) => ({
   ...(await importOriginal<typeof core>()),
   info: vi.fn(),
   notice: vi.fn(),
@@ -105,6 +105,18 @@ describe('wipe-cache action', () => {
     await run(api, deleteBranchEvent);
 
     expect(api.listCaches).toHaveBeenCalledWith(expect.anything(), 'refs/heads/feature/x');
+  });
+
+  // The pull_request closed event carries no branch to delete; the job passes the merge ref.
+  it('wipes a pull request merge ref passed from a closed pull request event', async () => {
+    setInputs({ branch: 'refs/pull/12/merge' });
+    const api = fakeApi([entry(1, 'refs/pull/12/merge')]);
+
+    await run(api, { eventName: 'pull_request', ref: undefined, refType: undefined });
+
+    expect(api.listCaches).toHaveBeenCalledWith(expect.anything(), 'refs/pull/12/merge');
+    expect(api.getDefaultBranch).not.toHaveBeenCalled();
+    expect(core.setFailed).not.toHaveBeenCalled();
   });
 
   // `core.summary` is a module singleton that caches the first GITHUB_STEP_SUMMARY it reads, and on a

@@ -9,13 +9,13 @@ outside the markers.
 
 Deletes a branch from a repository. Fails gracefully if the branch does not exist.
 
-[actions-common-delete-branch-v2.0.2](https://github.com/TimSchoenle/actions/releases/tag/actions-common-delete-branch-v2.0.2) · JavaScript action (node24)
+[actions-common-delete-branch-v2.0.15](https://github.com/TimSchoenle/actions/releases/tag/actions-common-delete-branch-v2.0.15) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
 ## Usage
 
-### Delete a pull request's branch once it is closed
+### Delete a pull request's branch once it is merged
 
 ```yaml
 name: Delete Closed Branch
@@ -28,13 +28,17 @@ permissions: {}
 
 jobs:
   delete-branch:
-    # A fork's branch is not in this repository, and a fork run's token is read-only anyway.
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    # Only a merged pull request: a pull request whose head is a long-lived branch, such as develop
+    # or gh-pages, would otherwise delete that branch when someone closes it unmerged. A fork's
+    # branch is not in this repository, and a fork run's token is read-only anyway.
+    if: >-
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       contents: write # to delete the branch
     steps:
-      - uses: TimSchoenle/actions/actions/common/delete-branch@b37134ffa35b3ce98437447e3b4c76933eb65c04 # tag=actions-common-delete-branch-v2.0.2
+      - uses: TimSchoenle/actions/actions/common/delete-branch@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-delete-branch-v2.0.15
         with:
           token: ${{ github.token }}
           branch_name: ${{ github.event.pull_request.head.ref }}
@@ -81,11 +85,17 @@ A job that runs `step-security/harden-runner` with `egress-policy: block` has to
 ## Reference
 
 - Changelog: [CHANGELOG.md](./CHANGELOG.md)
-- End-to-end tests: [`.github/workflows/verify-action-common-delete-branch.yaml`](../../../.github/workflows/verify-action-common-delete-branch.yaml)
-- Called from this repository by:
-  - [`.github/workflows/verify-action-common-create-pull-request.yaml`](../../../.github/workflows/verify-action-common-create-pull-request.yaml)
-  - [`.github/workflows/verify-action-common-render-template-and-commit.yaml`](../../../.github/workflows/verify-action-common-render-template-and-commit.yaml)
-  - [`.github/workflows/verify-action-helm-update-chart-version.yaml`](../../../.github/workflows/verify-action-helm-update-chart-version.yaml)
-  - [`.github/workflows/verify-action-java-gradle-auto-spotless.yaml`](../../../.github/workflows/verify-action-java-gradle-auto-spotless.yaml)
-  - [`.github/workflows/verify-action-rust-auto-format.yaml`](../../../.github/workflows/verify-action-rust-auto-format.yaml)
+- End-to-end tests: [`.github/verify/common-delete-branch.yaml`](../../../.github/verify/common-delete-branch.yaml)
+
+<details>
+<summary>Called from 6 files in this repository</summary>
+
+- [`.github/verify/common-create-pull-request.yaml`](../../../.github/verify/common-create-pull-request.yaml)
+- [`.github/verify/common-render-template-and-commit.yaml`](../../../.github/verify/common-render-template-and-commit.yaml)
+- [`.github/verify/helm-update-chart-version.yaml`](../../../.github/verify/helm-update-chart-version.yaml)
+- [`.github/verify/java-gradle-auto-spotless.yaml`](../../../.github/verify/java-gradle-auto-spotless.yaml)
+- [`.github/verify/rust-auto-format.yaml`](../../../.github/verify/rust-auto-format.yaml)
+- [`actions/common/create-pull-request/action.yaml`](../../../actions/common/create-pull-request/action.yaml)
+
+</details>
 <!-- /docs:generated reference -->

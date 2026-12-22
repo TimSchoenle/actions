@@ -9,7 +9,7 @@ outside the markers.
 
 Runs every offline configuration contract gate over the charts a change touched, with terrace-contract sync --check. Findings become annotations and a job summary. Writes nothing and needs no write token.
 
-[actions-terrace-helm-check-v1.1.1](https://github.com/TimSchoenle/actions/releases/tag/actions-terrace-helm-check-v1.1.1) · Composite action
+[actions-terrace-helm-check-v1.1.13](https://github.com/TimSchoenle/actions/releases/tag/actions-terrace-helm-check-v1.1.13) · Composite action
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -38,7 +38,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: TimSchoenle/actions/actions/terrace/helm-check@b37134ffa35b3ce98437447e3b4c76933eb65c04 # tag=actions-terrace-helm-check-v1.1.1
+      - uses: TimSchoenle/actions/actions/terrace/helm-check@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-terrace-helm-check-v1.1.13
 ```
 <!-- /docs:generated usage -->
 
@@ -87,6 +87,6 @@ A job that runs `step-security/harden-runner` with `egress-policy: block` has to
 ## Reference
 
 - Changelog: [CHANGELOG.md](./CHANGELOG.md)
-- End-to-end tests: [`.github/workflows/verify-action-terrace-helm-check.yaml`](../../../.github/workflows/verify-action-terrace-helm-check.yaml)
+- End-to-end tests: [`.github/verify/terrace-helm-check.yaml`](../../../.github/verify/terrace-helm-check.yaml)
 - Not called from anywhere else in this repository.
 <!-- /docs:generated reference -->

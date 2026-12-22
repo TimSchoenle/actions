@@ -1,0 +1,26 @@
+name: Build
+
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read # to fetch code
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: '.nvmrc'
+      - run: npm ci
+      # action.yml at the root runs dist/index.js; the build writes it.
+      - uses: TimSchoenle/actions/actions/release/build-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-build-actions-v1.1.9
+        with:
+          build-dirs: .
+          build-command: npm run build
+          artifact-name: built-action-${{ github.run_attempt }}

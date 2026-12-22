@@ -9,7 +9,7 @@ outside the markers.
 
 Creates or resets a git branch using GitHub API.
 
-[actions-common-create-branch-v2.0.2](https://github.com/TimSchoenle/actions/releases/tag/actions-common-create-branch-v2.0.2) · JavaScript action (node24)
+[actions-common-create-branch-v2.0.14](https://github.com/TimSchoenle/actions/releases/tag/actions-common-create-branch-v2.0.14) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -36,7 +36,7 @@ jobs:
       contents: write # to create the branch
     steps:
       - id: branch
-        uses: TimSchoenle/actions/actions/common/create-branch@b37134ffa35b3ce98437447e3b4c76933eb65c04 # tag=actions-common-create-branch-v2.0.2
+        uses: TimSchoenle/actions/actions/common/create-branch@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-create-branch-v2.0.14
         with:
           token: ${{ github.token }}
           repository: ${{ github.repository }}
@@ -97,11 +97,11 @@ A job that runs `step-security/harden-runner` with `egress-policy: block` has to
 ## Reference
 
 - Changelog: [CHANGELOG.md](./CHANGELOG.md)
-- End-to-end tests: [`.github/workflows/verify-action-common-create-branch.yaml`](../../../.github/workflows/verify-action-common-create-branch.yaml)
+- End-to-end tests: [`.github/verify/common-create-branch.yaml`](../../../.github/verify/common-create-branch.yaml)
 - Called from this repository by:
-  - [`.github/workflows/verify-action-common-render-template-and-commit.yaml`](../../../.github/workflows/verify-action-common-render-template-and-commit.yaml)
-  - [`.github/workflows/verify-action-helm-update-chart-version.yaml`](../../../.github/workflows/verify-action-helm-update-chart-version.yaml)
-  - [`.github/workflows/verify-action-java-gradle-auto-spotless.yaml`](../../../.github/workflows/verify-action-java-gradle-auto-spotless.yaml)
-  - [`.github/workflows/verify-action-rust-auto-format.yaml`](../../../.github/workflows/verify-action-rust-auto-format.yaml)
+  - [`.github/verify/common-render-template-and-commit.yaml`](../../../.github/verify/common-render-template-and-commit.yaml)
+  - [`.github/verify/helm-update-chart-version.yaml`](../../../.github/verify/helm-update-chart-version.yaml)
+  - [`.github/verify/java-gradle-auto-spotless.yaml`](../../../.github/verify/java-gradle-auto-spotless.yaml)
+  - [`.github/verify/rust-auto-format.yaml`](../../../.github/verify/rust-auto-format.yaml)
   - [`actions/common/create-pull-request/action.yaml`](../../../actions/common/create-pull-request/action.yaml)
 <!-- /docs:generated reference -->

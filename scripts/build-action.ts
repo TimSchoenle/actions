@@ -18,7 +18,7 @@ interface ModulePathBinding {
 /**
  * Runtime bindings for the CommonJS `__dirname` / `__filename` free variables.
  *
- * Bundled to an ES module, a CommonJS dependency that reads `__dirname` (as `@actions/tool-cache` does)
+ * Bundled to an ES module, a CommonJS dependency that reads `__dirname` (as `@actions/tool-cache` did)
  * gets the absolute path of its build-time source directory inlined as a string. That path differs per
  * checkout, which breaks the byte-for-byte freshness check, and it is wrong at runtime, where the code
  * runs from `dist/`. Defining each variable as a plain identifier and binding that identifier from
@@ -43,19 +43,23 @@ const MODULE_PATH_BINDINGS: readonly ModulePathBinding[] = [
 /**
  * The bundler flags every Node action is built with, defined in exactly one place.
  *
- * GitHub runs the committed `dist/index.js`, and the bundle freshness check (`check-action-dist`)
- * rebuilds it and compares byte-for-byte. That comparison only holds if every action bundles with
- * the same flags, so they live here rather than in thirteen copies of a package.json string that
- * could drift apart unnoticed.
+ * The release builds every bundle twice, on separate runners, and publishes only when both builds are
+ * byte-for-byte identical. That only holds if every action bundles with the same flags, so they live
+ * here rather than in thirteen copies of a package.json string that could drift apart unnoticed.
  *
  * `--target node` matches the `node24` runtime GitHub provides. `--minify` is deterministic within a
- * Bun version — which is what the version guard below pins — and shrinks the committed artifact.
+ * Bun version — which is what the version guard below pins — and shrinks the published bundle.
  * The `--define`s keep the bundle independent of where it was built; see {@link MODULE_PATH_BINDINGS}.
+ * `process.env.NODE_ENV` is fixed to `production` for the same reason: otherwise a dependency's check
+ * is inlined from the build job's environment, which both release builds share, so the byte
+ * comparison between them cannot catch it.
  */
 const BUILD_FLAGS: readonly string[] = [
   '--target',
   'node',
   '--minify',
+  '--define',
+  'process.env.NODE_ENV="production"',
   ...MODULE_PATH_BINDINGS.flatMap(({ variable, identifier }) => ['--define', `${variable}=${identifier}`]),
 ];
 
@@ -102,8 +106,8 @@ export function warnOnBunVersionDrift(running: string, pinned: string | undefine
 
   console.warn(
     `⚠️ Bun ${running} does not match the pinned ${pinned} (${BUN_VERSION_FILE}). ` +
-      'The bundle you build may differ byte-for-byte from the one CI builds and commits. ' +
-      `Install the pinned Bun before committing a bundle (e.g. 'bun upgrade --to ${pinned}').`,
+      'The bundle you build may differ byte-for-byte from the one the release builds. ' +
+      `Install the pinned Bun before comparing bundles (e.g. 'bun upgrade --to ${pinned}').`,
   );
 
   return true;

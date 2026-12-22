@@ -2,7 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import * as core from '@actions/core';
+import * as core from 'actions-util/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { releaseDownloadPort, run } from './action.js';
@@ -13,10 +13,10 @@ import type { ActionDependencies } from './action.js';
 import type { InstallPorts } from './installer.js';
 
 /**
- * Only the reporting side of `@actions/core` is mocked; inputs are published as `INPUT_*`
+ * Only the reporting side of `actions-util/core` is mocked; inputs are published as `INPUT_*`
  * environment variables, the way the runner does.
  */
-vi.mock('@actions/core', async (importOriginal) => ({
+vi.mock('actions-util/core', async (importOriginal) => ({
   ...(await importOriginal<typeof core>()),
   info: vi.fn(),
   setFailed: vi.fn(),
@@ -32,7 +32,9 @@ const defaultInputs: Record<string, string> = {
   working_directory: '.',
   oras: 'false',
   cosign_version: 'v3.1.3',
+  cosign_checksums_sha256: GOOD,
   oras_version: '1.3.4',
+  oras_checksums_sha256: GOOD,
   github_token: 'token',
 };
 
@@ -72,12 +74,14 @@ function dependencies(files: Record<string, string> = {}): ActionDependencies {
   return {
     ports: ports(),
     runner: { platform: 'linux', arch: 'x64' },
-    fetchJson: vi.fn(() =>
-      Promise.resolve([
-        { tag_name: 'terrace-contract-v0.8.2' },
-        { tag_name: 'terrace-contract-v0.8.0' },
-        { tag_name: 'terrace-contract-v0.9.0' },
-      ]),
+    fetchJson: vi.fn((url: string) =>
+      Promise.resolve(
+        url.includes('/git/matching-refs/')
+          ? ['terrace-contract-v0.8.2', 'terrace-contract-v0.8.0', 'terrace-contract-v0.9.0'].map((tag) => ({
+              ref: `refs/tags/${tag}`,
+            }))
+          : { tag_name: url.slice(url.lastIndexOf('/') + 1) },
+      ),
     ),
     readText: vi.fn((file: string) =>
       file in files ? Promise.resolve(files[file] ?? '') : Promise.reject(new Error(`ENOENT: ${file}`)),
@@ -156,7 +160,12 @@ describe('terrace setup action', () => {
     [{}, /cannot be read/],
     [{ version: '0.8.0', cosign_version: '3.1.3' }, /cosign_version: must be vMAJOR.MINOR.PATCH/],
     [{ version: '0.8.0', cosign_version: 'v3.1.3/../../evil' }, /cosign_version: must be vMAJOR.MINOR.PATCH/],
-    [{ version: '0.8.0', oras: 'true', oras_version: 'v1.3.4' }, /oras_version: must be MAJOR.MINOR.PATCH/],
+    [{ version: '0.8.0', oras: 'true', oras_version: 'vv1.3.4' }, /oras_version: must be MAJOR.MINOR.PATCH/],
+    [{ version: '0.8.0', oras: 'true', oras_version: 'v1.3' }, /oras_version: must be MAJOR.MINOR.PATCH/],
+    [{ version: '0.8.0', oras: 'true', oras_version: '1.3.4/../x' }, /oras_version: must be MAJOR.MINOR.PATCH/],
+    [{ version: '0.8.0', cosign_checksums_sha256: '' }, /cosign_checksums_sha256: must be a SHA-256/],
+    [{ version: '0.8.0', cosign_checksums_sha256: 'a'.repeat(63) }, /cosign_checksums_sha256: must be a SHA-256/],
+    [{ version: '0.8.0', oras: 'true', oras_checksums_sha256: 'z'.repeat(64) }, /oras_checksums_sha256: must be/],
   ])('fails on %j before downloading anything', async (overrides, reason) => {
     setInputs(overrides);
     const deps = dependencies();
@@ -167,8 +176,26 @@ describe('terrace setup action', () => {
     expect(deps.ports.download).not.toHaveBeenCalled();
   });
 
-  it('ignores oras_version when oras is not requested', async () => {
-    setInputs({ version: '0.8.0', oras_version: 'not a version' });
+  // The default carries the release tag's v, which Renovate needs; the asset names do not.
+  it('installs the same oras for the release tag and the bare version', async () => {
+    setInputs({ version: '0.8.0', oras: 'true', oras_version: 'v1.3.4' });
+    const deps = dependencies();
+
+    await run(deps);
+
+    expect(failure()).toBeUndefined();
+    expect(outputs()).toMatchObject({ oras_path: path.join('/cache/oras/1.3.4', 'oras') });
+    expect(deps.ports.download).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'oras_1.3.4_linux_amd64.tar.gz',
+        repository: 'oras-project/oras',
+        tag: 'v1.3.4',
+      }),
+    );
+  });
+
+  it('ignores oras_version and oras_checksums_sha256 when oras is not requested', async () => {
+    setInputs({ version: '0.8.0', oras_version: 'not a version', oras_checksums_sha256: '' });
 
     await run(dependencies());
 

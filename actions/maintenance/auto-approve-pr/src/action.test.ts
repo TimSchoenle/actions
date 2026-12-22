@@ -1,4 +1,4 @@
-import * as core from '@actions/core';
+import * as core from 'actions-util/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { run } from './action.js';
@@ -6,7 +6,7 @@ import { run } from './action.js';
 import type { AutoApproveApi, PullRequestInfo } from './github-api.js';
 import type { CommitRecord } from 'actions-util';
 
-vi.mock('@actions/core', async (importOriginal) => ({
+vi.mock('actions-util/core', async (importOriginal) => ({
   ...(await importOriginal<typeof core>()),
   info: vi.fn(),
   setFailed: vi.fn(),
@@ -43,6 +43,7 @@ const validPr: PullRequestInfo = {
 
 const signedCommit: CommitRecord = {
   authorIds: [12345],
+  committedDate: '2026-11-01T00:00:00Z',
   committerId: 12345,
   oid: 'abc1234',
   signatureState: 'VALID',
@@ -54,7 +55,13 @@ const signedCommit: CommitRecord = {
 function fakeApi(info: PullRequestInfo = validPr): AutoApproveApi & { approve: ReturnType<typeof vi.fn> } {
   return {
     approve: vi.fn(async () => {}),
-    fetchCommits: vi.fn(async () => ({ commits: [signedCommit], headOid: 'abc1234', totalCount: 1 })),
+    fetchCommits: vi.fn(async () => ({
+      commits: [signedCommit],
+      headOid: 'abc1234',
+      headRepository: 'owner/repo',
+      isCrossRepository: false,
+      totalCount: 1,
+    })),
     getPullRequest: vi.fn(async () => info),
   };
 }
@@ -123,7 +130,13 @@ describe('auto-approve-pr action', () => {
   it('fails with the API error when a request fails', async () => {
     const api: AutoApproveApi = {
       approve: vi.fn(async () => {}),
-      fetchCommits: vi.fn(async () => ({ commits: [signedCommit], headOid: 'abc1234', totalCount: 1 })),
+      fetchCommits: vi.fn(async () => ({
+        commits: [signedCommit],
+        headOid: 'abc1234',
+        headRepository: 'owner/repo',
+        isCrossRepository: false,
+        totalCount: 1,
+      })),
       getPullRequest: vi.fn(async () => {
         throw new Error('Bad credentials');
       }),

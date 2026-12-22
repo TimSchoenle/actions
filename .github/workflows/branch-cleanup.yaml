@@ -1,12 +1,16 @@
 name: Cleanup Branch Caches After Deletion
 on:
   delete:
+  # Caches saved by pull_request runs live under refs/pull/<number>/merge, not under the head
+  # branch, so the delete event never reaches them.
+  pull_request:
+    types: [closed]
 
-# Keyed on the deleted ref, not `github.ref`: on a `delete` event `github.ref` is the default
-# branch, so a shared group would let a burst of deletions cancel each other's pending runs and
-# leave caches behind.
+# Keyed on the deleted ref or the pull request, not `github.ref`: on a `delete` event `github.ref`
+# is the default branch, so a shared group would let a burst of deletions cancel each other's
+# pending runs and leave caches behind.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || github.event.ref }}
   cancel-in-progress: false
 
 permissions: {}
@@ -14,14 +18,14 @@ permissions: {}
 jobs:
   cleanup-caches:
     name: Cleanup Caches
-    if: github.event.ref_type == 'branch'
+    if: github.event_name == 'delete' && github.event.ref_type == 'branch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       actions: write # to list and delete the caches of the deleted branch
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@46b06cea07f9e64621fdf066ba77ac6915163d43 # v2.22.3
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: block
           allowed-endpoints: >
@@ -30,6 +34,29 @@ jobs:
       # `branch` is left empty on purpose: the action then reads the deleted branch from the
       # `delete` payload, and refuses every other event and the default branch.
       - name: Cleanup Caches
-        uses: TimSchoenle/actions/actions/maintenance/wipe-cache@dc5b395636dc1954383f11af4062a08814e9b15a # tag=actions-maintenance-wipe-cache-v3.0.1
+        uses: TimSchoenle/actions/actions/maintenance/wipe-cache@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-maintenance-wipe-cache-v3.1.9
         with:
           token: ${{ github.token }}
+
+  cleanup-pull-request-caches:
+    name: Cleanup Pull Request Caches
+    # A fork pull request's `GITHUB_TOKEN` is read-only, so it could not delete anything; those
+    # caches are left to eviction.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write # to list and delete the caches of the pull request's merge ref
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            api.github.com:443
+
+      - name: Cleanup Caches
+        uses: TimSchoenle/actions/actions/maintenance/wipe-cache@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-maintenance-wipe-cache-v3.1.9
+        with:
+          token: ${{ github.token }}
+          branch: refs/pull/${{ github.event.number }}/merge

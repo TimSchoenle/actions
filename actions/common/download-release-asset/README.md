@@ -9,7 +9,7 @@ outside the markers.
 
 Downloads a GitHub release asset, through the REST API asset endpoint when the release download fails, and verifies it against a pinned SHA-256 or a pinned checksums file.
 
-[actions-common-download-release-asset-v1.1.1](https://github.com/TimSchoenle/actions/releases/tag/actions-common-download-release-asset-v1.1.1) · JavaScript action (node24)
+[actions-common-download-release-asset-v1.1.10](https://github.com/TimSchoenle/actions/releases/tag/actions-common-download-release-asset-v1.1.10) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 The release download URL (`github.com/<owner>/<repo>/releases/download/<tag>/<asset>`) is tried first, three
@@ -27,8 +27,8 @@ ID. A 404 is not retried that way: the asset does not exist. Both routes feed th
 # asset name is derived from the version rather than written out, so it never falls behind the tag.
 - id: release
   env:
-    JACTIONLINT_VERSION: 'v2.5.0'
-    JACTIONLINT_SHA256: '5cbf573f7d3828a6e679c35520f1bd00c512ec7bde31a281e40808ba68c8225c'
+    JACTIONLINT_VERSION: 'v2.7.2'
+    JACTIONLINT_SHA256: '05302d9fff2215874942b7c99526844d568a8d42ff5fbc6f3f83a4f6f6274aff'
   run: |
     {
       echo "tag=${JACTIONLINT_VERSION}"
@@ -37,7 +37,7 @@ ID. A 404 is not retried that way: the asset does not exist. Both routes feed th
     } >> "$GITHUB_OUTPUT"
 
 - id: download
-  uses: TimSchoenle/actions/actions/common/download-release-asset@b37134ffa35b3ce98437447e3b4c76933eb65c04 # tag=actions-common-download-release-asset-v1.1.1
+  uses: TimSchoenle/actions/actions/common/download-release-asset@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-download-release-asset-v1.1.10
   with:
     repository: jdx/jactionlint
     tag: ${{ steps.release.outputs.tag }}
@@ -54,8 +54,8 @@ ID. A 404 is not retried that way: the asset does not exist. Both routes feed th
 # pinned side by side, so an update changes both in one place.
 - id: release
   env:
-    JACTIONLINT_VERSION: 'v2.5.0'
-    JACTIONLINT_SHA256: '5cbf573f7d3828a6e679c35520f1bd00c512ec7bde31a281e40808ba68c8225c'
+    JACTIONLINT_VERSION: 'v2.7.2'
+    JACTIONLINT_SHA256: '05302d9fff2215874942b7c99526844d568a8d42ff5fbc6f3f83a4f6f6274aff'
   run: |
     version="${JACTIONLINT_VERSION#v}"
     {
@@ -66,7 +66,7 @@ ID. A 404 is not retried that way: the asset does not exist. Both routes feed th
     } >> "$GITHUB_OUTPUT"
 
 - id: download
-  uses: TimSchoenle/actions/actions/common/download-release-asset@b37134ffa35b3ce98437447e3b4c76933eb65c04 # tag=actions-common-download-release-asset-v1.1.1
+  uses: TimSchoenle/actions/actions/common/download-release-asset@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-download-release-asset-v1.1.10
   with:
     repository: jdx/jactionlint
     tag: ${{ steps.release.outputs.tag }}
@@ -134,13 +134,14 @@ works. Only public releases are supported: the anonymous release download answer
 
 ## Proxies
 
-Requests go through `@actions/http-client`, which honours `HTTPS_PROXY` and `NO_PROXY` on self-hosted runners.
+Requests honour `HTTPS_PROXY` and `NO_PROXY` (or their lower-case forms) on self-hosted runners, by the same rules
+`@actions/http-client` applied, credentials in the proxy URL included.
 
 <!-- docs:generated reference -->
 ## Reference
 
 - Changelog: [CHANGELOG.md](./CHANGELOG.md)
-- End-to-end tests: [`.github/workflows/verify-action-common-download-release-asset.yaml`](../../../.github/workflows/verify-action-common-download-release-asset.yaml)
+- End-to-end tests: [`.github/verify/common-download-release-asset.yaml`](../../../.github/verify/common-download-release-asset.yaml)
 - Called from this repository by:
   - [`actions/security/jactionlint/action.yaml`](../../../actions/security/jactionlint/action.yaml)
 <!-- /docs:generated reference -->

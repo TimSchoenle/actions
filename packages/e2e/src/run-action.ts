@@ -5,6 +5,7 @@ import path from 'node:path';
 
 import { resolveInputEnv } from './action-inputs.js';
 import { loadActionManifest } from './action-manifest.js';
+import { assertBuiltBundle } from './built-bundle.js';
 import { parseFileCommands } from './github-file-commands.js';
 import { resolveRuntime } from './runtime.js';
 import { parseWorkflowCommands, redact } from './workflow-commands.js';
@@ -53,6 +54,44 @@ const INHERITED_ENV = new Set([
   'ACTIONS_STEP_DEBUG',
 ]);
 
+/**
+ * Set by the verify workflow's end-to-end jobs to the file `api-usage-recorder.mjs` appends to.
+ *
+ * Not in {@link INHERITED_ENV}: passing it on is not enough, the recorder has to be loaded into the
+ * spawned action too, which {@link apiUsageEnv} does through `NODE_OPTIONS`.
+ */
+const API_USAGE_LOG_ENV = 'GITHUB_API_USAGE_LOG';
+
+/** Names the spawned action in each line the recorder writes for it. */
+const API_USAGE_SOURCE_ENV = 'GITHUB_API_USAGE_SOURCE';
+
+const API_USAGE_RECORDER = new URL('api-usage-recorder.mjs', import.meta.url).href;
+
+/**
+ * The variables that make a spawned node action record its GitHub requests, when this run records
+ * them; none otherwise. Only node honours `NODE_OPTIONS=--import`, and only CI runs the `dist` bundle
+ * under node with the log set, so a `source` run under bun is left alone.
+ */
+export function apiUsageEnv(
+  runtime: ActionRuntime,
+  env: Readonly<Record<string, string | undefined>> = process.env,
+  actionDirectory?: string,
+): Record<string, string> {
+  const logFile = env[API_USAGE_LOG_ENV];
+  if (!logFile || runtime !== 'node') {
+    return {};
+  }
+
+  return {
+    [API_USAGE_LOG_ENV]: logFile,
+    NODE_OPTIONS: `--import=${API_USAGE_RECORDER}`,
+    // Lets the job report tell the action's own requests from the harness's.
+    ...(actionDirectory === undefined
+      ? {}
+      : { [API_USAGE_SOURCE_ENV]: `action:${path.relative(process.cwd(), actionDirectory) || '.'}` }),
+  };
+}
+
 /** Set when the caller wants the scratch workspace left behind for inspection. */
 const KEEP_WORKSPACE_ENV = 'E2E_KEEP_WORKSPACE';
 
@@ -61,8 +100,10 @@ export interface RunActionOptions<TInput extends string> {
   actionDirectory: string;
   inputs?: ProvidedInputs<TInput>;
   /**
-   * `dist` runs the committed bundle GitHub itself would run, and is the default because it is the
-   * artifact that ships. `source` runs `src/generated/index.ts` under bun, for a fast edit loop.
+   * `dist` runs the bundle GitHub itself would run, and is the default because it is the artifact
+   * that ships. In CI that is the bundle the verify workflow built and installed, checked against
+   * `BUILT_ACTIONS_MANIFEST` before it runs. `source` runs `src/generated/index.ts` under bun, for a
+   * fast edit loop.
    */
   entry?: ActionEntry;
   expect?: ExpectedOutcome;
@@ -88,7 +129,7 @@ export interface RunActionOptions<TInput extends string> {
  *
  * The parsed views above answer "what did the action publish"; these answer "what did it write",
  * which is a different question as soon as a value is hostile. A value carrying the heredoc
- * delimiter, or a bare `key=value` line, is only visible before parsing — and `@actions/core`
+ * delimiter, or a bare `key=value` line, is only visible before parsing — and `actions-util/core`
  * refusing to write it is precisely the property worth asserting.
  */
 export type RawCommandFiles = Readonly<Record<'GITHUB_OUTPUT' | 'GITHUB_ENV' | 'GITHUB_STATE', string>>;
@@ -188,7 +229,7 @@ function inheritedEnv(): Record<string, string> {
   return inherited;
 }
 
-/** The command files the runner creates for a step, and which `@actions/core` appends to. */
+/** The command files the runner creates for a step, and which `actions-util/core` appends to. */
 const COMMAND_FILES = ['GITHUB_OUTPUT', 'GITHUB_ENV', 'GITHUB_STATE', 'GITHUB_PATH', 'GITHUB_STEP_SUMMARY'] as const;
 
 async function prepareCommandFiles(directory: string): Promise<Record<string, string>> {
@@ -197,7 +238,7 @@ async function prepareCommandFiles(directory: string): Promise<Record<string, st
   for (const variable of COMMAND_FILES) {
     const file = path.join(directory, `${variable.toLowerCase()}.txt`);
 
-    // `@actions/core` throws rather than creating the file, exactly as the runner would.
+    // `actions-util/core` throws rather than creating the file, exactly as the runner would.
     await writeFile(file, '', 'utf8');
     paths[variable] = file;
   }
@@ -290,7 +331,11 @@ export async function runAction<TInput extends string, TOutput extends string>(
   options: RunActionOptions<TInput>,
 ): Promise<ActionRunResult<TOutput>> {
   const manifest = await loadActionManifest(options.actionDirectory);
-  const { script, runtime } = entryPoint(manifest, options.entry ?? 'dist');
+  const entry = options.entry ?? 'dist';
+  const { script, runtime } = entryPoint(manifest, entry);
+  if (entry === 'dist') {
+    assertBuiltBundle(script);
+  }
   const executable = resolveRuntime(runtime, { declaredRuntime: manifest.using });
 
   const scratch = await mkdtemp(path.join(tmpdir(), 'actions-e2e-'));
@@ -319,6 +364,7 @@ export async function runAction<TInput extends string, TOutput extends string>(
       RUNNER_OS: runnerOs(),
       RUNNER_TEMP: scratch,
       ...commandFiles,
+      ...apiUsageEnv(runtime, process.env, options.actionDirectory),
       ...options.env,
       ...resolveInputEnv(manifest, options.inputs),
     };

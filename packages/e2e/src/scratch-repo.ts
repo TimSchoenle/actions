@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 
-import { errorMessage, hasStatus, parseRepository, resolveOptional } from 'actions-util';
+import { errorMessage, hasStatus, parseRepository, resolveOptional, toSafeId } from 'actions-util';
 import { createOctokit } from 'actions-util/client';
 import { readAfterWrite } from 'actions-util/read-after-write';
 
@@ -58,6 +58,16 @@ export type CheckStatus = 'queued' | 'in_progress' | 'completed';
 /** The outcomes a completed check run can report. */
 export type CheckConclusion = 'success' | 'failure' | 'neutral' | 'cancelled' | 'skipped' | 'timed_out';
 
+/** A release in the scratch repository, as a case asserts on it. */
+export interface ScratchRelease {
+  id: number;
+  draft: boolean;
+  name: string;
+  body: string;
+  /** Asset names, sorted. */
+  assets: string[];
+}
+
 /** One comment on a pull request, with the identity that distinguishes it from an identical one. */
 export interface IssueCommentRecord {
   id: number;
@@ -107,12 +117,18 @@ export function assertE2eConfigured(): void {
  *
  * `run_id` rather than `run_number`: it is unique across every workflow in the repository, whereas
  * two workflows share the run_number sequence and would generate the same branch on the same day.
+ *
+ * It starts with the run's creation time in epoch seconds. The janitor reads a ref's age from that
+ * prefix: the commit a ref points at says nothing about when the ref was made, since a case may branch
+ * from a years-old commit, so a commit-date sweep could delete a ref while its run still uses it.
  */
 function runIdentifier(): string {
+  const created = Math.floor(Date.now() / 1000);
   const runId = process.env['GITHUB_RUN_ID'];
   const attempt = process.env['GITHUB_RUN_ATTEMPT'] ?? '1';
+  const run = runId === undefined ? `local-${randomBytes(4).toString('hex')}` : `${runId}-${attempt}`;
 
-  return runId === undefined ? `local-${randomBytes(4).toString('hex')}` : `${runId}-${attempt}`;
+  return `${created}-${run}`;
 }
 
 /**
@@ -132,6 +148,17 @@ export class ScratchRepo {
   private readonly branches = new Set<string>();
   private readonly pullRequests = new Set<number>();
   private readonly issues = new Set<number>();
+  private readonly tags = new Set<string>();
+  /**
+   * The default branch and the commit it pointed at when first read, kept for the instance's life.
+   *
+   * Every `createBranch` without a commit branches from it, and reading it each time cost two of the
+   * six requests a branch fixture takes, on a token whose hourly budget the whole Verify run shares.
+   * The scratch repository's default branch does not move during a run; `commitFile` on it drops the
+   * cached commit all the same, so a case that does move it branches from where it moved to.
+   */
+  private defaultBranchName: Promise<string> | undefined;
+  private defaultHead: Promise<string | undefined> | undefined;
 
   private constructor(
     private readonly scope: string,
@@ -199,12 +226,12 @@ export class ScratchRepo {
     if (slug !== undefined && slug !== '') {
       const { data } = await octokit.rest.users.getByUsername({ username: `${slug}[bot]` });
 
-      return data.id;
+      return toSafeId(data.id);
     }
 
     const { data } = await octokit.rest.users.getAuthenticated();
 
-    return data.id;
+    return toSafeId(data.id);
   }
 
   /** Reserves a branch name for a case and schedules it for teardown. */
@@ -251,6 +278,127 @@ export class ScratchRepo {
     return name;
   }
 
+  /**
+   * Reserves a tag name for a case and schedules the tag, and every release on it, for teardown.
+   *
+   * Named under the same `test/<scope>/<run>/` namespace as {@link branch}, so the janitor sweeps a
+   * tag a cancelled run left behind.
+   */
+  tag(caseName: string): string {
+    const name = `${REF_PREFIX}/${this.scope}/${this.runId}/${caseName}`;
+
+    this.tags.add(name);
+
+    return name;
+  }
+
+  /**
+   * The commit a lightweight tag points at, or `undefined` when it does not exist.
+   *
+   * A read right after the tag was written can 404 or lag behind, as {@link headOf} describes. Pass
+   * the commit the caller is waiting for and the read polls until it converges; once the budget is
+   * spent it returns whatever it last saw, so the case's own assertion reports the mismatch. Without
+   * `expected` it reads once, which is what an assertion of absence wants.
+   *
+   * @param expected commit this tag is expected to converge on, when the caller knows it.
+   */
+  async tagSha(tag: string, expected?: string): Promise<string | undefined> {
+    const read = async (): Promise<string | undefined> => {
+      const response = await resolveOptional(
+        this.octokit.rest.git.getRef({ owner: this.owner, repo: this.repo, ref: `tags/${tag}` }),
+      );
+
+      return response?.data.object.sha;
+    };
+
+    let sha = await read();
+    for (const delayMs of CONVERGENCE_DELAYS_MS) {
+      if (expected === undefined || sha === expected) {
+        return sha;
+      }
+
+      await sleep(delayMs);
+      sha = await read();
+    }
+
+    return sha;
+  }
+
+  /**
+   * Creates a lightweight tag through the raw API, for a fixture, and waits until a read sees it, as
+   * {@link createBranch} does for a branch.
+   */
+  async createTag(tag: string, sha: string): Promise<void> {
+    await this.octokit.rest.git.createRef({ owner: this.owner, repo: this.repo, ref: `refs/tags/${tag}`, sha });
+    await this.tagSha(tag, sha);
+  }
+
+  /**
+   * Deletes a tag through the raw API and confirms it is gone; a tag that is already gone is not an
+   * error. The same converging delete as a branch's, see {@link deleteRef}.
+   */
+  async deleteTag(tag: string): Promise<void> {
+    const failure = await this.deleteRef('tags', tag);
+
+    if (failure !== undefined) {
+      throw new Error(`Failed to delete ${failure}`);
+    }
+  }
+
+  /** Every release on `tag`, drafts included, with the names of its assets. */
+  async releasesForTag(tag: string): Promise<ScratchRelease[]> {
+    const releases = await this.octokit.paginate('GET /repos/{owner}/{repo}/releases', {
+      owner: this.owner,
+      per_page: MAX_PAGE_SIZE,
+      repo: this.repo,
+    });
+
+    return releases
+      .filter((release) => release.tag_name === tag)
+      .map((release) => ({
+        id: release.id,
+        draft: release.draft,
+        name: release.name ?? '',
+        body: release.body ?? '',
+        assets: release.assets.map((asset) => asset.name).sort(),
+      }));
+  }
+
+  /** Creates a draft release through the raw API, for a fixture that stands in for an interrupted run. */
+  async createDraftRelease(tag: string, name: string): Promise<number> {
+    const { data } = await this.octokit.request('POST /repos/{owner}/{repo}/releases', {
+      draft: true,
+      name,
+      owner: this.owner,
+      repo: this.repo,
+      tag_name: tag,
+    });
+
+    return data.id;
+  }
+
+  /** The files a commit adds, modifies or removes relative to `base`, as `<status> <path>` lines. */
+  async changedFiles(base: string, head: string): Promise<string[]> {
+    const { data } = await this.octokit.request('GET /repos/{owner}/{repo}/compare/{basehead}', {
+      basehead: `${base}...${head}`,
+      owner: this.owner,
+      repo: this.repo,
+    });
+
+    return (data.files ?? []).map((file) => `${file.status} ${file.filename}`).sort();
+  }
+
+  /** The tree and parents of a commit. */
+  async commit(sha: string): Promise<{ tree: string; parents: string[] }> {
+    const { data } = await this.octokit.request('GET /repos/{owner}/{repo}/git/commits/{commit_sha}', {
+      commit_sha: sha,
+      owner: this.owner,
+      repo: this.repo,
+    });
+
+    return { tree: data.tree.sha, parents: data.parents.map((parent) => parent.sha) };
+  }
+
   /** Schedules a pull request the action under test opened, so teardown closes it. */
   trackPullRequest(number: number): void {
     this.pullRequests.add(number);
@@ -263,9 +411,35 @@ export class ScratchRepo {
 
   /** The repository's default branch, which is what most actions resolve a base against. */
   async defaultBranch(): Promise<string> {
-    const { data } = await this.octokit.rest.repos.get({ owner: this.owner, repo: this.repo });
+    this.defaultBranchName ??= this.octokit.rest.repos
+      .get({ owner: this.owner, repo: this.repo })
+      .then(({ data }) => data.default_branch);
 
-    return data.default_branch;
+    try {
+      return await this.defaultBranchName;
+    } catch (error) {
+      // A failed read is not worth remembering: the next call asks again.
+      this.defaultBranchName = undefined;
+      throw error;
+    }
+  }
+
+  /** The commit the default branch points at, read once; see {@link defaultHead}. */
+  private async defaultBranchHead(): Promise<string | undefined> {
+    this.defaultHead ??= this.defaultBranch().then(async (branch) => this.refSha(branch));
+
+    try {
+      const head = await this.defaultHead;
+
+      if (head === undefined) {
+        this.defaultHead = undefined;
+      }
+
+      return head;
+    } catch (error) {
+      this.defaultHead = undefined;
+      throw error;
+    }
   }
 
   /**
@@ -325,7 +499,7 @@ export class ScratchRepo {
    * the very code it is asserting on cannot distinguish a correct result from two matching bugs.
    */
   async createBranch(branch: string, sha?: string): Promise<string> {
-    const head = sha ?? (await this.refSha(await this.defaultBranch()));
+    const head = sha ?? (await this.defaultBranchHead());
 
     if (head === undefined) {
       throw new E2eConfigurationError(`${this.repository} has no default branch to branch from.`);
@@ -400,6 +574,10 @@ export class ScratchRepo {
 
     if (sha === undefined) {
       throw new E2eConfigurationError(`GitHub returned no commit SHA for ${filePath} on ${branch}.`);
+    }
+
+    if (this.defaultBranchName !== undefined && branch === (await this.defaultBranch())) {
+      this.defaultHead = undefined;
     }
 
     await this.headOf(branch, sha);
@@ -595,7 +773,11 @@ export class ScratchRepo {
       per_page: MAX_PAGE_SIZE,
     });
 
-    return data.map((comment) => ({ id: comment.id, body: comment.body ?? '', author: comment.user?.login ?? '' }));
+    return data.map((comment) => ({
+      id: toSafeId(comment.id),
+      body: comment.body ?? '',
+      author: comment.user?.login ?? '',
+    }));
   }
 
   /**
@@ -612,7 +794,7 @@ export class ScratchRepo {
       body,
     });
 
-    return data.id;
+    return toSafeId(data.id);
   }
 
   /** Deletes a comment, for the case where an action has to cope with the one it wrote being gone. */
@@ -636,7 +818,7 @@ export class ScratchRepo {
       ...(conclusion === undefined ? {} : { conclusion }),
     });
 
-    return data.id;
+    return toSafeId(data.id);
   }
 
   /** Closes every tracked pull request, describing the ones that would not close. */
@@ -686,17 +868,61 @@ export class ScratchRepo {
     return failures;
   }
 
-  /** Deletes every reserved branch, tolerating the ones that were never created. */
   /**
-   * Deletes one branch, and confirms it is gone rather than trusting the response.
+   * Deletes every release on a reserved tag, then the tag itself, tolerating what was never created.
+   *
+   * Releases first: deleting a tag leaves its release behind as a draft-like orphan, while deleting a
+   * release leaves the tag, which the second loop then removes.
+   */
+  private async deleteTags(): Promise<string[]> {
+    const failures: string[] = [];
+
+    for (const tag of this.tags) {
+      try {
+        for (const release of await this.releasesForTag(tag)) {
+          await resolveOptional(
+            this.octokit.request('DELETE /repos/{owner}/{repo}/releases/{release_id}', {
+              owner: this.owner,
+              release_id: release.id,
+              repo: this.repo,
+            }),
+          );
+        }
+        const failure = await this.deleteRef('tags', tag, 'deleted');
+        if (failure !== undefined) {
+          failures.push(failure);
+        }
+      } catch (error) {
+        failures.push(`tag ${tag}: ${errorMessage(error)}`);
+      }
+    }
+
+    return failures;
+  }
+
+  /** Deletes every reserved branch, tolerating the ones that were never created. */
+  /** Deletes one branch, and confirms it is gone; see {@link deleteRef}. */
+  private deleteBranch(branch: string, until: 'deleted' | 'unreadable' = 'unreadable'): Promise<string | undefined> {
+    return this.deleteRef('heads', branch, until);
+  }
+
+  /**
+   * Deletes one branch or tag, and confirms it is gone rather than trusting the response.
    *
    * "Already deleted" cannot be taken at face value here. A ref written moments earlier is not yet
    * visible to every replica, so a delete issued straight after a case finishes can be answered
-   * "Reference does not exist" for a branch that then materialises seconds later — and a teardown
+   * "Reference does not exist" for a ref that then materialises seconds later — and a teardown
    * that reported success is the reason the scratch repository collects orphans. The delete is
    * therefore re-attempted for as long as a *read* can still see the ref.
+   *
+   * @returns `undefined` once the ref is gone, otherwise what went wrong, naming the ref
    */
-  private async deleteBranch(branch: string): Promise<string | undefined> {
+  private async deleteRef(
+    kind: 'heads' | 'tags',
+    name: string,
+    until: 'deleted' | 'unreadable' = 'unreadable',
+  ): Promise<string | undefined> {
+    const label = `${kind === 'heads' ? 'branch' : 'tag'} ${name}`;
     let lastError: unknown;
 
     for (const delayMs of [0, ...CONVERGENCE_DELAYS_MS]) {
@@ -704,34 +930,58 @@ export class ScratchRepo {
         await sleep(delayMs);
       }
 
-      try {
-        await resolveOptional(
-          this.octokit.rest.git.deleteRef({ owner: this.owner, repo: this.repo, ref: `heads/${branch}` }),
-        );
-        lastError = undefined;
-      } catch (error) {
-        lastError = error;
+      const attempt = await this.attemptDelete(kind, name);
+      if (attempt.failure !== undefined) {
+        return `${label}: ${attempt.failure}`;
+      }
+      lastError = attempt.alreadyDeleted;
 
-        if (!isAlreadyDeleted(error)) {
-          return `branch ${branch}: ${errorMessage(error)}`;
-        }
+      // A delete GitHub carried out removed the ref; only "not found" and "already deleted" are
+      // answers a lagging replica can give for a ref that still exists. Teardown needs nothing more,
+      // and skipping the confirming read saves one request per ref on the shared hourly budget. A
+      // mid-case delete still waits until no read sees the ref, since the action under test reads next.
+      if (attempt.removed && until === 'deleted') {
+        return undefined;
       }
 
       // The single-ref read, not the listing: the listing keeps reporting a ref for minutes after it
       // is gone, and polling that would turn every successful teardown into a timeout.
-      if ((await this.refSha(branch)) === undefined) {
+      if ((await (kind === 'heads' ? this.refSha(name) : this.tagSha(name))) === undefined) {
         return undefined;
       }
     }
 
-    return `branch ${branch}: still present after teardown${lastError === undefined ? '' : ` (${errorMessage(lastError)})`}`;
+    return `${label}: still present after teardown${lastError === undefined ? '' : ` (${errorMessage(lastError)})`}`;
+  }
+
+  /**
+   * Issues one delete. `removed` means GitHub carried it out; `alreadyDeleted` holds an "already
+   * deleted" error, which a lagging replica can give for a ref that still exists;
+   * `failure` is any other error, which ends the teardown of this ref.
+   */
+  private async attemptDelete(
+    kind: 'heads' | 'tags',
+    name: string,
+  ): Promise<{ removed: boolean; alreadyDeleted?: unknown; failure?: string }> {
+    try {
+      const deleted = await resolveOptional(
+        this.octokit.rest.git.deleteRef({ owner: this.owner, repo: this.repo, ref: `${kind}/${name}` }),
+      );
+
+      // A 404 resolves to `undefined`: no error to report, but the ref still needs a confirming read.
+      return { removed: deleted !== undefined };
+    } catch (error) {
+      return isAlreadyDeleted(error)
+        ? { removed: false, alreadyDeleted: error }
+        : { removed: false, failure: errorMessage(error) };
+    }
   }
 
   private async deleteBranches(): Promise<string[]> {
     const failures: string[] = [];
 
     for (const branch of this.branches) {
-      const failure = await this.deleteBranch(branch);
+      const failure = await this.deleteBranch(branch, 'deleted');
 
       if (failure !== undefined) {
         failures.push(failure);
@@ -752,11 +1002,13 @@ export class ScratchRepo {
     const failures = [
       ...(await this.closePullRequests()),
       ...(await this.closeIssues()),
+      ...(await this.deleteTags()),
       ...(await this.deleteBranches()),
     ];
 
     this.pullRequests.clear();
     this.issues.clear();
+    this.tags.clear();
     this.branches.clear();
 
     if (failures.length > 0) {

@@ -1,4 +1,4 @@
-import * as core from '@actions/core';
+import * as core from 'actions-util/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { run } from './action.js';
@@ -6,11 +6,11 @@ import { run } from './action.js';
 import type { PullRequestApi } from './close.js';
 
 /**
- * Only the reporting side of `@actions/core` is mocked. Input reading stays real so that the tests
+ * Only the reporting side of `actions-util/core` is mocked. Input reading stays real so that the tests
  * exercise the actual `getInput` semantics — including the trimming and the `required` check — instead
  * of a hand-written stand-in.
  */
-vi.mock('@actions/core', async (importOriginal) => ({
+vi.mock('actions-util/core', async (importOriginal) => ({
   ...(await importOriginal<typeof core>()),
   info: vi.fn(),
   setFailed: vi.fn(),
@@ -38,8 +38,8 @@ function fakeApi(existingPullRequests: number[] = [42]): PullRequestApi {
   return {
     closePullRequest: vi.fn(async () => undefined),
     commentOnPullRequest: vi.fn(async () => undefined),
-    pullRequestExists: vi.fn(async (_repository, pullRequestNumber: number) =>
-      existingPullRequests.includes(pullRequestNumber),
+    pullRequestState: vi.fn(async (_repository, pullRequestNumber: number) =>
+      existingPullRequests.includes(pullRequestNumber) ? ('open' as const) : undefined,
     ),
   };
 }
@@ -132,7 +132,7 @@ describe('close-pull-request action', () => {
   it('fails the step on a probe error that is not a missing pull request', async () => {
     const api: PullRequestApi = {
       ...fakeApi(),
-      pullRequestExists: vi.fn(async () => {
+      pullRequestState: vi.fn(async () => {
         throw new Error('Bad credentials');
       }),
     };
@@ -152,7 +152,7 @@ describe('close-pull-request action', () => {
     expect(core.setFailed).toHaveBeenCalledWith(
       `Invalid pull_request_id '${pull_request_id}'. Expected a positive integer.`,
     );
-    expect(api.pullRequestExists).not.toHaveBeenCalled();
+    expect(api.pullRequestState).not.toHaveBeenCalled();
     expect(core.setOutput).not.toHaveBeenCalled();
   });
 

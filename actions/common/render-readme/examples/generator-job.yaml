@@ -9,9 +9,9 @@ jobs:
       has_changes: ${{ steps.readme.outputs.has_changes }}
       artifact_name: ${{ steps.readme.outputs.artifact_name }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
       - id: readme
-        uses: TimSchoenle/actions/actions/common/render-readme@be7a69175612d9de514acc14bf55dda8e7ad2e57 # tag=actions-common-render-readme-v1.1.0
+        uses: TimSchoenle/actions/actions/common/render-readme@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-common-render-readme-v1.1.10

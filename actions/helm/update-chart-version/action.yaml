@@ -17,7 +17,7 @@ inputs:
     required: false
     default: ''
   chart-path:
-    description: 'Path of the chart inside the repo (e.g. charts/my-app)'
+    description: 'Path of the chart inside the repo (e.g. charts/my-app). Letters, digits, ".", "_", "-" and "/" only.'
     required: true
   images:
     description: 'JSON object mapping a dot-notation key in values.yaml to that image''s own variables,
@@ -78,6 +78,11 @@ inputs:
     default: 'false'
 
 outputs:
+  changed:
+    description: 'true when an image or the app version moved and a pull request was opened or updated. false when
+      everything was already at its target: nothing is written, the chart version is kept, no pull request is opened,
+      and pr-url and pr_number are empty.'
+    value: ${{ steps.apply.outputs.changed }}
   pr-url:
     description: 'The URL of the created Pull Request'
     value: ${{ steps.create-pr.outputs.pr_url }}
@@ -113,27 +118,31 @@ runs:
       run: |
         set -euo pipefail
 
+        # Every input is checked before anything is written: a line break in a value written to
+        # GITHUB_OUTPUT would start a second output, and owner and repo choose where the token is minted.
         if ! [[ "$HELM_REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
           echo "::error::helm-repo must be owner/repo, got '$HELM_REPO'"
           exit 1
         fi
-
-        # Extract chart name from path (basename)
-        CHART_NAME=$(basename "$CHART_PATH")
-        {
-          echo "chart-name=$CHART_NAME"
-          echo "owner=${HELM_REPO%%/*}"
-          echo "repo=${HELM_REPO#*/}"
-        } >> "$GITHUB_OUTPUT"
-
+        if ! [[ "$CHART_PATH" =~ ^[A-Za-z0-9._/-]+$ ]]; then
+          echo "::error::chart-path may hold only letters, digits, '.', '_', '-' and '/'"
+          exit 1
+        fi
         case "$PULL_CONTRACTS" in
           true | false) ;;
           *) echo "::error::pull-contracts must be true or false, got '$PULL_CONTRACTS'"; exit 1 ;;
         esac
 
+        CHART_NAME=$(basename "$CHART_PATH")
+        {
+          echo "owner=${HELM_REPO%%/*}"
+          echo "repo=${HELM_REPO#*/}"
+          echo "chart-name=$CHART_NAME"
+        } >> "$GITHUB_OUTPUT"
+
     - name: Generate Bot Token
       id: generate_token
-      uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+      uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
       with:
         client-id: ${{ inputs.app-id }}
         private-key: ${{ inputs.private-key }}
@@ -145,25 +154,24 @@ runs:
 
     - name: Resolve Base Branch
       id: resolve-base-branch
-      uses: TimSchoenle/actions/actions/helper/resolve-base-branch@dc5b395636dc1954383f11af4062a08814e9b15a # tag=actions-helper-resolve-base-branch-v2.0.1
+      uses: TimSchoenle/actions/actions/helper/resolve-base-branch@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-helper-resolve-base-branch-v2.0.14
       with:
         repository: ${{ inputs.helm-repo }}
         token: ${{ steps.generate_token.outputs.token }}
         branch_name: ${{ inputs.base_branch }}
 
     - name: Checkout Helm Charts
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         repository: ${{ inputs.helm-repo }}
         token: ${{ steps.generate_token.outputs.token }}
         ref: ${{ steps.resolve-base-branch.outputs.base_branch }}
-        fetch-depth: 0
         persist-credentials: false
 
     # One step for the whole file update: a composite cannot loop, so N images cannot be N steps.
     - name: Apply Chart Updates
       id: apply
-      uses: TimSchoenle/actions/actions/helm/apply-chart-updates@dc5b395636dc1954383f11af4062a08814e9b15a # tag=actions-helm-apply-chart-updates-v2.0.1
+      uses: TimSchoenle/actions/actions/helm/apply-chart-updates@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-helm-apply-chart-updates-v2.0.14
       with:
         chart-path: ${{ inputs.chart-path }}
         images: ${{ inputs.images }}
@@ -181,8 +189,8 @@ runs:
     # the new appVersion. The version comes from the charts repository's own terrace.yaml, so the CLI
     # that writes the contract is the one that repository's gates check it with.
     - name: Install terrace-contract
-      if: inputs.pull-contracts == 'true'
-      uses: TimSchoenle/actions/actions/terrace/setup@927daf80ad493b627b7384abf496d83abbac5f43 # tag=actions-terrace-setup-v3.1.0
+      if: steps.apply.outputs.changed == 'true' && inputs.pull-contracts == 'true'
+      uses: TimSchoenle/actions/actions/terrace/setup@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-terrace-setup-v4.1.2
       with:
         oras: 'true'
 
@@ -190,7 +198,7 @@ runs:
     # terrace.yaml, so the chart pulled is always the one chart-path names.
     - name: Pull Configuration Contracts
       id: contracts
-      if: inputs.pull-contracts == 'true'
+      if: steps.apply.outputs.changed == 'true' && inputs.pull-contracts == 'true'
       shell: bash
       env:
         CHART_PATH: ${{ inputs.chart-path }}
@@ -205,9 +213,12 @@ runs:
         # committed whole; nothing else in this checkout has been written.
         echo "files=${FILES} ${chart_path}" >> "$GITHUB_OUTPUT"
 
+    # A re-run with everything already at its target writes nothing and keeps the chart version, so
+    # there is nothing to propose.
     - name: Create Pull Request
       id: create-pr
-      uses: TimSchoenle/actions/actions/common/create-pull-request@81e4009704e0963651bbd8275e31244c1d1e220d # tag=actions-common-create-pull-request-v1.0.28
+      if: steps.apply.outputs.changed == 'true'
+      uses: TimSchoenle/actions/actions/common/create-pull-request@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-common-create-pull-request-v1.0.41
       with:
         app-id: ${{ inputs.app-id }}
         private-key: ${{ inputs.private-key }}

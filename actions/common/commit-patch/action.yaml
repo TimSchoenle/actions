@@ -31,13 +31,17 @@ inputs:
     required: false
     default: ${{ github.repository }}
   branch:
-    description: 'Branch to commit to.'
+    description: 'Branch to commit to, as a branch name: a value starting with refs/, or one git would refuse, fails the step. Empty uses the branch of the triggering event, github.head_ref || github.ref_name. With run_id set it must be given, since in a workflow_run job the event branch is the default branch.'
     required: false
-    default: ${{ github.head_ref || github.ref_name }}
+    default: ''
   expected_head_sha:
-    description: 'The commit the branch must still point at, and the one the checkout must be at. A patch made from any other commit is skipped with a notice.'
+    description: 'The commit the branch must still point at, and the one the checkout must be at. A patch made from any other commit is skipped with a notice. Empty uses the head of the triggering event, github.event.pull_request.head.sha || github.sha. With run_id set it must be given, since in a workflow_run job the event head is the tip of the default branch.'
     required: false
-    default: ${{ github.event.pull_request.head.sha || github.sha }}
+    default: ''
+  directory:
+    description: 'Directory that already holds the artifact, such as the directory output of find-patch. Set, nothing is downloaded: the patch there is validated and committed exactly as a fresh download would be. It must be an absolute path below the runner temporary directory and outside the checkout. Empty downloads the artifact.'
+    required: false
+    default: ''
   max_patch_bytes:
     description: 'Largest patch accepted, in bytes. Keep it equal to max_patch_bytes on create-patch.'
     required: false
@@ -54,14 +58,15 @@ outputs:
     description: 'URL of the created commit, when one was created.'
     value: ${{ steps.commit.outputs.commit_url }}
   outcome:
-    description: 'committed; no_changes when the patch is empty; branch_moved when the patch or the branch no longer matches expected_head_sha.'
+    description: 'committed; no_changes when the patch is empty; branch_moved when the patch or the branch no longer matches expected_head_sha, or the branch was deleted.'
     value: ${{ steps.commit.outputs.outcome }}
 
 runs:
   using: 'composite'
   steps:
     # Validates every input before anything is downloaded, and creates a fresh directory under
-    # RUNNER_TEMP, outside the checkout, for the artifact to land in.
+    # RUNNER_TEMP, outside the checkout, for the artifact to land in. Given a directory that already
+    # holds the artifact, it checks that directory instead and no download step runs.
     - name: Prepare
       id: prepare
       shell: bash
@@ -75,30 +80,79 @@ runs:
         INPUT_REPOSITORY: ${{ inputs.repository }}
         INPUT_BRANCH: ${{ inputs.branch }}
         INPUT_EXPECTED_HEAD_SHA: ${{ inputs.expected_head_sha }}
+        INPUT_EVENT_BRANCH: ${{ github.head_ref || github.ref_name }}
+        INPUT_EVENT_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         INPUT_MAX_PATCH_BYTES: ${{ inputs.max_patch_bytes }}
         INPUT_RUN_ID: ${{ inputs.run_id }}
+        INPUT_SOURCE_DIRECTORY: ${{ inputs.directory }}
       run: node "$GITHUB_ACTION_PATH/helper/dist/index.js"
 
-    # By name. download-artifact extracts a single named artifact straight into the path. Prepare has
-    # already checked that run_id is empty or a run ID, so exactly one of the two steps runs.
+    # By name; download-artifact extracts a single named artifact straight into the path. Nothing is
+    # downloaded when directory is set. With run_id empty, the github-token input stays empty and
+    # download-artifact reads this run's artifacts through the runtime token. With run_id set, it reads
+    # another run of this repository through the REST API with the job token, which needs actions:
+    # read; a workflow_run job uses that to commit what the pull_request run produced.
+    #
+    # The artifact service does not list an artifact the moment upload-artifact finalizes it: a
+    # download a second later can fail with "Artifact not found". The download is therefore tried up
+    # to three times, 5 s and then 15 s apart, and only the last attempt fails the step. Between
+    # attempts the directory is emptied, so a download that broke off midway leaves nothing behind.
     - name: Download Patch
-      if: inputs.run_id == ''
+      id: download_1
+      if: inputs.directory == ''
+      continue-on-error: true
       uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
         name: ${{ inputs.artifact_name }}
         path: ${{ steps.prepare.outputs.directory }}
-
-    # From another run of this repository, which goes through the REST API with the job token and so
-    # needs actions: read. A workflow_run job uses it to commit what the pull_request run produced.
-    - name: Download Patch From Run
-      if: inputs.run_id != ''
-      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-      with:
-        name: ${{ inputs.artifact_name }}
-        path: ${{ steps.prepare.outputs.directory }}
-        github-token: ${{ github.token }}
+        github-token: ${{ inputs.run_id != '' && github.token || '' }}
         repository: ${{ github.repository }}
-        run-id: ${{ inputs.run_id }}
+        run-id: ${{ inputs.run_id || github.run_id }}
+
+    - name: Wait Before Retrying Download
+      if: steps.download_1.outcome == 'failure'
+      shell: bash
+      env:
+        DIRECTORY: ${{ steps.prepare.outputs.directory }}
+        DELAY_SECONDS: '5'
+      run: |
+        find "$DIRECTORY" -mindepth 1 -delete
+        echo "::notice::Download attempt 1 of 3 failed; retrying in ${DELAY_SECONDS} s."
+        sleep "$DELAY_SECONDS"
+
+    - name: Retry Download Patch
+      id: download_2
+      if: steps.download_1.outcome == 'failure'
+      continue-on-error: true
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: ${{ inputs.artifact_name }}
+        path: ${{ steps.prepare.outputs.directory }}
+        github-token: ${{ inputs.run_id != '' && github.token || '' }}
+        repository: ${{ github.repository }}
+        run-id: ${{ inputs.run_id || github.run_id }}
+
+    - name: Wait Before Last Download Attempt
+      if: steps.download_2.outcome == 'failure'
+      shell: bash
+      env:
+        DIRECTORY: ${{ steps.prepare.outputs.directory }}
+        DELAY_SECONDS: '15'
+      run: |
+        find "$DIRECTORY" -mindepth 1 -delete
+        echo "::notice::Download attempt 2 of 3 failed; retrying in ${DELAY_SECONDS} s."
+        sleep "$DELAY_SECONDS"
+
+    - name: Last Download Attempt
+      id: download_3
+      if: steps.download_2.outcome == 'failure'
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: ${{ inputs.artifact_name }}
+        path: ${{ steps.prepare.outputs.directory }}
+        github-token: ${{ inputs.run_id != '' && github.token || '' }}
+        repository: ${{ github.repository }}
+        run-id: ${{ inputs.run_id || github.run_id }}
 
     - name: Validate And Commit
       id: commit
@@ -115,6 +169,8 @@ runs:
         INPUT_REPOSITORY: ${{ inputs.repository }}
         INPUT_BRANCH: ${{ inputs.branch }}
         INPUT_EXPECTED_HEAD_SHA: ${{ inputs.expected_head_sha }}
+        INPUT_EVENT_BRANCH: ${{ github.head_ref || github.ref_name }}
+        INPUT_EVENT_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         INPUT_MAX_PATCH_BYTES: ${{ inputs.max_patch_bytes }}
         INPUT_RUN_ID: ${{ inputs.run_id }}
       run: node "$GITHUB_ACTION_PATH/helper/dist/index.js"

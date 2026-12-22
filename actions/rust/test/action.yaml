@@ -7,9 +7,9 @@ inputs:
     required: false
     default: ${{ github.repository }}
   branch:
-    description: 'Target branch to checkout. Defaults to the current branch.'
+    description: 'Branch, tag or SHA to check out. Empty checks out the commit of the triggering event: the merge commit on pull_request, the pushed commit on push.'
     required: false
-    default: ${{ github.head_ref || github.ref_name }}
+    default: ''
   source_directory:
     description: 'Directory containing the Rust project'
     required: false
@@ -23,18 +23,22 @@ runs:
   using: 'composite'
   steps:
     - name: Checkout
-      uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         repository: ${{ inputs.repository }}
         persist-credentials: false
-        fetch-depth: 0
         ref: ${{ inputs.branch }}
 
     - name: Install stable toolchain
-      uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1.17.0
+      uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
+      with:
+        # A cache saved from a pull request is scoped to its ref, so no default-branch run can restore it,
+        # yet it counts against the 10 GB quota and evicts the default branch's entries. A schedule always
+        # runs on the default branch, and its payload carries no repository to compare against.
+        cache-save-if: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) || github.event_name == 'schedule' }}
 
     - name: Install nextest
-      uses: taiki-e/install-action@c509219cf42fba86913069efd0ade2458c59337b # v2.90.1
+      uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
       with:
         tool: nextest
 

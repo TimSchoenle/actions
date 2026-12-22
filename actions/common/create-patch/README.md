@@ -7,9 +7,9 @@ outside the markers.
 <!-- docs:generated header -->
 # Common Create Patch
 
-Uploads the working-tree changes as a binary git patch against HEAD, for common/commit-patch to commit from a job that runs no repository code.
+Uploads the working-tree changes as a binary git patch against HEAD, for common/commit-patch to commit from a job that runs no repository code. Can also upload an empty patch for a given commit without a checkout.
 
-[actions-common-create-patch-v1.1.2](https://github.com/TimSchoenle/actions/releases/tag/actions-common-create-patch-v1.1.2) · Composite action
+[actions-common-create-patch-v2.1.6](https://github.com/TimSchoenle/actions/releases/tag/actions-common-create-patch-v2.1.6) · Composite action
 <!-- /docs:generated header -->
 
 Records what a formatter or generator changed in the checkout as a binary `git` patch against `HEAD`, and uploads it
@@ -45,7 +45,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - run: bun install --frozen-lockfile && bun run format
       - id: patch
-        uses: TimSchoenle/actions/actions/common/create-patch@b37134ffa35b3ce98437447e3b4c76933eb65c04 # tag=actions-common-create-patch-v1.1.2
+        uses: TimSchoenle/actions/actions/common/create-patch@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-create-patch-v2.1.6
         with:
           artifact_name: format-patch
 
@@ -58,11 +58,12 @@ jobs:
 <!-- docs:generated inputs -->
 ## Inputs
 
-| Input             | Required | Default    | Description                                                                                                                                                                     |
-| ----------------- | -------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `artifact_name`   | yes      |            | Name of the uploaded artifact, which commit-patch downloads by the same name. 1 to 100 characters of letters, digits, ., _ and -.                                               |
-| `paths`           | no       | `.`        | Space- or newline-separated paths or globs scoping the patch, as commit-changes file_pattern takes them. A glob is matched across directories. Empty or . takes the whole tree. |
-| `max_patch_bytes` | no       | `10485760` | Largest patch, in bytes. A larger one fails the step. Keep it equal to max_patch_bytes on commit-patch.                                                                         |
+| Input             | Required | Default    | Description                                                                                                                                                                                                                                                  |
+| ----------------- | -------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `artifact_name`   | yes      |            | Name of the uploaded artifact, which commit-patch downloads by the same name. 1 to 100 characters of letters, digits, ., _ and -.                                                                                                                            |
+| `paths`           | no       | `.`        | Space- or newline-separated paths or globs scoping the patch, as commit-changes file_pattern takes them. A glob is matched across directories. Empty or . takes the whole tree.                                                                              |
+| `empty_base_sha`  | no       |            | Full commit SHA to upload an empty patch for, without diffing a checkout. For a job that only has to tell commit-patch or find-patch "nothing to commit for this head": no checkout is needed, and paths is not read. Empty diffs the checkout against HEAD. |
+| `max_patch_bytes` | no       | `10485760` | Largest patch, in bytes. A larger one fails the step. Keep it equal to max_patch_bytes on commit-patch.                                                                                                                                                      |
 <!-- /docs:generated inputs -->
 
 ### paths
@@ -74,11 +75,11 @@ jobs:
 <!-- docs:generated outputs -->
 ## Outputs
 
-| Output          | Description                                                                |
-| --------------- | -------------------------------------------------------------------------- |
-| `has_changes`   | true when the patch is non-empty, false when the scoped tree matches HEAD. |
-| `artifact_name` | Name of the uploaded artifact.                                             |
-| `base_sha`      | The commit the patch was computed against: HEAD of the checkout.           |
+| Output          | Description                                                                         |
+| --------------- | ----------------------------------------------------------------------------------- |
+| `has_changes`   | true when the patch is non-empty, false when the scoped tree matches HEAD.          |
+| `artifact_name` | Name of the uploaded artifact.                                                      |
+| `base_sha`      | The commit the patch was computed against: HEAD of the checkout, or empty_base_sha. |
 <!-- /docs:generated outputs -->
 
 <!-- docs:generated permissions -->
@@ -120,16 +121,17 @@ A job that runs `step-security/harden-runner` with `egress-policy: block` has to
 ## Reference
 
 - Changelog: [CHANGELOG.md](./CHANGELOG.md)
-- End-to-end tests: [`.github/workflows/verify-action-common-create-patch.yaml`](../../../.github/workflows/verify-action-common-create-patch.yaml)
+- End-to-end tests: [`.github/verify/common-create-patch.yaml`](../../../.github/verify/common-create-patch.yaml)
 
 <details>
-<summary>Called from 9 files in this repository</summary>
+<summary>Called from 10 files in this repository</summary>
 
+- [`.github/verify/common-commit-patch.yaml`](../../../.github/verify/common-commit-patch.yaml)
+- [`.github/verify/common-find-patch.yaml`](../../../.github/verify/common-find-patch.yaml)
+- [`.github/verify/common-generated-files-verdict.yaml`](../../../.github/verify/common-generated-files-verdict.yaml)
 - [`.github/workflows/auto-format.yml`](../../../.github/workflows/auto-format.yml)
+- [`.github/workflows/release.yml`](../../../.github/workflows/release.yml)
 - [`.github/workflows/update-files.yml`](../../../.github/workflows/update-files.yml)
-- [`.github/workflows/verify-action-common-commit-patch.yaml`](../../../.github/workflows/verify-action-common-commit-patch.yaml)
-- [`.github/workflows/verify-action-common-find-patch.yaml`](../../../.github/workflows/verify-action-common-find-patch.yaml)
-- [`.github/workflows/verify-action-common-generated-files-verdict.yaml`](../../../.github/workflows/verify-action-common-generated-files-verdict.yaml)
 - [`actions/common/generated-files-verdict/action.yaml`](../../../actions/common/generated-files-verdict/action.yaml)
 - [`actions/common/render-readme/action.yaml`](../../../actions/common/render-readme/action.yaml)
 - [`actions/java-gradle/auto-spotless/action.yaml`](../../../actions/java-gradle/auto-spotless/action.yaml)

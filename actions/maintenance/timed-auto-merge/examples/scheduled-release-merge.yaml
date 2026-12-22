@@ -25,7 +25,7 @@ jobs:
       # A second App: the one release-please or Renovate runs as cannot approve its own pull requests.
       - name: Generate Bot Token
         id: token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ secrets.AUTO_MERGE_APP_CLIENT_ID }}
           private-key: ${{ secrets.AUTO_MERGE_PRIVATE_KEY }}
@@ -33,11 +33,12 @@ jobs:
           permission-pull-requests: write
 
       - name: Approve and Auto-merge
-        uses: TimSchoenle/actions/actions/maintenance/timed-auto-merge@b37134ffa35b3ce98437447e3b4c76933eb65c04 # tag=actions-maintenance-timed-auto-merge-v2.0.3
+        uses: TimSchoenle/actions/actions/maintenance/timed-auto-merge@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-maintenance-timed-auto-merge-v3.1.8
         with:
           token: ${{ steps.token.outputs.token }}
           # Database ID of the bot account that opens the release pull requests.
           trusted_authors: '123456789'
+          base_branch: main
           branch_pattern: 'release-please--branches--%'
           time_elapsed: ${{ inputs.time_elapsed || '1d' }}
           minimum_age: '1h'

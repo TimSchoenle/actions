@@ -3,9 +3,12 @@ import path from 'node:path';
 
 import { parse } from 'yaml';
 
-import { workflowFileName } from '../e2e-workflow.js';
 import { getTagCommitSha } from '../readme/utils.js';
+import { consumerTag } from '../release-tags.js';
 import { ROOT_DIR, scanSorted } from '../utils.js';
+import { resolvePins } from '../verify/pins.js';
+import { GENERATED_HEADER } from '../verify/render.js';
+import { sourceFileName, SOURCES_DIR } from '../verify/source.js';
 import { DOCS_FILE_NAME, validateDocsFile } from './docs-file.js';
 import { parseActionManifest } from './manifest.js';
 import { findRegions, MarkerError, newReadme, spliceRegions } from './markers.js';
@@ -46,6 +49,7 @@ const ACTION_PATTERNS = ['actions/*/*/action.yaml', 'actions/*/*/action.yml'];
 const CALLER_PATTERNS = [
   '.github/workflows/*.yaml',
   '.github/workflows/*.yml',
+  `${SOURCES_DIR}/*.yaml`,
   ...ACTION_PATTERNS,
   'actions/*/*/*/action.yaml',
   'actions/*/*/*/action.yml',
@@ -89,7 +93,14 @@ async function collectCallers(io: DocsIo, repoId: string): Promise<Map<string, s
   const callers = new Map<string, string[]>();
   for (const file of await listAll(io, CALLER_PATTERNS)) {
     const content = (await io.read(file)) ?? '';
-    for (const action of referencedActions(content, repoId)) {
+    // A generated Verify workflow repeats what its sources say; the sources are what a reader edits.
+    if (content.startsWith(GENERATED_HEADER)) {
+      continue;
+    }
+    // A Verify source names a pinned action as `uses: pinned:<key>`, which says nothing about the
+    // action until it is resolved the way the generator resolves it.
+    const resolved = file.startsWith(`${SOURCES_DIR}/`) ? resolvePins(content) : content;
+    for (const action of referencedActions(resolved, repoId)) {
       if (file.startsWith(`${action}/`)) {
         continue;
       }
@@ -110,7 +121,7 @@ async function releaseOf(io: DocsIo, index: ReleaseIndex, actionPath: string): P
   if (typeof entry?.component !== 'string' || typeof version !== 'string') {
     return undefined;
   }
-  const tag = `${entry.component}-v${version}`;
+  const tag = consumerTag(entry.component, version);
   return { tag, sha: await io.tagSha(tag) };
 }
 
@@ -247,6 +258,13 @@ function descriptionProblems(file: string, manifest: ActionManifest): string[] {
   ];
 }
 
+/** The verify source of an action under `.github/verify/`, when it has one. */
+async function verifySourceOf(io: DocsIo, category: string, name: string): Promise<string | undefined> {
+  const candidate = `${SOURCES_DIR}/${sourceFileName(`${category}/${name}`)}`;
+
+  return (await io.read(candidate)) === undefined ? undefined : candidate;
+}
+
 /** Generates one README into `report`. Writes nothing for an action that has an error. */
 async function generateOne(
   io: DocsIo,
@@ -288,8 +306,7 @@ async function generateOne(
     return;
   }
 
-  const e2eWorkflow = workflowFileName({ category, name, actionPath });
-  const e2ePath = `.github/workflows/${e2eWorkflow}`;
+  const verifySource = await verifySourceOf(io, category, name);
   const regions = renderRegions({
     repoId,
     actionPath,
@@ -298,9 +315,9 @@ async function generateOne(
     docs,
     examples: loaded.examples,
     hasChangelog: (await io.read(`${actionPath}/CHANGELOG.md`)) !== undefined,
-    e2eWorkflow: (await io.read(e2ePath)) === undefined ? undefined : e2eWorkflow,
-    // The action's own end-to-end workflow is linked on its own line, not counted as a caller.
-    callers: (callers.get(actionPath) ?? []).filter((caller) => caller !== e2ePath),
+    verifySource,
+    // The action's own verify source is linked on its own line, not counted as a caller.
+    callers: (callers.get(actionPath) ?? []).filter((caller) => caller !== verifySource),
   });
 
   const readmeFile = `${actionPath}/README.md`;

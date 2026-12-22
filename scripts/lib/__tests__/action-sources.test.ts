@@ -16,6 +16,7 @@ import {
   renderEntryModule,
   renderModule,
 } from '../action-sources';
+import { collectSharedSources, renderSharedSources, SHARED_SOURCES_PATH } from '../shared-sources';
 
 import type { ActionDefinition, ActionPackage, GeneratedModule } from '../action-sources';
 
@@ -222,7 +223,7 @@ describe('renderModule', () => {
   });
 
   // The accessors are identical in every action, so they are bound from `actions-util` rather than
-  // re-emitted per action. Reaching for `@actions/core` here would put that back.
+  // re-emitted per action. Reaching for `actions-util/core` here would put that back.
   it('binds the shared accessors to the declared names instead of re-emitting them', () => {
     const rendered = renderModule(parseActionDefinition(MANIFEST, 'action.yaml'), 'actions/example/action');
 
@@ -230,7 +231,7 @@ describe('renderModule', () => {
     expect(rendered).toContain(
       'export const { getBooleanInput, getInput, getMultilineInput, setOutput } = createActionIo<ActionInput, ActionOutput>();',
     );
-    expect(rendered).not.toContain("from '@actions/core'");
+    expect(rendered).not.toContain("from 'actions-util/core'");
   });
 
   // A name that is not a valid identifier — `modify-yaml` declares `old-value` — must stay verbatim
@@ -347,6 +348,26 @@ describe('the committed action sources', () => {
     expect(readFileSync(entryPath, 'utf8'), "Run 'bun run generate-action-sources' and commit the result").toBe(
       renderEntryModule(relativeDir(actionDir)),
     );
+  });
+
+  // A shared-package change reaches release-please only through this file, so a stale copy is a fix
+  // that ships in no release of this action.
+  it.each(nodeActionDirs)('%s has a shared-sources digest matching the packages it bundles', (actionDir) => {
+    const digestPath = path.join(actionDir, SHARED_SOURCES_PATH);
+
+    expect(existsSync(digestPath), `${digestPath} is missing — run 'bun run generate-action-sources'`).toBe(true);
+    expect(readFileSync(digestPath, 'utf8'), "Run 'bun run generate-action-sources' and commit the result").toBe(
+      renderSharedSources(relativeDir(actionDir), collectSharedSources(REPO_ROOT, relativeDir(actionDir))),
+    );
+  });
+
+  it('records actions-util in the digest of an action that bundles it', () => {
+    const digest = JSON.parse(
+      readFileSync(path.join(REPO_ROOT, 'actions/common/commit-changes', SHARED_SOURCES_PATH), 'utf8'),
+    ) as { packages: Record<string, { name: string; files: Record<string, string> }> };
+
+    expect(digest.packages['packages/ts-util']?.name).toBe('actions-util');
+    expect(Object.keys(digest.packages['packages/ts-util']?.files ?? {})).toContain('src/core.ts');
   });
 
   // The generated entry point imports `run` from here, so an action without it produces a bundle

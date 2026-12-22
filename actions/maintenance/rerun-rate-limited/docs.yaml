@@ -1,0 +1,19 @@
+# What the README cannot learn from action.yaml. `bun run generate-docs` renders it into README.md.
+# The schema and the rules are in scripts/lib/action-docs/docs-file.ts.
+permissions:
+  - scope: actions
+    access: read
+    when: always
+    token: token
+  - scope: checks
+    access: read
+    when: always
+    token: token
+  - scope: actions
+    access: write
+    when: { input: dry_run, equals: false }
+    token: token
+
+egress:
+  - endpoint: api.github.com:443
+    for: the REST calls that list workflow runs, their jobs and annotations, read the budget and re-run failed jobs
