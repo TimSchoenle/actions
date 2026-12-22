@@ -56,7 +56,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
 
       - id: spotless
-        uses: TimSchoenle/actions/actions/java-gradle/auto-spotless@actions-java-gradle-auto-spotless-v2.0.12 # tag=actions-java-gradle-auto-spotless-v2.0.12
+        uses: TimSchoenle/actions/actions/java-gradle/auto-spotless@de616093f226522e616d8a332562ef486b46e597 # tag=actions-java-gradle-auto-spotless-v2.0.12
         with:
           java_version: '21'
           artifact_name: auto-spotless
