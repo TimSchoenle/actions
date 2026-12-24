@@ -9,7 +9,7 @@ outside the markers.
 
 Creates or updates a pull request using GitHub App authentication with optional branch reset.
 
-[actions-common-create-pull-request-v1.0.41](https://github.com/TimSchoenle/actions/releases/tag/actions-common-create-pull-request-v1.0.41) · Composite action
+[actions-common-create-pull-request-v1.0.42](https://github.com/TimSchoenle/actions/releases/tag/actions-common-create-pull-request-v1.0.42) · Composite action
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -43,7 +43,7 @@ jobs:
       - run: ./scripts/update-data.sh
 
       - id: pr
-        uses: TimSchoenle/actions/actions/common/create-pull-request@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-common-create-pull-request-v1.0.41
+        uses: TimSchoenle/actions/actions/common/create-pull-request@actions-common-create-pull-request-v1.0.42 # tag=actions-common-create-pull-request-v1.0.42
         with:
           app-id: ${{ secrets.APP_ID }}
           private-key: ${{ secrets.PRIVATE_KEY }}

@@ -9,7 +9,7 @@ outside the markers.
 
 Sets up the environment for E2E testing: generates token, checks out test repo, and checks out actions code.
 
-[actions-test-setup-e2e-v1.2.8](https://github.com/TimSchoenle/actions/releases/tag/actions-test-setup-e2e-v1.2.8) · Composite action
+[actions-test-setup-e2e-v1.2.9](https://github.com/TimSchoenle/actions/releases/tag/actions-test-setup-e2e-v1.2.9) · Composite action
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -41,7 +41,7 @@ jobs:
       contents: read # to fetch code
     steps:
       - id: setup
-        uses: TimSchoenle/actions/actions/test/setup-e2e@7594d1c64de290a99195e47fc6d7b5699243b951 # tag=actions-test-setup-e2e-v1.2.8
+        uses: TimSchoenle/actions/actions/test/setup-e2e@actions-test-setup-e2e-v1.2.9 # tag=actions-test-setup-e2e-v1.2.9
         with:
           app_id: ${{ secrets.TEST_APP_ID }}
           private_key: ${{ secrets.TEST_APP_PRIVATE_KEY }}
