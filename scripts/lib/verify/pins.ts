@@ -15,9 +15,9 @@
  */
 
 export const PINNED = {
-  hardenRunner: 'step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0',
+  hardenRunner: 'step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1',
   checkout: 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1',
-  createAppToken: 'actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0',
+  createAppToken: 'actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0',
   // Mints from every test App and keeps the token whose installation has the most REST budget left.
   rotateAppToken:
     'TimSchoenle/actions/actions/common/rotate-app-token@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-rotate-app-token-v1.1.2',
