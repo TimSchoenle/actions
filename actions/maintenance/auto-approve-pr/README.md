@@ -40,7 +40,7 @@ jobs:
     permissions:
       pull-requests: write # read the pull request and its commits, and approve it
     steps:
-      - uses: TimSchoenle/actions/actions/maintenance/auto-approve-pr@actions-maintenance-auto-approve-pr-v3.0.15 # tag=actions-maintenance-auto-approve-pr-v3.0.15
+      - uses: TimSchoenle/actions/actions/maintenance/auto-approve-pr@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-maintenance-auto-approve-pr-v3.0.15
         with:
           token: ${{ github.token }}
           # Database IDs of the accounts whose pull requests may be approved; 29139614 is Renovate.

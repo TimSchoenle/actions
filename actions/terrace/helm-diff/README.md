@@ -39,7 +39,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: TimSchoenle/actions/actions/terrace/helm-diff@actions-terrace-helm-diff-v1.1.14 # tag=actions-terrace-helm-diff-v1.1.14
+      - uses: TimSchoenle/actions/actions/terrace/helm-diff@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-terrace-helm-diff-v1.1.14
         with:
           token: ${{ github.token }}
           # Only the comment this token posted is updated.

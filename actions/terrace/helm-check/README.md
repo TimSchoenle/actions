@@ -38,7 +38,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: TimSchoenle/actions/actions/terrace/helm-check@actions-terrace-helm-check-v1.1.14 # tag=actions-terrace-helm-check-v1.1.14
+      - uses: TimSchoenle/actions/actions/terrace/helm-check@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-terrace-helm-check-v1.1.14
 ```
 <!-- /docs:generated usage -->
 

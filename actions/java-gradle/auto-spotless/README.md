@@ -56,7 +56,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
 
       - id: spotless
-        uses: TimSchoenle/actions/actions/java-gradle/auto-spotless@actions-java-gradle-auto-spotless-v2.0.13 # tag=actions-java-gradle-auto-spotless-v2.0.13
+        uses: TimSchoenle/actions/actions/java-gradle/auto-spotless@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-java-gradle-auto-spotless-v2.0.13
         with:
           java_version: '21'
           artifact_name: auto-spotless
@@ -86,7 +86,7 @@ jobs:
           permission-pull-requests: write # only for the comment below
 
       - id: commit
-        uses: TimSchoenle/actions/actions/common/commit-patch@actions-common-commit-patch-v3.2.7 # tag=actions-common-commit-patch-v3.2.7
+        uses: TimSchoenle/actions/actions/common/commit-patch@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-commit-patch-v3.2.7
         with:
           token: ${{ steps.token.outputs.token }}
           artifact_name: auto-spotless
@@ -95,7 +95,7 @@ jobs:
 
       # Optional. v1 posted this comment itself.
       - if: steps.commit.outputs.changes_committed == 'true'
-        uses: TimSchoenle/actions/actions/common/upsert-pr-comment@actions-common-upsert-pr-comment-v3.0.10 # tag=actions-common-upsert-pr-comment-v3.0.10
+        uses: TimSchoenle/actions/actions/common/upsert-pr-comment@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-upsert-pr-comment-v3.0.10
         with:
           token: ${{ steps.token.outputs.token }}
           identifier: 'java-gradle-auto-spotless'

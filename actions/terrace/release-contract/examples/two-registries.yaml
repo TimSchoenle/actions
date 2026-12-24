@@ -13,7 +13,7 @@ steps:
       path: ${{ runner.temp }}/contracts
       pattern: contract-*
 
-  - uses: TimSchoenle/actions/actions/terrace/release-contract@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-terrace-release-contract-v1.1.4
+  - uses: TimSchoenle/actions/actions/terrace/release-contract@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-terrace-release-contract-v1.1.5
     with:
       # renovate: datasource=github-releases depName=TimSchoenle/terrace-config extractVersion=^terrace-contract-v(?<version>.+)$
       version: '0.15.1'
