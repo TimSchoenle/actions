@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.14](https://github.com/TimSchoenle/actions/compare/src-actions-rust-test-v2.0.13...src-actions-rust-test-v2.0.14) (2026-12-24)
+
+
+### Dependencies
+
+* **deps:** update dependency @inquirer/prompts to v10.0.1 ([#2494](https://github.com/TimSchoenle/actions/issues/2494)) ([506bf32](https://github.com/TimSchoenle/actions/commit/506bf329daccdae2f9776fd956e9dd9973fa6210))
+* **deps:** update dependency fast-check to v4.11.1 ([#2495](https://github.com/TimSchoenle/actions/issues/2495)) ([5822e15](https://github.com/TimSchoenle/actions/commit/5822e15e53a10b023e76008e89954632f488b8fb))
+* **deps:** update dependency sigstore/cosign to v3.1.7 ([#2496](https://github.com/TimSchoenle/actions/issues/2496)) ([7290289](https://github.com/TimSchoenle/actions/commit/729028926ea4ba93564b77521456280c32603248))
+* **deps:** update taiki-e/install-action action to v2.91.4 ([#2497](https://github.com/TimSchoenle/actions/issues/2497)) ([a7df93a](https://github.com/TimSchoenle/actions/commit/a7df93aa8ae469932399825c02b09d836505af9a))
+* **deps:** update taiki-e/install-action action to v2.91.5 ([#2499](https://github.com/TimSchoenle/actions/issues/2499)) ([f73cc36](https://github.com/TimSchoenle/actions/commit/f73cc3671f2e6a7e95006f932fe503410020fd27))
+
 ## [2.0.13](https://github.com/TimSchoenle/actions/compare/src-actions-rust-test-v2.0.12...src-actions-rust-test-v2.0.13) (2026-12-20)
 
 

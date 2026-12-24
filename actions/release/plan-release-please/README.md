@@ -9,7 +9,7 @@ outside the markers.
 
 Reads release-please state at a commit, read-only. preflight checks that every package has the source tag of its manifest version; plan reports whether the commit merges a pending release pull request and, if so, every release with its tags, name and notes.
 
-[actions-release-plan-release-please-v1.1.9](https://github.com/TimSchoenle/actions/releases/tag/actions-release-plan-release-please-v1.1.9) · JavaScript action (node24)
+[actions-release-plan-release-please-v1.1.10](https://github.com/TimSchoenle/actions/releases/tag/actions-release-plan-release-please-v1.1.10) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 Two read-only checks for a release pipeline in which release-please owns versions and changelogs but not tags or
@@ -44,7 +44,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: TimSchoenle/actions/actions/release/plan-release-please@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-plan-release-please-v1.1.9
+      - uses: TimSchoenle/actions/actions/release/plan-release-please@actions-release-plan-release-please-v1.1.10 # tag=actions-release-plan-release-please-v1.1.10
         with:
           mode: preflight
 
@@ -61,7 +61,7 @@ jobs:
       pull-request: ${{ steps.plan.outputs.pull-request }}
     steps:
       - id: plan
-        uses: TimSchoenle/actions/actions/release/plan-release-please@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-plan-release-please-v1.1.9
+        uses: TimSchoenle/actions/actions/release/plan-release-please@actions-release-plan-release-please-v1.1.10 # tag=actions-release-plan-release-please-v1.1.10
         with:
           mode: plan
           release-pr-author-id: '248313786' # the release App's bot user

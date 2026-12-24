@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.7](https://github.com/TimSchoenle/actions/compare/src-actions-common-create-patch-v2.1.6...src-actions-common-create-patch-v2.1.7) (2026-12-24)
+
+
+### Dependencies
+
+* **deps:** update dependency @typescript/native to v7.1.2 ([#2505](https://github.com/TimSchoenle/actions/issues/2505)) ([a4ce3d9](https://github.com/TimSchoenle/actions/commit/a4ce3d9289bd4c5061586856884429b5097efdec))
+
 ## [2.1.6](https://github.com/TimSchoenle/actions/compare/src-actions-common-create-patch-v2.1.5...src-actions-common-create-patch-v2.1.6) (2026-12-14)
 
 

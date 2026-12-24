@@ -9,14 +9,14 @@ outside the markers.
 
 Mints an installation token for each of several GitHub Apps and returns the one whose installation has the most REST budget left, revoking the others.
 
-[actions-common-rotate-app-token-v1.1.2](https://github.com/TimSchoenle/actions/releases/tag/actions-common-rotate-app-token-v1.1.2) · JavaScript action (node24)
+[actions-common-rotate-app-token-v1.1.3](https://github.com/TimSchoenle/actions/releases/tag/actions-common-rotate-app-token-v1.1.3) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
 ## Usage
 
 ```yaml
-- uses: TimSchoenle/actions/actions/common/rotate-app-token@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-rotate-app-token-v1.1.2
+- uses: TimSchoenle/actions/actions/common/rotate-app-token@actions-common-rotate-app-token-v1.1.3 # tag=actions-common-rotate-app-token-v1.1.3
   with:
     app_ids: # required, see Inputs
     private_keys: # required, see Inputs
