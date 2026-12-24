@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.5](https://github.com/TimSchoenle/actions/compare/src-actions-terrace-release-contract-v1.1.4...src-actions-terrace-release-contract-v1.1.5) (2026-12-24)
+
+
+### Dependencies
+
+* **deps:** update dependency @typescript/native to v7.1.2 ([#2505](https://github.com/TimSchoenle/actions/issues/2505)) ([a4ce3d9](https://github.com/TimSchoenle/actions/commit/a4ce3d9289bd4c5061586856884429b5097efdec))
+* **deps:** update timschoenle/actions/actions/terrace/setup to vactions-terrace-setup-v4.1.3 ([#2500](https://github.com/TimSchoenle/actions/issues/2500)) ([cbbe865](https://github.com/TimSchoenle/actions/commit/cbbe8656a1c3d6aee5009e9ebe5271f69d9b5c79))
+
 ## [1.1.4](https://github.com/TimSchoenle/actions/compare/src-actions-terrace-release-contract-v1.1.3...src-actions-terrace-release-contract-v1.1.4) (2026-12-19)
 
 

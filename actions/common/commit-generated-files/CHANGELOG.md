@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.5](https://github.com/TimSchoenle/actions/compare/src-actions-common-commit-generated-files-v1.4.4...src-actions-common-commit-generated-files-v1.4.5) (2026-12-24)
+
+
+### Dependencies
+
+* **deps:** update actions/create-github-app-token action to v3.5.0 ([#2502](https://github.com/TimSchoenle/actions/issues/2502)) ([e484856](https://github.com/TimSchoenle/actions/commit/e484856131c0c57c0843388fab3922b362dd6526))
+
 ## [1.4.4](https://github.com/TimSchoenle/actions/compare/src-actions-common-commit-generated-files-v1.4.3...src-actions-common-commit-generated-files-v1.4.4) (2026-12-19)
 
 

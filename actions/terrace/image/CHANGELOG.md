@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.15](https://github.com/TimSchoenle/actions/compare/src-actions-terrace-image-v1.1.14...src-actions-terrace-image-v1.1.15) (2026-12-24)
+
+
+### Dependencies
+
+* **deps:** update timschoenle/actions/actions/terrace/setup to vactions-terrace-setup-v4.1.3 ([#2500](https://github.com/TimSchoenle/actions/issues/2500)) ([cbbe865](https://github.com/TimSchoenle/actions/commit/cbbe8656a1c3d6aee5009e9ebe5271f69d9b5c79))
+
 ## [1.1.14](https://github.com/TimSchoenle/actions/compare/src-actions-terrace-image-v1.1.13...src-actions-terrace-image-v1.1.14) (2026-12-19)
 
 

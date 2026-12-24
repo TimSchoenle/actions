@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.5](https://github.com/TimSchoenle/actions/compare/src-actions-java-gradle-coverage-codecov-v1.2.4...src-actions-java-gradle-coverage-codecov-v1.2.5) (2026-12-24)
+
+
+### Dependencies
+
+* **deps:** update gradle to v9.9.4 [security] ([#2463](https://github.com/TimSchoenle/actions/issues/2463)) ([1cd6ce7](https://github.com/TimSchoenle/actions/commit/1cd6ce77afdc211f0b3d8c2dd75975ab5c7d6ea7))
+
 ## [1.2.4](https://github.com/TimSchoenle/actions/compare/src-actions-java-gradle-coverage-codecov-v1.2.3...src-actions-java-gradle-coverage-codecov-v1.2.4) (2026-12-19)
 
 
