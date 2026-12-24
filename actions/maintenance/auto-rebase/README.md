@@ -9,7 +9,7 @@ outside the markers.
 
 Updates open pull requests carrying a label with the latest commits of their base branch, oldest first, through the update-branch API, which merges the base into the head.
 
-[actions-maintenance-auto-rebase-v4.0.9](https://github.com/TimSchoenle/actions/releases/tag/actions-maintenance-auto-rebase-v4.0.9) · JavaScript action (node24)
+[actions-maintenance-auto-rebase-v4.0.10](https://github.com/TimSchoenle/actions/releases/tag/actions-maintenance-auto-rebase-v4.0.10) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 Each open pull request carrying `label` that is behind its base gets a call to
@@ -46,14 +46,14 @@ jobs:
       # An app token, so the pushed merge commits start workflows. github.token's would not.
       - name: Generate Token
         id: token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ secrets.MAINTENANCE_APP_CLIENT_ID }}
           private-key: ${{ secrets.MAINTENANCE_PRIVATE_KEY }}
           permission-contents: write
           permission-pull-requests: write
 
-      - uses: TimSchoenle/actions/actions/maintenance/auto-rebase@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-maintenance-auto-rebase-v4.0.9
+      - uses: TimSchoenle/actions/actions/maintenance/auto-rebase@actions-maintenance-auto-rebase-v4.0.10 # tag=actions-maintenance-auto-rebase-v4.0.10
         with:
           token: ${{ steps.token.outputs.token }}
           label: dependencies

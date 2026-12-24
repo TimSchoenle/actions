@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.8.13](https://github.com/TimSchoenle/actions/compare/src-actions-helm-update-chart-version-v1.8.12...src-actions-helm-update-chart-version-v1.8.13) (2026-12-24)
+
+
+### Dependencies
+
+* **deps:** update actions/create-github-app-token action to v3.5.0 ([#2502](https://github.com/TimSchoenle/actions/issues/2502)) ([e484856](https://github.com/TimSchoenle/actions/commit/e484856131c0c57c0843388fab3922b362dd6526))
+* **deps:** update dependency @inquirer/prompts to v10.0.1 ([#2494](https://github.com/TimSchoenle/actions/issues/2494)) ([506bf32](https://github.com/TimSchoenle/actions/commit/506bf329daccdae2f9776fd956e9dd9973fa6210))
+* **deps:** update dependency fast-check to v4.11.1 ([#2495](https://github.com/TimSchoenle/actions/issues/2495)) ([5822e15](https://github.com/TimSchoenle/actions/commit/5822e15e53a10b023e76008e89954632f488b8fb))
+* **deps:** update dependency sigstore/cosign to v3.1.7 ([#2496](https://github.com/TimSchoenle/actions/issues/2496)) ([7290289](https://github.com/TimSchoenle/actions/commit/729028926ea4ba93564b77521456280c32603248))
+* **deps:** update taiki-e/install-action action to v2.91.4 ([#2497](https://github.com/TimSchoenle/actions/issues/2497)) ([a7df93a](https://github.com/TimSchoenle/actions/commit/a7df93aa8ae469932399825c02b09d836505af9a))
+* **deps:** update timschoenle/actions/actions/terrace/setup to vactions-terrace-setup-v4.1.3 ([#2500](https://github.com/TimSchoenle/actions/issues/2500)) ([cbbe865](https://github.com/TimSchoenle/actions/commit/cbbe8656a1c3d6aee5009e9ebe5271f69d9b5c79))
+
 ## [1.8.12](https://github.com/TimSchoenle/actions/compare/src-actions-helm-update-chart-version-v1.8.11...src-actions-helm-update-chart-version-v1.8.12) (2026-12-20)
 
 

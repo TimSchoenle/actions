@@ -9,7 +9,7 @@ outside the markers.
 
 Configures git with the identity of a GitHub App bot and outputs the bot details.
 
-[actions-common-setup-app-git-identity-v2.0.11](https://github.com/TimSchoenle/actions/releases/tag/actions-common-setup-app-git-identity-v2.0.11) · JavaScript action (node24)
+[actions-common-setup-app-git-identity-v2.0.12](https://github.com/TimSchoenle/actions/releases/tag/actions-common-setup-app-git-identity-v2.0.12) · JavaScript action (node24)
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -34,7 +34,7 @@ jobs:
     permissions: {}
     steps:
       - id: token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ secrets.APP_CLIENT_ID }}
           private-key: ${{ secrets.PRIVATE_KEY }}
@@ -44,7 +44,7 @@ jobs:
         with:
           token: ${{ steps.token.outputs.token }}
 
-      - uses: TimSchoenle/actions/actions/common/setup-app-git-identity@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-setup-app-git-identity-v2.0.11
+      - uses: TimSchoenle/actions/actions/common/setup-app-git-identity@actions-common-setup-app-git-identity-v2.0.12 # tag=actions-common-setup-app-git-identity-v2.0.12
         with:
           app-slug: ${{ steps.token.outputs.app-slug }}
           token: ${{ steps.token.outputs.token }}

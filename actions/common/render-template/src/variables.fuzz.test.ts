@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { UnsafeVariableKeyError, VariablesParseError } from './errors.js';
@@ -35,8 +35,8 @@ const pollutedVariables = fc
   .map(([base, key, nested]) => (nested ? { ...base, wrapper: { list: [{ [key]: 'x' }] } } : { ...base, [key]: 'x' }));
 
 describe('parseVariables fuzzing', () => {
-  it('round-trips any JSON document the input can express', () => {
-    fc.assert(
+  it('round-trips any JSON document the input can express', async () => {
+    await fc.assert(
       fc.property(safeVariables, (variables) => {
         expect(parseVariables(JSON.stringify(variables))).toEqual(variables);
       }),
@@ -45,24 +45,24 @@ describe('parseVariables fuzzing', () => {
 
   // An each over an object renders in key order, so the order the caller wrote has to survive the
   // rebuild the sanitizer performs.
-  it('preserves top-level key order', () => {
-    fc.assert(
+  it('preserves top-level key order', async () => {
+    await fc.assert(
       fc.property(safeVariables, (variables) => {
         expect(Object.keys(parseVariables(JSON.stringify(variables)))).toEqual(Object.keys(variables));
       }),
     );
   });
 
-  it('rejects a forbidden key wherever it appears', () => {
-    fc.assert(
+  it('rejects a forbidden key wherever it appears', async () => {
+    await fc.assert(
       fc.property(pollutedVariables, (variables) => {
         expect(() => parseVariables(JSON.stringify(variables))).toThrow(UnsafeVariableKeyError);
       }),
     );
   });
 
-  it('never pollutes Object.prototype', () => {
-    fc.assert(
+  it('never pollutes Object.prototype', async () => {
+    await fc.assert(
       fc.property(pollutedVariables, (variables) => {
         try {
           parseVariables(JSON.stringify(variables));
@@ -78,8 +78,8 @@ describe('parseVariables fuzzing', () => {
 
   // The action turns a thrown message into a failed step, so an input that escapes as a raw
   // TypeError or RangeError would reach a workflow log as noise instead of as a diagnosis.
-  it('fails only in its declared ways, for any input at all', () => {
-    fc.assert(
+  it('fails only in its declared ways, for any input at all', async () => {
+    await fc.assert(
       fc.property(fc.string(), (raw) => {
         try {
           parseVariables(raw);
@@ -92,8 +92,8 @@ describe('parseVariables fuzzing', () => {
     );
   });
 
-  it('always returns an object, never an array or a primitive', () => {
-    fc.assert(
+  it('always returns an object, never an array or a primitive', async () => {
+    await fc.assert(
       fc.property(safeVariables, (variables) => {
         const parsed = parseVariables(JSON.stringify(variables));
 

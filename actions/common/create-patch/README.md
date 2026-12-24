@@ -9,7 +9,7 @@ outside the markers.
 
 Uploads the working-tree changes as a binary git patch against HEAD, for common/commit-patch to commit from a job that runs no repository code. Can also upload an empty patch for a given commit without a checkout.
 
-[actions-common-create-patch-v2.1.6](https://github.com/TimSchoenle/actions/releases/tag/actions-common-create-patch-v2.1.6) · Composite action
+[actions-common-create-patch-v2.1.7](https://github.com/TimSchoenle/actions/releases/tag/actions-common-create-patch-v2.1.7) · Composite action
 <!-- /docs:generated header -->
 
 Records what a formatter or generator changed in the checkout as a binary `git` patch against `HEAD`, and uploads it
@@ -45,7 +45,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - run: bun install --frozen-lockfile && bun run format
       - id: patch
-        uses: TimSchoenle/actions/actions/common/create-patch@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-create-patch-v2.1.6
+        uses: TimSchoenle/actions/actions/common/create-patch@actions-common-create-patch-v2.1.7 # tag=actions-common-create-patch-v2.1.7
         with:
           artifact_name: format-patch
 

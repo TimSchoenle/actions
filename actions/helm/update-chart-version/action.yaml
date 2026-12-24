@@ -142,7 +142,7 @@ runs:
 
     - name: Generate Bot Token
       id: generate_token
-      uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
       with:
         client-id: ${{ inputs.app-id }}
         private-key: ${{ inputs.private-key }}
@@ -190,7 +190,7 @@ runs:
     # that writes the contract is the one that repository's gates check it with.
     - name: Install terrace-contract
       if: steps.apply.outputs.changed == 'true' && inputs.pull-contracts == 'true'
-      uses: TimSchoenle/actions/actions/terrace/setup@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-terrace-setup-v4.1.2
+      uses: TimSchoenle/actions/actions/terrace/setup@de616093f226522e616d8a332562ef486b46e597 # tag=actions-terrace-setup-v4.1.3
       with:
         oras: 'true'
 

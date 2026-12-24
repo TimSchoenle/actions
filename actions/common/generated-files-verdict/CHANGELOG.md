@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.15](https://github.com/TimSchoenle/actions/compare/src-actions-common-generated-files-verdict-v1.2.14...src-actions-common-generated-files-verdict-v1.2.15) (2026-12-24)
+
+
+### Dependencies
+
+* **deps:** update dependency @typescript/native to v7.1.2 ([#2505](https://github.com/TimSchoenle/actions/issues/2505)) ([a4ce3d9](https://github.com/TimSchoenle/actions/commit/a4ce3d9289bd4c5061586856884429b5097efdec))
+
 ## [1.2.14](https://github.com/TimSchoenle/actions/compare/src-actions-common-generated-files-verdict-v1.2.13...src-actions-common-generated-files-verdict-v1.2.14) (2026-12-19)
 
 

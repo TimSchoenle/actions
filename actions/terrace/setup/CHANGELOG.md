@@ -1,5 +1,17 @@
 # Changelog
 
+## [4.1.4](https://github.com/TimSchoenle/actions/compare/src-actions-terrace-setup-v4.1.3...src-actions-terrace-setup-v4.1.4) (2026-12-24)
+
+
+### Dependencies
+
+* **deps:** update dependency @inquirer/prompts to v10.0.1 ([#2494](https://github.com/TimSchoenle/actions/issues/2494)) ([506bf32](https://github.com/TimSchoenle/actions/commit/506bf329daccdae2f9776fd956e9dd9973fa6210))
+* **deps:** update dependency @typescript/native to v7.1.2 ([#2505](https://github.com/TimSchoenle/actions/issues/2505)) ([a4ce3d9](https://github.com/TimSchoenle/actions/commit/a4ce3d9289bd4c5061586856884429b5097efdec))
+* **deps:** update dependency fast-check to v4.11.1 ([#2495](https://github.com/TimSchoenle/actions/issues/2495)) ([5822e15](https://github.com/TimSchoenle/actions/commit/5822e15e53a10b023e76008e89954632f488b8fb))
+* **deps:** update dependency fast-check to v5 ([#2492](https://github.com/TimSchoenle/actions/issues/2492)) ([5098adb](https://github.com/TimSchoenle/actions/commit/5098adb5e7ef03de2c48215c112d3e71153eb433))
+* **deps:** update dependency sigstore/cosign to v3.1.7 ([#2496](https://github.com/TimSchoenle/actions/issues/2496)) ([7290289](https://github.com/TimSchoenle/actions/commit/729028926ea4ba93564b77521456280c32603248))
+* **deps:** update taiki-e/install-action action to v2.91.4 ([#2497](https://github.com/TimSchoenle/actions/issues/2497)) ([a7df93a](https://github.com/TimSchoenle/actions/commit/a7df93aa8ae469932399825c02b09d836505af9a))
+
 ## [4.1.3](https://github.com/TimSchoenle/actions/compare/src-actions-terrace-setup-v4.1.2...src-actions-terrace-setup-v4.1.3) (2026-12-20)
 
 

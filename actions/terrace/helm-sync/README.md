@@ -9,7 +9,7 @@ outside the markers.
 
 Brings every file derived from the vendored configuration contracts up to date with terrace-contract sync: pulls each contract from the image its chart pins, then rewrites the value schemas and README credential references. Given a token, commits the result to the branch as a verified commit.
 
-[actions-terrace-helm-sync-v1.1.13](https://github.com/TimSchoenle/actions/releases/tag/actions-terrace-helm-sync-v1.1.13) · Composite action
+[actions-terrace-helm-sync-v1.1.14](https://github.com/TimSchoenle/actions/releases/tag/actions-terrace-helm-sync-v1.1.14) · Composite action
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -37,7 +37,7 @@ jobs:
       # An App token, so the commit is verified and starts workflows. github.token's would not.
       - name: Generate Token
         id: token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ secrets.MAINTENANCE_APP_CLIENT_ID }}
           private-key: ${{ secrets.MAINTENANCE_PRIVATE_KEY }}
@@ -47,7 +47,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: TimSchoenle/actions/actions/terrace/helm-sync@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-terrace-helm-sync-v1.1.13
+      - uses: TimSchoenle/actions/actions/terrace/helm-sync@actions-terrace-helm-sync-v1.1.14 # tag=actions-terrace-helm-sync-v1.1.14
         with:
           token: ${{ steps.token.outputs.token }}
           file_pattern: charts
@@ -59,7 +59,7 @@ jobs:
 # Only the value schemas and README references are rewritten from the contracts already vendored,
 # and with no token nothing is committed: a later step decides what to do with changed.
 - id: sync
-  uses: TimSchoenle/actions/actions/terrace/helm-sync@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-terrace-helm-sync-v1.1.13
+  uses: TimSchoenle/actions/actions/terrace/helm-sync@actions-terrace-helm-sync-v1.1.14 # tag=actions-terrace-helm-sync-v1.1.14
   with:
     pull: 'false'
 

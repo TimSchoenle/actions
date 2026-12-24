@@ -3,8 +3,8 @@ import { fc } from '@fast-check/vitest';
 import { parseGithubConfig } from '../github-config-parser';
 
 describe('GithubConfigParser Fuzzy', () => {
-  it('should correctly parse any valid config object', () => {
-    fc.assert(
+  it('should correctly parse any valid config object', async () => {
+    await fc.assert(
       fc.property(
         fc.record({
           name: fc.option(fc.string(), { nil: undefined }),
@@ -31,8 +31,8 @@ describe('GithubConfigParser Fuzzy', () => {
     );
   });
 
-  it('should return null for invalid JSON', () => {
-    fc.assert(
+  it('should return null for invalid JSON', async () => {
+    await fc.assert(
       fc.property(
         fc.string().filter((s) => {
           try {

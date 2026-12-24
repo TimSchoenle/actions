@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.2](https://github.com/TimSchoenle/actions/compare/src-actions-release-install-built-actions-v1.4.1...src-actions-release-install-built-actions-v1.4.2) (2026-12-24)
+
+
+### Dependencies
+
+* **deps:** update dependency @typescript/native to v7.1.2 ([#2505](https://github.com/TimSchoenle/actions/issues/2505)) ([a4ce3d9](https://github.com/TimSchoenle/actions/commit/a4ce3d9289bd4c5061586856884429b5097efdec))
+
 ## [1.4.1](https://github.com/TimSchoenle/actions/compare/src-actions-release-install-built-actions-v1.4.0...src-actions-release-install-built-actions-v1.4.1) (2026-12-14)
 
 

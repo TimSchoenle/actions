@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it, vi } from 'vitest';
 
 import { parseRepository } from 'actions-util';
@@ -17,16 +17,16 @@ function fakeApi(existingBranches: string[]): BranchApi {
 }
 
 describe('parseRepository fuzzing', () => {
-  it('round-trips any well-formed owner/repo pair', () => {
-    fc.assert(
+  it('round-trips any well-formed owner/repo pair', async () => {
+    await fc.assert(
       fc.property(segment, segment, (owner, repo) => {
         expect(parseRepository(`${owner}/${repo}`)).toEqual({ owner, repo });
       }),
     );
   });
 
-  it('rejects anything that is not exactly two slash-separated segments', () => {
-    fc.assert(
+  it('rejects anything that is not exactly two slash-separated segments', async () => {
+    await fc.assert(
       fc.property(fc.string(), (value) => {
         const isWellFormed = /^[^\s/]+\/[^\s/]+$/.test(value);
 

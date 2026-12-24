@@ -9,7 +9,7 @@ outside the markers.
 
 Publishes bundles built by release/build-actions: a build commit B with the source commit tree plus the bundles, a fast-forwarded releases branch, consumer tags on B, source tags on the source commit, and GitHub Releases with checksum assets. Every step is idempotent and no repository code runs.
 
-[actions-release-publish-build-commit-v2.0.8](https://github.com/TimSchoenle/actions/releases/tag/actions-release-publish-build-commit-v2.0.8) · Composite action
+[actions-release-publish-build-commit-v2.0.9](https://github.com/TimSchoenle/actions/releases/tag/actions-release-publish-build-commit-v2.0.9) · Composite action
 <!-- /docs:generated header -->
 
 The privileged end of a build-on-release pipeline. The default branch holds sources only; this action turns a source
@@ -58,7 +58,7 @@ jobs:
       pull-requests: read # for plan-release-please, which lists the commit's pull requests with this token
     steps:
       - id: token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ secrets.RELEASE_APP_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
@@ -68,11 +68,11 @@ jobs:
 
       # Re-derived here, so the notes files exist in this job.
       - id: plan
-        uses: TimSchoenle/actions/actions/release/plan-release-please@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-plan-release-please-v1.1.9
+        uses: TimSchoenle/actions/actions/release/plan-release-please@actions-release-plan-release-please-v1.1.10 # tag=actions-release-plan-release-please-v1.1.10
         with:
           mode: plan
 
-      - uses: TimSchoenle/actions/actions/release/publish-build-commit@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-publish-build-commit-v2.0.8
+      - uses: TimSchoenle/actions/actions/release/publish-build-commit@actions-release-publish-build-commit-v2.0.9 # tag=actions-release-publish-build-commit-v2.0.9
         with:
           token: ${{ steps.token.outputs.token }}
           source-sha: ${{ github.sha }}
@@ -111,7 +111,7 @@ jobs:
       contents: read
     steps:
       - id: token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ secrets.RELEASE_APP_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
@@ -129,7 +129,7 @@ jobs:
           releases="$(jq -cn --arg tag "v${VERSION}" --arg notes "$notes" '[{consumerTag: $tag, releaseName: $tag, notesFile: $notes}]')"
           echo "releases=${releases}" >> "$GITHUB_OUTPUT"
 
-      - uses: TimSchoenle/actions/actions/release/publish-build-commit@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-publish-build-commit-v2.0.8
+      - uses: TimSchoenle/actions/actions/release/publish-build-commit@actions-release-publish-build-commit-v2.0.9 # tag=actions-release-publish-build-commit-v2.0.9
         with:
           token: ${{ steps.token.outputs.token }}
           source-sha: ${{ github.sha }}

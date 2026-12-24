@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.42](https://github.com/TimSchoenle/actions/compare/src-actions-common-create-pull-request-v1.0.41...src-actions-common-create-pull-request-v1.0.42) (2026-12-24)
+
+
+### Dependencies
+
+* **deps:** update actions/create-github-app-token action to v3.5.0 ([#2502](https://github.com/TimSchoenle/actions/issues/2502)) ([e484856](https://github.com/TimSchoenle/actions/commit/e484856131c0c57c0843388fab3922b362dd6526))
+
 ## [1.0.41](https://github.com/TimSchoenle/actions/compare/src-actions-common-create-pull-request-v1.0.40...src-actions-common-create-pull-request-v1.0.41) (2026-12-19)
 
 
