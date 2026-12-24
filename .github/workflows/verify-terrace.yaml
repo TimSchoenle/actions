@@ -551,7 +551,7 @@ jobs:
 
       # Installs the bundles the build job built from this commit; dist/ is not committed.
       - name: Install Built Actions
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ inputs.artifact-id }}
           expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
@@ -655,7 +655,7 @@ jobs:
 
       # Installs the bundles the build job built from this commit; dist/ is not committed.
       - name: Install Built Actions
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ inputs.artifact-id }}
           expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
@@ -743,7 +743,7 @@ jobs:
 
       # Installs the bundles the build job built from this commit; dist/ is not committed.
       - name: Install Built Actions
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ inputs.artifact-id }}
           expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
@@ -859,7 +859,7 @@ jobs:
 
       # Installs the bundles the build job built from this commit; dist/ is not committed.
       - name: Install Built Actions
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ inputs.artifact-id }}
           expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
@@ -916,7 +916,7 @@ jobs:
 
       # Installs the bundles the build job built from this commit; dist/ is not committed.
       - name: Install Built Actions
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ inputs.artifact-id }}
           expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
@@ -972,7 +972,7 @@ jobs:
 
       # Installs the bundles the build job built from this commit; dist/ is not committed.
       - name: Install Built Actions
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ inputs.artifact-id }}
           expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
@@ -1035,7 +1035,7 @@ jobs:
 
       # Installs the bundles the build job built from this commit; dist/ is not committed.
       - name: Install Built Actions
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ inputs.artifact-id }}
           expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
