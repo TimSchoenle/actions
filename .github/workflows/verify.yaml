@@ -189,7 +189,7 @@ jobs:
 
       - name: Build Actions
         id: build
-        uses: TimSchoenle/actions/actions/release/build-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-build-actions-v1.1.9
+        uses: TimSchoenle/actions/actions/release/build-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-build-actions-v1.1.10
         with:
           build-dirs: ${{ needs.plan.outputs.build-dirs }}
           build-command: bun run build
@@ -232,7 +232,7 @@ jobs:
       # selected no target with a bundle built nothing, and the suites run no bundle.
       - name: Install Built Actions
         if: ${{ needs.build.outputs.artifact-id != '' }}
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
@@ -269,7 +269,7 @@ jobs:
       # above put there, which the harness checks against BUILT_ACTIONS_MANIFEST before it runs it.
       - name: Generate Token
         id: token
-        uses: TimSchoenle/actions/actions/common/rotate-app-token@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-rotate-app-token-v1.1.2
+        uses: TimSchoenle/actions/actions/common/rotate-app-token@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-rotate-app-token-v1.1.3
         with:
           app_ids: |
             ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
@@ -343,7 +343,7 @@ jobs:
       # selected no target with a bundle built nothing, and the suites run no bundle.
       - name: Install Built Actions
         if: ${{ needs.build.outputs.artifact-id != '' }}
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
@@ -380,7 +380,7 @@ jobs:
       # above put there, which the harness checks against BUILT_ACTIONS_MANIFEST before it runs it.
       - name: Generate Token
         id: token
-        uses: TimSchoenle/actions/actions/common/rotate-app-token@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-rotate-app-token-v1.1.2
+        uses: TimSchoenle/actions/actions/common/rotate-app-token@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-rotate-app-token-v1.1.3
         with:
           app_ids: |
             ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
@@ -452,7 +452,7 @@ jobs:
       # selected no target with a bundle built nothing, and the suites run no bundle.
       - name: Install Built Actions
         if: ${{ needs.build.outputs.artifact-id != '' }}
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
@@ -489,7 +489,7 @@ jobs:
       # above put there, which the harness checks against BUILT_ACTIONS_MANIFEST before it runs it.
       - name: Generate Token
         id: token
-        uses: TimSchoenle/actions/actions/common/rotate-app-token@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-rotate-app-token-v1.1.2
+        uses: TimSchoenle/actions/actions/common/rotate-app-token@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-rotate-app-token-v1.1.3
         with:
           app_ids: |
             ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
@@ -563,7 +563,7 @@ jobs:
       # selected no target with a bundle built nothing, and the suites run no bundle.
       - name: Install Built Actions
         if: ${{ needs.build.outputs.artifact-id != '' }}
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
@@ -600,7 +600,7 @@ jobs:
       # above put there, which the harness checks against BUILT_ACTIONS_MANIFEST before it runs it.
       - name: Generate Token
         id: token
-        uses: TimSchoenle/actions/actions/common/rotate-app-token@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-rotate-app-token-v1.1.2
+        uses: TimSchoenle/actions/actions/common/rotate-app-token@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-rotate-app-token-v1.1.3
         with:
           app_ids: |
             ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
@@ -673,7 +673,7 @@ jobs:
       # selected no target with a bundle built nothing, and the suites run no bundle.
       - name: Install Built Actions
         if: ${{ needs.build.outputs.artifact-id != '' }}
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
@@ -710,7 +710,7 @@ jobs:
       # above put there, which the harness checks against BUILT_ACTIONS_MANIFEST before it runs it.
       - name: Generate Token
         id: token
-        uses: TimSchoenle/actions/actions/common/rotate-app-token@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-rotate-app-token-v1.1.2
+        uses: TimSchoenle/actions/actions/common/rotate-app-token@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-rotate-app-token-v1.1.3
         with:
           app_ids: |
             ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
@@ -783,7 +783,7 @@ jobs:
       # selected no target with a bundle built nothing, and the suites run no bundle.
       - name: Install Built Actions
         if: ${{ needs.build.outputs.artifact-id != '' }}
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
@@ -900,7 +900,7 @@ jobs:
       # selected no target with a bundle built nothing, and the suites run no bundle.
       - name: Install Built Actions
         if: ${{ needs.build.outputs.artifact-id != '' }}
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
@@ -937,7 +937,7 @@ jobs:
       # above put there, which the harness checks against BUILT_ACTIONS_MANIFEST before it runs it.
       - name: Generate Token
         id: token
-        uses: TimSchoenle/actions/actions/common/rotate-app-token@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-rotate-app-token-v1.1.2
+        uses: TimSchoenle/actions/actions/common/rotate-app-token@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-rotate-app-token-v1.1.3
         with:
           app_ids: |
             ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
@@ -1009,7 +1009,7 @@ jobs:
       # selected no target with a bundle built nothing, and the suites run no bundle.
       - name: Install Built Actions
         if: ${{ needs.build.outputs.artifact-id != '' }}
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
@@ -1046,7 +1046,7 @@ jobs:
       # above put there, which the harness checks against BUILT_ACTIONS_MANIFEST before it runs it.
       - name: Generate Token
         id: token
-        uses: TimSchoenle/actions/actions/common/rotate-app-token@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-rotate-app-token-v1.1.2
+        uses: TimSchoenle/actions/actions/common/rotate-app-token@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-rotate-app-token-v1.1.3
         with:
           app_ids: |
             ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
@@ -1113,7 +1113,7 @@ jobs:
       # selected no target with a bundle built nothing, and the suites run no bundle.
       - name: Install Built Actions
         if: ${{ needs.build.outputs.artifact-id != '' }}
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           expected-manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
