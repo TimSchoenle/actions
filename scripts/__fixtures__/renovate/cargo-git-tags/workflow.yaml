@@ -1,0 +1,14 @@
+name: Fixture
+
+on: push
+
+permissions: {}
+
+jobs:
+  fixture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: ./.github/actions/terrace-setup
+        with:
+          # renovate: datasource=github-releases depName=TimSchoenle/terrace-config extractVersion=^terrace-contract-v(?<version>.*)$
+          version: '0.15.0'

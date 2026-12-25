@@ -1,0 +1,24 @@
+{
+  "description": "Our own Java artifacts, as a Maven Central library and as a Gradle plugin, resolve and share the internal dependencies branch.",
+  "presets": ["default"],
+  "files": {
+    "settings.gradle.kts": "settings.gradle.kts",
+    "gradle/libs.versions.toml": "libs.versions.toml"
+  },
+  "dependencies": [
+    {
+      "manager": "gradle",
+      "depName": "de.timscho:gradle-jextract",
+      "minUpdates": 1,
+      "newValue": "^\\d+\\.\\d+\\.\\d+$",
+      "branchName": "renovate/internal-dependencies"
+    },
+    {
+      "manager": "gradle",
+      "depName": "de.timscho.jextract",
+      "minUpdates": 1,
+      "newValue": "^\\d+\\.\\d+\\.\\d+$",
+      "branchName": "renovate/internal-dependencies"
+    }
+  ]
+}
