@@ -82,13 +82,14 @@
       "groupName": "all non-major action updates"
     },
     {
-      "description": "terrace-config and terrace-legal: one PR for every update of either, whatever its type. Cargo git dependencies on GitHub resolve to packageName `TimSchoenle/<repo>` (older Renovate: the full git URL), never to the crate name, and JitPack publishes the Java modules under `com.github.TimSchoenle.<repo>`.",
+      "description": "Our own libraries: one PR for every update of any of them, whatever its type. They belong together because they share types through terrace-describe, and every crate in a build has to resolve the same terrace-describe tag, so a bump of one alone can fail to compile. Matched by packageName, never by crate name: a Cargo git dependency on GitHub resolves to `TimSchoenle/<repo>` (older Renovate: the full git URL), so a rule listing `tessera-core` matches nothing. A new library repository has to be added here and to the .github/ rule below. The GitHub pattern is case-sensitive on purpose: `timschoenle/tabula` in lower case is a Docker image of an application. The Java libraries are published under `de.timscho` on Maven Central and the Gradle plugin portal, and under `com.github.TimSchoenle` on JitPack. The Checkstyle artifacts of TimSchoenle/actions are included that way, while its GitHub Action pins keep their own groups.",
       "matchPackageNames": [
-        "/^(?:https://github\\.com/)?TimSchoenle/terrace-(?:config|legal)(?:\\.git)?$/i",
-        "/^com\\.github\\.TimSchoenle\\.terrace-(?:config|legal):/i"
+        "/^(?:https://github\\.com/)?TimSchoenle/(?:csp-shell|tabula|terrace-config|terrace-legal|tessera)(?:\\.git)?$/",
+        "/^com\\.github\\.TimSchoenle(?:\\.[^:]+)?:/i",
+        "/^de\\.timscho(?:\\.[^:]+)?:/"
       ],
-      "groupName": "terrace-config and terrace-legal",
-      "groupSlug": "terrace",
+      "groupName": "internal dependencies",
+      "groupSlug": "internal-dependencies",
       "separateMajorMinor": false,
       "separateMultipleMajor": false,
       "separateMinorPatch": false
@@ -115,11 +116,14 @@
       "groupSlug": "ci"
     },
     {
-      "description": "Keeps a terrace pin under .github/, such as the terrace-contract version a workflow gives terrace/setup, in the terrace group above instead of the ci dependencies group, so a terrace-contract release reaches every workflow in the same pull request as the terrace-config crate and the other terrace pins. After the .github/ rules, because a later rule wins.",
+      "description": "Keeps a pin of one of our own libraries under .github/, such as the terrace-contract version a workflow gives terrace/setup, in the internal dependencies group above instead of the ci dependencies group, so a terrace-contract release reaches every workflow in the same pull request as the terrace-config crate. Typed deps rather than ci: Renovate gives a branch that mixes the two the ci type, which would hide a shipped library update from release-please. After the .github/ rules, because a later rule wins.",
       "matchFileNames": [".github/**"],
-      "matchPackageNames": ["/^(?:https://github\\.com/)?TimSchoenle/terrace-(?:config|legal)(?:\\.git)?$/i"],
-      "groupName": "terrace-config and terrace-legal",
-      "groupSlug": "terrace"
+      "matchPackageNames": [
+        "/^(?:https://github\\.com/)?TimSchoenle/(?:csp-shell|tabula|terrace-config|terrace-legal|tessera)(?:\\.git)?$/"
+      ],
+      "semanticCommitType": "deps",
+      "groupName": "internal dependencies",
+      "groupSlug": "internal-dependencies"
     }
   ],
   "customManagers": [
