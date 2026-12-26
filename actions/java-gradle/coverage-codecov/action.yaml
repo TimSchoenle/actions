@@ -233,7 +233,7 @@ runs:
     # stray coverage file it finds under the checkout to the same upload.
     - name: Upload coverage to Codecov
       if: ${{ inputs.dry_run != 'true' }}
-      uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+      uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
       with:
         # renovate: datasource=github-releases depName=codecov/codecov-cli
         version: 'v11.4.0'
@@ -248,7 +248,7 @@ runs:
 
     - name: Upload test results to Codecov
       if: ${{ !cancelled() && inputs.dry_run != 'true' && inputs.test_results == 'true' && steps.reports.outputs.test_results_files != '' }}
-      uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+      uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
       with:
         # renovate: datasource=github-releases depName=codecov/codecov-cli
         version: 'v11.4.0'
