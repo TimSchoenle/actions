@@ -9,7 +9,7 @@ outside the markers.
 
 Commits the merged generator patch from a pull_request run to the pull request branch as a GitHub App, from a workflow_run job.
 
-[actions-common-commit-generated-files-v1.4.5](https://github.com/TimSchoenle/actions/releases/tag/actions-common-commit-generated-files-v1.4.5) · Composite action
+[actions-common-commit-generated-files-v1.4.6](https://github.com/TimSchoenle/actions/releases/tag/actions-common-commit-generated-files-v1.4.6) · Composite action
 <!-- /docs:generated header -->
 
 The commit half of a repository's Generate workflow. It commits the merged patch that
@@ -48,7 +48,7 @@ jobs:
       actions: read # to list and download the pull_request run's artifacts
       contents: read
     steps:
-      - uses: TimSchoenle/actions/actions/common/commit-generated-files@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-commit-generated-files-v1.4.5
+      - uses: TimSchoenle/actions/actions/common/commit-generated-files@actions-common-commit-generated-files-v1.4.6 # tag=actions-common-commit-generated-files-v1.4.6
         with:
           client_id: ${{ vars.BOT_CLIENT_ID }}
           private_key: ${{ secrets.BOT_PRIVATE_KEY }}
