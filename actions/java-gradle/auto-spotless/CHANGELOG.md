@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.14](https://github.com/TimSchoenle/actions/compare/src-actions-java-gradle-auto-spotless-v2.0.13...src-actions-java-gradle-auto-spotless-v2.0.14) (2026-12-26)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2510](https://github.com/TimSchoenle/actions/issues/2510)) ([4d0a418](https://github.com/TimSchoenle/actions/commit/4d0a4180c493dafe88f4382abf54ec87e45693fb))
+
 ## [2.0.13](https://github.com/TimSchoenle/actions/compare/src-actions-java-gradle-auto-spotless-v2.0.12...src-actions-java-gradle-auto-spotless-v2.0.13) (2026-12-24)
 
 
