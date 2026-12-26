@@ -238,7 +238,7 @@ runs:
       uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
       with:
         # renovate: datasource=github-releases depName=codecov/codecov-cli
-        version: 'v11.3.2'
+        version: 'v11.4.0'
         files: ${{ steps.paths.outputs.coverage_file }}
         disable_search: true
         disable_telem: true
@@ -253,7 +253,7 @@ runs:
       uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
       with:
         # renovate: datasource=github-releases depName=codecov/codecov-cli
-        version: 'v11.3.2'
+        version: 'v11.4.0'
         report_type: test_results
         files: ${{ steps.junit.outputs.test_results_file }}
         disable_search: true
