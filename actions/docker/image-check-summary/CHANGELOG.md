@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.18](https://github.com/TimSchoenle/actions/compare/src-actions-docker-image-check-summary-v2.0.17...src-actions-docker-image-check-summary-v2.0.18) (2026-12-26)
+
+
+### Dependencies
+
+* **deps:** update internal action pins ([#2510](https://github.com/TimSchoenle/actions/issues/2510)) ([4d0a418](https://github.com/TimSchoenle/actions/commit/4d0a4180c493dafe88f4382abf54ec87e45693fb))
+
 ## [2.0.17](https://github.com/TimSchoenle/actions/compare/src-actions-docker-image-check-summary-v2.0.16...src-actions-docker-image-check-summary-v2.0.17) (2026-12-24)
 
 
