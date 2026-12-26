@@ -9,7 +9,7 @@ outside the markers.
 
 Releases the configuration contract of a pushed service image: verifies every platform of each image against it, attaches it to each digest as an OCI referrer and reads that back by digest, then signs the images and the referrers and publishes the document with its checksum on the GitHub release. Nothing is attached or signed until every image has passed.
 
-[actions-terrace-release-contract-v1.1.5](https://github.com/TimSchoenle/actions/releases/tag/actions-terrace-release-contract-v1.1.5) · Composite action · Linux runners only
+[actions-terrace-release-contract-v1.1.6](https://github.com/TimSchoenle/actions/releases/tag/actions-terrace-release-contract-v1.1.6) · Composite action · Linux runners only
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -33,7 +33,7 @@ steps:
       path: ${{ runner.temp }}/contracts
       pattern: contract-*
 
-  - uses: TimSchoenle/actions/actions/terrace/release-contract@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-terrace-release-contract-v1.1.5
+  - uses: TimSchoenle/actions/actions/terrace/release-contract@actions-terrace-release-contract-v1.1.6 # tag=actions-terrace-release-contract-v1.1.6
     with:
       version: '0.15.1'
       contracts: ${{ runner.temp }}/contracts
@@ -59,7 +59,7 @@ permissions:
 
 steps:
   # ... push the service's index to both registries, with each digest as a step output ...
-  - uses: TimSchoenle/actions/actions/terrace/release-contract@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-terrace-release-contract-v1.1.5
+  - uses: TimSchoenle/actions/actions/terrace/release-contract@actions-terrace-release-contract-v1.1.6 # tag=actions-terrace-release-contract-v1.1.6
     with:
       version: '0.15.1'
       contract: ${{ runner.temp }}/contract/${{ matrix.service }}.json

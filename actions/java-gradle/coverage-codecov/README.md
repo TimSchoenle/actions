@@ -9,7 +9,7 @@ outside the markers.
 
 Action that measures Java and Kotlin test coverage with JaCoCo through Gradle, and uploads the coverage reports and the JUnit test results to Codecov.
 
-[actions-java-gradle-coverage-codecov-v1.2.5](https://github.com/TimSchoenle/actions/releases/tag/actions-java-gradle-coverage-codecov-v1.2.5) · Composite action
+[actions-java-gradle-coverage-codecov-v1.2.6](https://github.com/TimSchoenle/actions/releases/tag/actions-java-gradle-coverage-codecov-v1.2.6) · Composite action
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -37,7 +37,7 @@ jobs:
       contents: read # to fetch code
       id-token: write # to authenticate the upload with OIDC
     steps:
-      - uses: TimSchoenle/actions/actions/java-gradle/coverage-codecov@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-java-gradle-coverage-codecov-v1.2.5
+      - uses: TimSchoenle/actions/actions/java-gradle/coverage-codecov@actions-java-gradle-coverage-codecov-v1.2.6 # tag=actions-java-gradle-coverage-codecov-v1.2.6
         with:
           java_version: '21'
           flags: unit

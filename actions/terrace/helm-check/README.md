@@ -9,7 +9,7 @@ outside the markers.
 
 Runs every offline configuration contract gate over the charts a change touched, with terrace-contract sync --check. Findings become annotations and a job summary. Writes nothing and needs no write token.
 
-[actions-terrace-helm-check-v1.1.14](https://github.com/TimSchoenle/actions/releases/tag/actions-terrace-helm-check-v1.1.14) · Composite action
+[actions-terrace-helm-check-v1.1.15](https://github.com/TimSchoenle/actions/releases/tag/actions-terrace-helm-check-v1.1.15) · Composite action
 <!-- /docs:generated header -->
 
 <!-- docs:generated usage -->
@@ -38,7 +38,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: TimSchoenle/actions/actions/terrace/helm-check@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-terrace-helm-check-v1.1.14
+      - uses: TimSchoenle/actions/actions/terrace/helm-check@actions-terrace-helm-check-v1.1.15 # tag=actions-terrace-helm-check-v1.1.15
 ```
 <!-- /docs:generated usage -->
 

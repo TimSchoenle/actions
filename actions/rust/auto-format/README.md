@@ -9,7 +9,7 @@ outside the markers.
 
 Runs cargo fmt and uploads the changes as a patch artifact for common/commit-patch to commit from a separate job. Holds no token.
 
-[actions-rust-auto-format-v2.0.11](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-auto-format-v2.0.11) · Composite action
+[actions-rust-auto-format-v2.0.12](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-auto-format-v2.0.12) · Composite action
 <!-- /docs:generated header -->
 
 The action runs `cargo fmt` in the caller's checkout and uploads what it changed as a
@@ -56,7 +56,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
 
       - id: format
-        uses: TimSchoenle/actions/actions/rust/auto-format@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-rust-auto-format-v2.0.11
+        uses: TimSchoenle/actions/actions/rust/auto-format@actions-rust-auto-format-v2.0.12 # tag=actions-rust-auto-format-v2.0.12
         with:
           artifact_name: rust-auto-format
 

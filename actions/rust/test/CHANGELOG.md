@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.15](https://github.com/TimSchoenle/actions/compare/src-actions-rust-test-v2.0.14...src-actions-rust-test-v2.0.15) (2026-12-26)
+
+
+### Dependencies
+
+* **deps:** update taiki-e/install-action action to v2.91.7 ([#2513](https://github.com/TimSchoenle/actions/issues/2513)) ([ecf9451](https://github.com/TimSchoenle/actions/commit/ecf945120e6e8878591454af12cdda2831302dd6))
+
 ## [2.0.14](https://github.com/TimSchoenle/actions/compare/src-actions-rust-test-v2.0.13...src-actions-rust-test-v2.0.14) (2026-12-24)
 
 
