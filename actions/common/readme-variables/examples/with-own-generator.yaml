@@ -9,6 +9,6 @@
 
 - name: Collect the README payload
   id: variables
-  uses: TimSchoenle/actions/actions/common/readme-variables@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-readme-variables-v2.1.14
+  uses: TimSchoenle/actions/actions/common/readme-variables@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-readme-variables-v2.1.15
   with:
     extra: ${{ steps.config.outputs.json }}

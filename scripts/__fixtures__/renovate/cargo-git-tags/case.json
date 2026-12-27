@@ -1,22 +1,67 @@
 {
-  "description": "Cargo git dependencies pinned by monorepo and plain release tags resolve, stay on their own component and keep their group.",
+  "description": "Our own libraries, as Cargo git dependencies pinned by monorepo and plain release tags and as a terrace-contract pin in a workflow, resolve, stay on their own component and share one branch.",
   "presets": ["default"],
   "files": {
-    "Cargo.toml": "Cargo.toml"
+    "Cargo.toml": "Cargo.toml",
+    ".github/workflows/fixture.yaml": "workflow.yaml"
   },
   "dependencies": [
     {
       "manager": "cargo",
       "depName": "csp-shell",
       "minUpdates": 1,
-      "newValue": "^csp-shell-v\\d+\\.\\d+\\.\\d+$"
+      "newValue": "^csp-shell-v\\d+\\.\\d+\\.\\d+$",
+      "branchName": "renovate/internal-dependencies"
     },
     {
       "manager": "cargo",
       "depName": "terrace-config",
       "minUpdates": 1,
       "newValue": "^v\\d+\\.\\d+\\.\\d+$",
-      "branchName": "renovate/terrace"
+      "branchName": "renovate/internal-dependencies"
+    },
+    {
+      "manager": "cargo",
+      "depName": "terrace-legal",
+      "minUpdates": 1,
+      "newValue": "^v\\d+\\.\\d+\\.\\d+$",
+      "branchName": "renovate/internal-dependencies"
+    },
+    {
+      "manager": "cargo",
+      "depName": "tessera-core",
+      "minUpdates": 1,
+      "newValue": "^v\\d+\\.\\d+\\.\\d+$",
+      "branchName": "renovate/internal-dependencies"
+    },
+    {
+      "manager": "cargo",
+      "depName": "tessera-pg",
+      "minUpdates": 1,
+      "newValue": "^v\\d+\\.\\d+\\.\\d+$",
+      "branchName": "renovate/internal-dependencies"
+    },
+    {
+      "manager": "cargo",
+      "depName": "tabula-core",
+      "minUpdates": 1,
+      "newValue": "^v\\d+\\.\\d+\\.\\d+$",
+      "branchName": "renovate/internal-dependencies"
+    },
+    {
+      "manager": "cargo",
+      "depName": "tabula-store-pg",
+      "minUpdates": 1,
+      "newValue": "^v\\d+\\.\\d+\\.\\d+$",
+      "branchName": "renovate/internal-dependencies"
+    },
+    {
+      "manager": "regex",
+      "depName": "TimSchoenle/terrace-config",
+      "packageFile": ".github/workflows/fixture.yaml",
+      "minUpdates": 1,
+      "newValue": "^\\d+\\.\\d+\\.\\d+$",
+      "branchName": "renovate/internal-dependencies"
     }
   ]
 }

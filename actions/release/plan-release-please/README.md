@@ -44,7 +44,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: TimSchoenle/actions/actions/release/plan-release-please@actions-release-plan-release-please-v1.1.10 # tag=actions-release-plan-release-please-v1.1.10
+      - uses: TimSchoenle/actions/actions/release/plan-release-please@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-plan-release-please-v1.1.10
         with:
           mode: preflight
 
@@ -61,7 +61,7 @@ jobs:
       pull-request: ${{ steps.plan.outputs.pull-request }}
     steps:
       - id: plan
-        uses: TimSchoenle/actions/actions/release/plan-release-please@actions-release-plan-release-please-v1.1.10 # tag=actions-release-plan-release-please-v1.1.10
+        uses: TimSchoenle/actions/actions/release/plan-release-please@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-plan-release-please-v1.1.10
         with:
           mode: plan
           release-pr-author-id: '248313786' # the release App's bot user

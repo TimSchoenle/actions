@@ -6,5 +6,10 @@ edition = "2024"
 [dependencies]
 # Monorepo release tag: `<component>-v<version>`. The repository also tags `csp-policy-v*`.
 csp-shell = { git = "https://github.com/TimSchoenle/csp-shell", tag = "csp-shell-v0.2.0" }
-# Plain release tag, grouped with terrace-legal by the default preset.
+# Plain release tags. The default preset groups every library of ours, however its crates are named.
 terrace-config = { git = "https://github.com/TimSchoenle/terrace-config", tag = "v0.15.1", default-features = false }
+terrace-legal = { git = "https://github.com/TimSchoenle/terrace-legal", tag = "v0.5.0" }
+tessera-core = { git = "https://github.com/TimSchoenle/tessera", tag = "v0.2.0" }
+tessera-pg = { git = "https://github.com/TimSchoenle/tessera", tag = "v0.2.0" }
+tabula-core = { git = "https://github.com/TimSchoenle/tabula", tag = "v1.2.0" }
+tabula-store-pg = { git = "https://github.com/TimSchoenle/tabula", tag = "v1.2.0" }

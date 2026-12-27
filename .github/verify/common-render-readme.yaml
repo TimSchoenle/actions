@@ -86,7 +86,7 @@ jobs:
 
       - name: Find The Stale Patch
         id: find
-        uses: TimSchoenle/actions/actions/common/find-patch@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-find-patch-v1.2.4
+        uses: TimSchoenle/actions/actions/common/find-patch@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-find-patch-v1.2.5
         with:
           artifact_name: ${{ steps.stale.outputs.artifact_name }}
 

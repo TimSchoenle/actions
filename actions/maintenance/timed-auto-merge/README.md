@@ -59,7 +59,7 @@ jobs:
           permission-pull-requests: write
 
       - name: Approve and Auto-merge
-        uses: TimSchoenle/actions/actions/maintenance/timed-auto-merge@actions-maintenance-timed-auto-merge-v3.1.9 # tag=actions-maintenance-timed-auto-merge-v3.1.9
+        uses: TimSchoenle/actions/actions/maintenance/timed-auto-merge@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-maintenance-timed-auto-merge-v3.1.9
         with:
           token: ${{ steps.token.outputs.token }}
           # Database ID of the bot account that opens the release pull requests.

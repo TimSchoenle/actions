@@ -44,7 +44,7 @@ jobs:
 
       - name: Create Patch
         id: patch
-        uses: TimSchoenle/actions/actions/common/create-patch@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-create-patch-v2.1.6
+        uses: TimSchoenle/actions/actions/common/create-patch@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-create-patch-v2.1.7
         with:
           artifact_name: auto-format
 

@@ -78,7 +78,7 @@ runs:
     - name: Find The Merged Patch
       id: find
       if: steps.event.outputs.proceed == 'true'
-      uses: TimSchoenle/actions/actions/common/find-patch@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-find-patch-v1.2.4
+      uses: TimSchoenle/actions/actions/common/find-patch@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-find-patch-v1.2.5
       with:
         run_id: ${{ github.event.workflow_run.id }}
         artifact_name: ${{ inputs.artifact_name }}
@@ -113,7 +113,7 @@ runs:
     - name: Fetch The Pull Request Head
       id: fetch
       if: steps.find.outputs.has_changes == 'true' && (steps.event.outputs.fork != 'true' || steps.fork.outputs.proceed == 'true')
-      uses: TimSchoenle/actions/actions/common/fetch-head@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-fetch-head-v2.1.4
+      uses: TimSchoenle/actions/actions/common/fetch-head@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-fetch-head-v2.1.5
       with:
         sha: ${{ github.event.workflow_run.head_sha }}
 
@@ -131,7 +131,7 @@ runs:
     - name: Commit The Generated Files
       id: commit
       if: steps.find.outputs.has_changes == 'true' && (steps.event.outputs.fork != 'true' || steps.fork.outputs.proceed == 'true')
-      uses: TimSchoenle/actions/actions/common/commit-patch@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-commit-patch-v3.2.6
+      uses: TimSchoenle/actions/actions/common/commit-patch@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-commit-patch-v3.2.7
       with:
         directory: ${{ steps.find.outputs.directory }}
         token: ${{ steps.token.outputs.token }}

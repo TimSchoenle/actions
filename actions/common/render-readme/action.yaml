@@ -95,7 +95,7 @@ runs:
 
     - name: Collect The README Payload
       id: variables
-      uses: TimSchoenle/actions/actions/common/readme-variables@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-readme-variables-v2.1.14
+      uses: TimSchoenle/actions/actions/common/readme-variables@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-readme-variables-v2.1.15
       with:
         manifest: ${{ inputs.manifest }}
         docs-dir: ${{ inputs.docs-dir }}
@@ -103,7 +103,7 @@ runs:
         branch: ${{ steps.resolve.outputs.branch }}
 
     - name: Render The README
-      uses: TimSchoenle/actions/actions/common/render-template@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-render-template-v3.0.14
+      uses: TimSchoenle/actions/actions/common/render-template@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-render-template-v3.0.15
       with:
         template: ${{ inputs.template }}
         output: ${{ inputs.output }}
@@ -114,7 +114,7 @@ runs:
     - name: Create Patch
       id: patch
       if: steps.resolve.outputs.check == 'false'
-      uses: TimSchoenle/actions/actions/common/create-patch@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-create-patch-v2.1.6
+      uses: TimSchoenle/actions/actions/common/create-patch@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-create-patch-v2.1.7
       with:
         artifact_name: ${{ inputs.artifact_name }}
         paths: ${{ inputs.output }}

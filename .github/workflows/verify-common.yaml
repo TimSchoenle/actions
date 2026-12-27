@@ -217,7 +217,7 @@ jobs:
 
       # Installs the bundles the build job built from this commit; dist/ is not committed.
       - name: Install Built Actions
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ inputs.artifact-id }}
           expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
@@ -438,7 +438,7 @@ jobs:
 
       - name: Setup E2E Test Environment
         id: setup
-        uses: TimSchoenle/actions/actions/test/setup-e2e@7594d1c64de290a99195e47fc6d7b5699243b951 # tag=actions-test-setup-e2e-v1.2.8
+        uses: TimSchoenle/actions/actions/test/setup-e2e@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-test-setup-e2e-v1.2.9
         with:
           app_id: ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
           private_key: ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
@@ -585,7 +585,7 @@ jobs:
       # would report a second, misleading failure on top of the real result.
       - name: Cleanup Test Pull Request
         if: always() && steps.create-pr.outputs.pr_number != ''
-        uses: TimSchoenle/actions/actions/common/close-pull-request@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-close-pull-request-v2.0.14
+        uses: TimSchoenle/actions/actions/common/close-pull-request@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-close-pull-request-v2.0.15
         with:
           token: ${{ steps.setup.outputs.token }}
           repository: ${{ env.TEST_REPO }}
@@ -593,7 +593,7 @@ jobs:
 
       - name: Cleanup Test Branch
         if: always()
-        uses: TimSchoenle/actions/actions/common/delete-branch@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-delete-branch-v2.0.15
+        uses: TimSchoenle/actions/actions/common/delete-branch@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-delete-branch-v2.0.16
         with:
           token: ${{ steps.setup.outputs.token }}
           repository: ${{ env.TEST_REPO }}
@@ -630,7 +630,7 @@ jobs:
 
       - name: Setup E2E Test Environment
         id: setup
-        uses: TimSchoenle/actions/actions/test/setup-e2e@7594d1c64de290a99195e47fc6d7b5699243b951 # tag=actions-test-setup-e2e-v1.2.8
+        uses: TimSchoenle/actions/actions/test/setup-e2e@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-test-setup-e2e-v1.2.9
         with:
           app_id: ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
           private_key: ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
@@ -673,7 +673,7 @@ jobs:
       # would report a second, misleading failure on top of the real result.
       - name: Cleanup Test Pull Request
         if: always() && steps.create-pr.outputs.pr_number != ''
-        uses: TimSchoenle/actions/actions/common/close-pull-request@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-close-pull-request-v2.0.14
+        uses: TimSchoenle/actions/actions/common/close-pull-request@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-close-pull-request-v2.0.15
         with:
           token: ${{ steps.setup.outputs.token }}
           repository: ${{ env.TEST_REPO }}
@@ -681,7 +681,7 @@ jobs:
 
       - name: Cleanup Test Branch
         if: always()
-        uses: TimSchoenle/actions/actions/common/delete-branch@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-delete-branch-v2.0.15
+        uses: TimSchoenle/actions/actions/common/delete-branch@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-delete-branch-v2.0.16
         with:
           token: ${{ steps.setup.outputs.token }}
           repository: ${{ env.TEST_REPO }}
@@ -718,7 +718,7 @@ jobs:
 
       - name: Setup E2E Test Environment
         id: setup
-        uses: TimSchoenle/actions/actions/test/setup-e2e@7594d1c64de290a99195e47fc6d7b5699243b951 # tag=actions-test-setup-e2e-v1.2.8
+        uses: TimSchoenle/actions/actions/test/setup-e2e@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-test-setup-e2e-v1.2.9
         with:
           app_id: ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
           private_key: ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
@@ -762,7 +762,7 @@ jobs:
       # would report a second, misleading failure on top of the real result.
       - name: Cleanup Test Pull Request
         if: always() && steps.create-pr.outputs.pr_number != ''
-        uses: TimSchoenle/actions/actions/common/close-pull-request@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-close-pull-request-v2.0.14
+        uses: TimSchoenle/actions/actions/common/close-pull-request@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-close-pull-request-v2.0.15
         with:
           token: ${{ steps.setup.outputs.token }}
           repository: ${{ env.TEST_REPO }}
@@ -770,7 +770,7 @@ jobs:
 
       - name: Cleanup Test Branch
         if: always()
-        uses: TimSchoenle/actions/actions/common/delete-branch@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-delete-branch-v2.0.15
+        uses: TimSchoenle/actions/actions/common/delete-branch@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-delete-branch-v2.0.16
         with:
           token: ${{ steps.setup.outputs.token }}
           repository: ${{ env.TEST_REPO }}
@@ -807,7 +807,7 @@ jobs:
 
       - name: Setup E2E Test Environment
         id: setup
-        uses: TimSchoenle/actions/actions/test/setup-e2e@7594d1c64de290a99195e47fc6d7b5699243b951 # tag=actions-test-setup-e2e-v1.2.8
+        uses: TimSchoenle/actions/actions/test/setup-e2e@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-test-setup-e2e-v1.2.9
         with:
           app_id: ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
           private_key: ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
@@ -933,7 +933,7 @@ jobs:
       # would report a second, misleading failure on top of the real result.
       - name: Cleanup Test Pull Request
         if: always() && steps.create-pr-reset.outputs.pr_number != ''
-        uses: TimSchoenle/actions/actions/common/close-pull-request@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-close-pull-request-v2.0.14
+        uses: TimSchoenle/actions/actions/common/close-pull-request@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-close-pull-request-v2.0.15
         with:
           token: ${{ steps.setup.outputs.token }}
           repository: ${{ env.TEST_REPO }}
@@ -941,7 +941,7 @@ jobs:
 
       - name: Cleanup Test Branch
         if: always()
-        uses: TimSchoenle/actions/actions/common/delete-branch@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-delete-branch-v2.0.15
+        uses: TimSchoenle/actions/actions/common/delete-branch@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-delete-branch-v2.0.16
         with:
           token: ${{ steps.setup.outputs.token }}
           repository: ${{ env.TEST_REPO }}
@@ -982,7 +982,7 @@ jobs:
 
       - name: Setup E2E Test Environment
         id: setup
-        uses: TimSchoenle/actions/actions/test/setup-e2e@7594d1c64de290a99195e47fc6d7b5699243b951 # tag=actions-test-setup-e2e-v1.2.8
+        uses: TimSchoenle/actions/actions/test/setup-e2e@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-test-setup-e2e-v1.2.9
         with:
           app_id: ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
           private_key: ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
@@ -1072,7 +1072,7 @@ jobs:
       # would report a second, misleading failure on top of the real result.
       - name: Cleanup Test Pull Request
         if: always() && steps.create-pr.outputs.pr_number != ''
-        uses: TimSchoenle/actions/actions/common/close-pull-request@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-close-pull-request-v2.0.14
+        uses: TimSchoenle/actions/actions/common/close-pull-request@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-close-pull-request-v2.0.15
         with:
           token: ${{ steps.setup.outputs.token }}
           repository: ${{ env.TEST_REPO }}
@@ -1080,7 +1080,7 @@ jobs:
 
       - name: Cleanup Test Branch
         if: always()
-        uses: TimSchoenle/actions/actions/common/delete-branch@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-delete-branch-v2.0.15
+        uses: TimSchoenle/actions/actions/common/delete-branch@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-delete-branch-v2.0.16
         with:
           token: ${{ steps.setup.outputs.token }}
           repository: ${{ env.TEST_REPO }}
@@ -1122,7 +1122,7 @@ jobs:
 
       # Installs the bundles the build job built from this commit; dist/ is not committed.
       - name: Install Built Actions
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ inputs.artifact-id }}
           expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
@@ -1221,7 +1221,7 @@ jobs:
 
       # Installs the bundles the build job built from this commit; dist/ is not committed.
       - name: Install Built Actions
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ inputs.artifact-id }}
           expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
@@ -1294,7 +1294,7 @@ jobs:
 
       # Installs the bundles the build job built from this commit; dist/ is not committed.
       - name: Install Built Actions
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ inputs.artifact-id }}
           expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
@@ -1378,7 +1378,7 @@ jobs:
 
       # Installs the bundles the build job built from this commit; dist/ is not committed.
       - name: Install Built Actions
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ inputs.artifact-id }}
           expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
@@ -1474,7 +1474,7 @@ jobs:
 
       # Installs the bundles the build job built from this commit; dist/ is not committed.
       - name: Install Built Actions
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ inputs.artifact-id }}
           expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
@@ -1603,7 +1603,7 @@ jobs:
 
       # Installs the bundles the build job built from this commit; dist/ is not committed.
       - name: Install Built Actions
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ inputs.artifact-id }}
           expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
@@ -1645,7 +1645,7 @@ jobs:
 
       # Installs the bundles the build job built from this commit; dist/ is not committed.
       - name: Install Built Actions
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ inputs.artifact-id }}
           expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
@@ -1687,7 +1687,7 @@ jobs:
 
       # Installs the bundles the build job built from this commit; dist/ is not committed.
       - name: Install Built Actions
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ inputs.artifact-id }}
           expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
@@ -1727,7 +1727,7 @@ jobs:
 
       # Installs the bundles the build job built from this commit; dist/ is not committed.
       - name: Install Built Actions
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ inputs.artifact-id }}
           expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
@@ -1771,7 +1771,7 @@ jobs:
 
       # Installs the bundles the build job built from this commit; dist/ is not committed.
       - name: Install Built Actions
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ inputs.artifact-id }}
           expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
@@ -1815,7 +1815,7 @@ jobs:
 
       # Installs the bundles the build job built from this commit; dist/ is not committed.
       - name: Install Built Actions
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ inputs.artifact-id }}
           expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
@@ -1830,7 +1830,7 @@ jobs:
 
       # The verdict's own checkout cleaned the workspace, and the gitignored bundles with it.
       - name: Reinstall Built Actions
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ inputs.artifact-id }}
           expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
@@ -1893,7 +1893,7 @@ jobs:
 
       # Installs the bundles the build job built from this commit; dist/ is not committed.
       - name: Install Built Actions
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ inputs.artifact-id }}
           expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
@@ -1908,7 +1908,7 @@ jobs:
 
       # The verdict's own checkout cleaned the workspace, and the gitignored bundles with it.
       - name: Reinstall Built Actions
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ inputs.artifact-id }}
           expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
@@ -1964,7 +1964,7 @@ jobs:
 
       # Installs the bundles the build job built from this commit; dist/ is not committed.
       - name: Install Built Actions
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ inputs.artifact-id }}
           expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
@@ -1991,7 +1991,7 @@ jobs:
 
       # The verdict's own checkout cleaned the workspace, and the gitignored bundles with it.
       - name: Reinstall Built Actions
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ inputs.artifact-id }}
           expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
@@ -2051,7 +2051,7 @@ jobs:
 
       # Installs the bundles the build job built from this commit; dist/ is not committed.
       - name: Install Built Actions
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ inputs.artifact-id }}
           expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
@@ -2157,7 +2157,7 @@ jobs:
 
       # Installs the bundles the build job built from this commit; dist/ is not committed.
       - name: Install Built Actions
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ inputs.artifact-id }}
           expected-manifest-sha256: ${{ inputs.manifest-sha256 }}
@@ -2361,7 +2361,7 @@ jobs:
 
       - name: Find The Stale Patch
         id: find
-        uses: TimSchoenle/actions/actions/common/find-patch@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-find-patch-v1.2.4
+        uses: TimSchoenle/actions/actions/common/find-patch@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-find-patch-v1.2.5
         with:
           artifact_name: ${{ steps.stale.outputs.artifact_name }}
 
@@ -2421,7 +2421,7 @@ jobs:
 
       - name: Setup E2E Test Environment
         id: setup
-        uses: TimSchoenle/actions/actions/test/setup-e2e@7594d1c64de290a99195e47fc6d7b5699243b951 # tag=actions-test-setup-e2e-v1.2.8
+        uses: TimSchoenle/actions/actions/test/setup-e2e@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-test-setup-e2e-v1.2.9
         with:
           app_id: ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
           private_key: ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
@@ -2432,7 +2432,7 @@ jobs:
 
       - name: Create Test Branch
         id: branch
-        uses: TimSchoenle/actions/actions/common/create-branch@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-create-branch-v2.0.14
+        uses: TimSchoenle/actions/actions/common/create-branch@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-create-branch-v2.0.15
         with:
           token: ${{ steps.setup.outputs.token }}
           repository: ${{ env.TEST_REPO }}
@@ -2560,7 +2560,7 @@ jobs:
 
       - name: Cleanup Branch
         if: always()
-        uses: TimSchoenle/actions/actions/common/delete-branch@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-delete-branch-v2.0.15
+        uses: TimSchoenle/actions/actions/common/delete-branch@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-delete-branch-v2.0.16
         with:
           token: ${{ steps.setup.outputs.token }}
           repository: ${{ env.TEST_REPO }}
@@ -2600,7 +2600,7 @@ jobs:
 
       - name: Setup E2E Test Environment
         id: setup
-        uses: TimSchoenle/actions/actions/test/setup-e2e@7594d1c64de290a99195e47fc6d7b5699243b951 # tag=actions-test-setup-e2e-v1.2.8
+        uses: TimSchoenle/actions/actions/test/setup-e2e@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-test-setup-e2e-v1.2.9
         with:
           app_id: ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
           private_key: ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
@@ -2611,7 +2611,7 @@ jobs:
 
       - name: Create Test Branch
         id: branch
-        uses: TimSchoenle/actions/actions/common/create-branch@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-create-branch-v2.0.14
+        uses: TimSchoenle/actions/actions/common/create-branch@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-create-branch-v2.0.15
         with:
           token: ${{ steps.setup.outputs.token }}
           repository: ${{ env.TEST_REPO }}
@@ -2696,7 +2696,7 @@ jobs:
 
       - name: Cleanup Branch
         if: always()
-        uses: TimSchoenle/actions/actions/common/delete-branch@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-delete-branch-v2.0.15
+        uses: TimSchoenle/actions/actions/common/delete-branch@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-delete-branch-v2.0.16
         with:
           token: ${{ steps.setup.outputs.token }}
           repository: ${{ env.TEST_REPO }}
@@ -2735,7 +2735,7 @@ jobs:
 
       - name: Setup E2E Test Environment
         id: setup
-        uses: TimSchoenle/actions/actions/test/setup-e2e@7594d1c64de290a99195e47fc6d7b5699243b951 # tag=actions-test-setup-e2e-v1.2.8
+        uses: TimSchoenle/actions/actions/test/setup-e2e@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-test-setup-e2e-v1.2.9
         with:
           app_id: ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
           private_key: ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
@@ -2746,7 +2746,7 @@ jobs:
 
       - name: Create Test Branch
         id: branch
-        uses: TimSchoenle/actions/actions/common/create-branch@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-create-branch-v2.0.14
+        uses: TimSchoenle/actions/actions/common/create-branch@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-create-branch-v2.0.15
         with:
           token: ${{ steps.setup.outputs.token }}
           repository: ${{ env.TEST_REPO }}
@@ -2798,7 +2798,7 @@ jobs:
 
       - name: Cleanup Branch
         if: always()
-        uses: TimSchoenle/actions/actions/common/delete-branch@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-delete-branch-v2.0.15
+        uses: TimSchoenle/actions/actions/common/delete-branch@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-delete-branch-v2.0.16
         with:
           token: ${{ steps.setup.outputs.token }}
           repository: ${{ env.TEST_REPO }}
@@ -2853,7 +2853,7 @@ jobs:
 
       - name: Setup E2E Test Environment
         id: setup
-        uses: TimSchoenle/actions/actions/test/setup-e2e@7594d1c64de290a99195e47fc6d7b5699243b951 # tag=actions-test-setup-e2e-v1.2.8
+        uses: TimSchoenle/actions/actions/test/setup-e2e@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-test-setup-e2e-v1.2.9
         with:
           app_id: ${{ secrets.ACTIONS_TEST_BOT_APP_ID }}
           private_key: ${{ secrets.ACTIONS_TEST_BOT_PRIVATE_KEY }}
@@ -2864,7 +2864,7 @@ jobs:
 
       - name: Create Test Branch
         id: branch
-        uses: TimSchoenle/actions/actions/common/create-branch@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-create-branch-v2.0.14
+        uses: TimSchoenle/actions/actions/common/create-branch@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-create-branch-v2.0.15
         with:
           token: ${{ steps.setup.outputs.token }}
           repository: ${{ env.TEST_REPO }}
@@ -2926,7 +2926,7 @@ jobs:
 
       - name: Cleanup Branch
         if: always()
-        uses: TimSchoenle/actions/actions/common/delete-branch@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-common-delete-branch-v2.0.15
+        uses: TimSchoenle/actions/actions/common/delete-branch@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-common-delete-branch-v2.0.16
         with:
           token: ${{ steps.setup.outputs.token }}
           repository: ${{ env.TEST_REPO }}
@@ -2962,7 +2962,7 @@ jobs:
 
       # Installs the bundles the build job built from this commit; dist/ is not committed.
       - name: Install Built Actions
-        uses: TimSchoenle/actions/actions/release/install-built-actions@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-release-install-built-actions-v1.4.1
+        uses: TimSchoenle/actions/actions/release/install-built-actions@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-release-install-built-actions-v1.4.2
         with:
           artifact-id: ${{ inputs.artifact-id }}
           expected-manifest-sha256: ${{ inputs.manifest-sha256 }}

@@ -46,7 +46,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: TimSchoenle/actions/actions/security/zizmor@actions-security-zizmor-v2.0.15 # tag=actions-security-zizmor-v2.0.15
+      - uses: TimSchoenle/actions/actions/security/zizmor@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-security-zizmor-v2.0.15
 ```
 <!-- /docs:generated usage -->
 
