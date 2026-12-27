@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.6](https://github.com/TimSchoenle/actions/compare/src-actions-java-gradle-coverage-codecov-v1.2.5...src-actions-java-gradle-coverage-codecov-v1.2.6) (2026-12-26)
+
+
+### Dependencies
+
+* **deps:** update codecov/codecov-action action to v7.2.0 ([#2518](https://github.com/TimSchoenle/actions/issues/2518)) ([8e59c92](https://github.com/TimSchoenle/actions/commit/8e59c92fc3e6383961dbbacdb6da962babb4c0fb))
+* **deps:** update dependency codecov/codecov-cli to v11.4.0 ([#2515](https://github.com/TimSchoenle/actions/issues/2515)) ([963feec](https://github.com/TimSchoenle/actions/commit/963feec27e9f0498adb18af327cfb13f2c440ad4))
+
 ## [1.2.5](https://github.com/TimSchoenle/actions/compare/src-actions-java-gradle-coverage-codecov-v1.2.4...src-actions-java-gradle-coverage-codecov-v1.2.5) (2026-12-24)
 
 
