@@ -68,7 +68,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: TimSchoenle/actions/actions/common/generated-files-verdict@actions-common-generated-files-verdict-v1.2.16 # tag=actions-common-generated-files-verdict-v1.2.16
+      - uses: TimSchoenle/actions/actions/common/generated-files-verdict@a912c7f4ca575ec774c791fb5f9dbb695f82c9e5 # tag=actions-common-generated-files-verdict-v1.2.16
         with:
           needs: ${{ toJSON(needs) }}
 ```
