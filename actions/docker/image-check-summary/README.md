@@ -30,7 +30,7 @@ jobs:
         platform: [linux/amd64, linux/arm64]
     steps:
       # ... build and load ...
-      - uses: TimSchoenle/actions/actions/docker/image-check@actions-docker-image-check-v1.1.28 # tag=actions-docker-image-check-v1.1.28
+      - uses: TimSchoenle/actions/actions/docker/image-check@a912c7f4ca575ec774c791fb5f9dbb695f82c9e5 # tag=actions-docker-image-check-v1.1.28
         with:
           image: app:test
           platform: ${{ matrix.platform }}
@@ -45,7 +45,7 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - uses: TimSchoenle/actions/actions/docker/image-check-summary@actions-docker-image-check-summary-v2.0.18 # tag=actions-docker-image-check-summary-v2.0.18
+      - uses: TimSchoenle/actions/actions/docker/image-check-summary@a912c7f4ca575ec774c791fb5f9dbb695f82c9e5 # tag=actions-docker-image-check-summary-v2.0.18
 ```
 <!-- /docs:generated usage -->
 

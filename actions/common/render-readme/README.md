@@ -41,14 +41,14 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
       - id: readme
-        uses: TimSchoenle/actions/actions/common/render-readme@actions-common-render-readme-v1.1.11 # tag=actions-common-render-readme-v1.1.11
+        uses: TimSchoenle/actions/actions/common/render-readme@a912c7f4ca575ec774c791fb5f9dbb695f82c9e5 # tag=actions-common-render-readme-v1.1.11
 ```
 
 ### Drift gate on the default branch
 
 ```yaml
 # The drift gate on the default branch. Give it the same inputs as the generator job.
-- uses: TimSchoenle/actions/actions/common/render-readme@actions-common-render-readme-v1.1.11 # tag=actions-common-render-readme-v1.1.11
+- uses: TimSchoenle/actions/actions/common/render-readme@a912c7f4ca575ec774c791fb5f9dbb695f82c9e5 # tag=actions-common-render-readme-v1.1.11
   with:
     check: 'true'
 ```

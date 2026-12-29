@@ -1,4 +1,4 @@
 # The drift gate on the default branch. Give it the same inputs as the generator job.
-- uses: TimSchoenle/actions/actions/common/render-readme@dae42664f547544b445d1a5cefea468bff76a7b2 # tag=actions-common-render-readme-v1.1.10
+- uses: TimSchoenle/actions/actions/common/render-readme@a912c7f4ca575ec774c791fb5f9dbb695f82c9e5 # tag=actions-common-render-readme-v1.1.11
   with:
     check: 'true'

@@ -37,7 +37,7 @@ jobs:
       contents: read # to fetch code
       id-token: write # to authenticate the upload with OIDC
     steps:
-      - uses: TimSchoenle/actions/actions/rust/coverage-codecov@actions-rust-coverage-codecov-v2.1.15 # tag=actions-rust-coverage-codecov-v2.1.15
+      - uses: TimSchoenle/actions/actions/rust/coverage-codecov@a912c7f4ca575ec774c791fb5f9dbb695f82c9e5 # tag=actions-rust-coverage-codecov-v2.1.15
         with:
           flags: unit
 ```
