@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.15](https://github.com/TimSchoenle/actions/compare/src-actions-helm-update-chart-version-v1.8.14...src-actions-helm-update-chart-version-v1.8.15) (2026-12-29)
+
+
+### Dependencies
+
+* **deps:** update timschoenle/actions/actions/common/create-pull-request to vactions-common-create-pull-request-v1.0.43 ([#2521](https://github.com/TimSchoenle/actions/issues/2521)) ([f44d44f](https://github.com/TimSchoenle/actions/commit/f44d44fe04c0e60f4bcf207e457947e3dbfcfcc6))
+
 ## [1.8.14](https://github.com/TimSchoenle/actions/compare/src-actions-helm-update-chart-version-v1.8.13...src-actions-helm-update-chart-version-v1.8.14) (2026-12-26)
 
 
