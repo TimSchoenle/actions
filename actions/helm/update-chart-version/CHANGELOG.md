@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.16](https://github.com/TimSchoenle/actions/compare/src-actions-helm-update-chart-version-v1.8.15...src-actions-helm-update-chart-version-v1.8.16) (2026-12-29)
+
+
+### Dependencies
+
+* **deps:** update dependency inquirer to v16.0.3 ([#2525](https://github.com/TimSchoenle/actions/issues/2525)) ([6dc1fe5](https://github.com/TimSchoenle/actions/commit/6dc1fe5f4ade82a9baba3c753a5ade4a6f0408d0))
+
 ## [1.8.15](https://github.com/TimSchoenle/actions/compare/src-actions-helm-update-chart-version-v1.8.14...src-actions-helm-update-chart-version-v1.8.15) (2026-12-29)
 
 
