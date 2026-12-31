@@ -63,7 +63,7 @@ is not, including older versions of a component whose neighbours have since rele
 | Component | Version | Supported |
 | --- | --- | --- |
 | [Apply Helm Chart Updates](./actions/helm/apply-chart-updates) | [actions-helm-apply-chart-updates-v2.0.15](https://github.com/TimSchoenle/actions/releases/tag/actions-helm-apply-chart-updates-v2.0.15) | :white_check_mark: |
-| [Update Helm Chart Version](./actions/helm/update-chart-version) | [actions-helm-update-chart-version-v1.8.15](https://github.com/TimSchoenle/actions/releases/tag/actions-helm-update-chart-version-v1.8.15) | :white_check_mark: |
+| [Update Helm Chart Version](./actions/helm/update-chart-version) | [actions-helm-update-chart-version-v1.8.16](https://github.com/TimSchoenle/actions/releases/tag/actions-helm-update-chart-version-v1.8.16) | :white_check_mark: |
 
 #### Helper
 
