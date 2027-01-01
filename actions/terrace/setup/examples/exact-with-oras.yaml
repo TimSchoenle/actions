@@ -3,5 +3,5 @@
 - uses: TimSchoenle/actions/actions/terrace/setup@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-terrace-setup-v4.1.4
   with:
     # renovate: datasource=github-releases depName=TimSchoenle/terrace-config extractVersion=^terrace-contract-v(?<version>.+)$
-    version: '0.15.1'
+    version: '0.15.2'
     oras: 'true'
