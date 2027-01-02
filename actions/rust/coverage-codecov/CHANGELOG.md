@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.1.16](https://github.com/TimSchoenle/actions/compare/src-actions-rust-coverage-codecov-v2.1.15...src-actions-rust-coverage-codecov-v2.1.16) (2027-01-02)
+
+
+### Dependencies
+
+* **deps:** update taiki-e/install-action action to v2.91.12 ([#2529](https://github.com/TimSchoenle/actions/issues/2529)) ([5bff968](https://github.com/TimSchoenle/actions/commit/5bff968a540c0af3a5cecfa0422b3ed632773d09))
+* **deps:** update taiki-e/install-action action to v2.91.13 ([#2532](https://github.com/TimSchoenle/actions/issues/2532)) ([d34fb95](https://github.com/TimSchoenle/actions/commit/d34fb95912f5051544d89435c0c57fbe6f990445))
+
 ## [2.1.15](https://github.com/TimSchoenle/actions/compare/src-actions-rust-coverage-codecov-v2.1.14...src-actions-rust-coverage-codecov-v2.1.15) (2026-12-26)
 
 
