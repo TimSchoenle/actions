@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.16](https://github.com/TimSchoenle/actions/compare/src-actions-security-zizmor-v2.0.15...src-actions-security-zizmor-v2.0.16) (2027-01-02)
+
+
+### Dependencies
+
+* **deps:** update ghcr.io/zizmorcore/zizmor docker tag to v1.34.0 ([#2536](https://github.com/TimSchoenle/actions/issues/2536)) ([65887cd](https://github.com/TimSchoenle/actions/commit/65887cd626a15ee378945f253d35ab1e9e20cc59))
+
 ## [2.0.15](https://github.com/TimSchoenle/actions/compare/src-actions-security-zizmor-v2.0.14...src-actions-security-zizmor-v2.0.15) (2026-12-24)
 
 

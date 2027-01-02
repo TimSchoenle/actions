@@ -112,8 +112,8 @@ is not, including older versions of a component whose neighbours have since rele
 | [Rust Cargo-check](./actions/rust/cargo-check) | [actions-rust-cargo-check-v2.0.1](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-cargo-check-v2.0.1) | :white_check_mark: |
 | [Rust Clippy](./actions/rust/clippy) | [actions-rust-clippy-v2.0.2](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-clippy-v2.0.2) | :white_check_mark: |
 | [Rust Config Contract](./actions/rust/config-contract) | [actions-rust-config-contract-v2.0.15](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-config-contract-v2.0.15) | :white_check_mark: |
-| [Rust Coverage (Codecov)](./actions/rust/coverage-codecov) | [actions-rust-coverage-codecov-v2.1.15](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-coverage-codecov-v2.1.15) | :white_check_mark: |
-| [Rust Test](./actions/rust/test) | [actions-rust-test-v2.0.15](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-test-v2.0.15) | :white_check_mark: |
+| [Rust Coverage (Codecov)](./actions/rust/coverage-codecov) | [actions-rust-coverage-codecov-v2.1.16](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-coverage-codecov-v2.1.16) | :white_check_mark: |
+| [Rust Test](./actions/rust/test) | [actions-rust-test-v2.0.16](https://github.com/TimSchoenle/actions/releases/tag/actions-rust-test-v2.0.16) | :white_check_mark: |
 
 #### Security
 
@@ -121,7 +121,7 @@ is not, including older versions of a component whose neighbours have since rele
 | --- | --- | --- |
 | [Security CodeQL](./actions/security/codeql) | [actions-security-codeql-v1.1.19](https://github.com/TimSchoenle/actions/releases/tag/actions-security-codeql-v1.1.19) | :white_check_mark: |
 | [Security Jactionlint](./actions/security/jactionlint) | [actions-security-jactionlint-v1.1.14](https://github.com/TimSchoenle/actions/releases/tag/actions-security-jactionlint-v1.1.14) | :white_check_mark: |
-| [Security Zizmor](./actions/security/zizmor) | [actions-security-zizmor-v2.0.15](https://github.com/TimSchoenle/actions/releases/tag/actions-security-zizmor-v2.0.15) | :white_check_mark: |
+| [Security Zizmor](./actions/security/zizmor) | [actions-security-zizmor-v2.0.16](https://github.com/TimSchoenle/actions/releases/tag/actions-security-zizmor-v2.0.16) | :white_check_mark: |
 
 #### Terrace
 
