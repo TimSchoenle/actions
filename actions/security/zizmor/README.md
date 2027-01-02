@@ -9,7 +9,7 @@ outside the markers.
 
 Runs zizmor over workflows and actions with strict collection, uploads the SARIF to code scanning under the category zizmor, and fails the job on an input zizmor cannot parse or a finding at or above a severity.
 
-[actions-security-zizmor-v2.0.15](https://github.com/TimSchoenle/actions/releases/tag/actions-security-zizmor-v2.0.15) · Composite action · Linux runners only · needs Docker
+[actions-security-zizmor-v2.0.16](https://github.com/TimSchoenle/actions/releases/tag/actions-security-zizmor-v2.0.16) · Composite action · Linux runners only · needs Docker
 <!-- /docs:generated header -->
 
 [zizmor](https://docs.zizmor.sh) audits a repository's workflows and actions. This action fails the job when zizmor
@@ -46,7 +46,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: TimSchoenle/actions/actions/security/zizmor@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-security-zizmor-v2.0.15
+      - uses: TimSchoenle/actions/actions/security/zizmor@actions-security-zizmor-v2.0.16 # tag=actions-security-zizmor-v2.0.16
 ```
 <!-- /docs:generated usage -->
 
